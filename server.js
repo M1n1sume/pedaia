@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { synthesizePedagogicalDocument } from './public/js/pedagogicalEngine.js';
 import * as db from './serverDb.js';
+import { searchWebImages, extractImagesFromWebsiteUrl, isSafePublicHttpUrl } from './imageSearchService.js';
 
 // Initialize server database
 db.initDb();
@@ -814,6 +815,98 @@ const server = http.createServer(async (req, res) => {
           id: 'pub-' + Date.now()
         }));
       });
+      return;
+    }
+
+    // =========================================================================
+    // Web & Google Image Search + Website Image Extractor + Safe Image Proxy
+    // =========================================================================
+    if (pathname === '/api/images/search' && (req.method === 'GET' || req.method === 'POST')) {
+      try {
+        let query = parsedUrl.searchParams.get('q') || '';
+        let limit = parseInt(parsedUrl.searchParams.get('limit') || '8', 10);
+        let source = parsedUrl.searchParams.get('source') || 'auto';
+        let googleApiKey = '';
+        let googleCx = '';
+
+        if (req.method === 'POST') {
+          const body = await parseJsonBody(req);
+          query = body.query || body.q || query;
+          limit = parseInt(body.limit || limit, 10);
+          source = body.source || source;
+          googleApiKey = body.googleApiKey || '';
+          googleCx = body.googleCx || '';
+        }
+
+        const result = await searchWebImages({ query, limit, source, googleApiKey, googleCx });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, ...result }));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, images: [], error: err.message }));
+      }
+      return;
+    }
+
+    if (pathname === '/api/images/extract' && req.method === 'POST') {
+      try {
+        const body = await parseJsonBody(req);
+        const targetUrl = body.url || '';
+        const limit = parseInt(body.limit || '12', 10);
+        const result = await extractImagesFromWebsiteUrl(targetUrl, limit);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, ...result }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, images: [], error: err.message }));
+      }
+      return;
+    }
+
+    if (pathname === '/api/images/proxy' && req.method === 'GET') {
+      const targetUrl = parsedUrl.searchParams.get('url') || '';
+      if (!isSafePublicHttpUrl(targetUrl)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Invalid or disallowed image URL' }));
+        return;
+      }
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        const imgRes = await fetch(targetUrl, {
+          signal: controller.signal,
+          redirect: 'follow',
+          headers: {
+            'User-Agent': 'PEDAIA-Educational-Studio/1.0',
+            'Accept': 'image/*,*/*;q=0.8'
+          }
+        });
+        clearTimeout(timer);
+
+        const contentType = (imgRes.headers.get('content-type') || '').toLowerCase();
+        if (!imgRes.ok || !contentType.startsWith('image/')) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Target URL did not return an image' }));
+          return;
+        }
+
+        const arrayBuf = await imgRes.arrayBuffer();
+        if (arrayBuf.byteLength > 8 * 1024 * 1024) {
+          res.writeHead(413, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Image exceeds 8MB limit' }));
+          return;
+        }
+
+        res.writeHead(200, {
+          'Content-Type': contentType,
+          'Cache-Control': 'public, max-age=86400'
+        });
+        res.end(Buffer.from(arrayBuf));
+      } catch {
+        res.writeHead(502, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Unable to fetch remote image' }));
+      }
       return;
     }
 

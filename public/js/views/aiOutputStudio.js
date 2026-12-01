@@ -8,6 +8,14 @@ import { openShareLinkModal } from './shareLinkModal.js';
 import { openUniversalImportModal } from '../importUtils.js';
 import { generateEducationalVisual, getVisualCaption, svgToDataUri } from '../visualGenerator.js';
 import { renderTabGuideBanner } from './userManualModal.js';
+import {
+  fetchWebImages,
+  parseCustomImageUrls,
+  resolveCustomUrlList,
+  renderWebImageWithFallback,
+  getSafeDomainLabel
+} from '../webImageClient.js';
+import { openWebImagePickerModal } from './webImagePickerModal.js';
 
 export function formatBulletWithBold(text) {
   if (!text) return '';
@@ -586,6 +594,8 @@ let activeStudioState = {
     typographyStyle: 'scholarly-serif',
     layoutDensity: 'balanced',
     visualStyle: 'modern-flat',
+    imageSource: 'web-auto',
+    customImageUrls: '',
     customVisualDirectives: '',
     slideCount: 8,
     orientation: 'portrait',
@@ -976,6 +986,36 @@ function renderCreatorWorkspaceView(activeCat, savedOutputs = []) {
                   <option value="minimalist-swiss" ${dOpts.visualStyle === 'minimalist-swiss' ? 'selected' : ''}>Minimalist Swiss Typography & Geometric Dividers</option>
                   <option value="editorial-journal" ${dOpts.visualStyle === 'editorial-journal' ? 'selected' : ''}>Editorial Journal & Formal Ruled Lines</option>
                 </select>
+              </div>
+
+              <!-- 4B. Picture & Image Source (Google / Web / Any Website / Diagrams) -->
+              <div class="p-3.5 rounded-xl border border-violet-200/80 dark:border-violet-800/70 bg-violet-50/40 dark:bg-violet-950/25 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="opt-image-source" class="block text-xs font-bold text-violet-950 dark:text-violet-200 flex items-center gap-1.5">
+                    <span>🌐</span>
+                    <span>Picture & Image Source</span>
+                  </label>
+                  <span class="text-[10px] font-mono text-violet-600 dark:text-violet-300 font-semibold">Google • Web • Any Site</span>
+                </div>
+                <select id="opt-image-source" class="w-full px-3 py-2 text-xs rounded-xl border border-violet-200 dark:border-violet-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none">
+                  <option value="web-auto" ${(dOpts.imageSource || 'web-auto') === 'web-auto' ? 'selected' : ''}>🌐 Auto Web / Google Photos + Diagrams (Recommended)</option>
+                  <option value="web-search" ${dOpts.imageSource === 'web-search' ? 'selected' : ''}>🔍 Web & Google Images Search</option>
+                  <option value="custom-urls" ${dOpts.imageSource === 'custom-urls' ? 'selected' : ''}>🔗 Paste Image / Website URLs (Google, Wikipedia, Any Site)</option>
+                  <option value="svg-diagrams" ${dOpts.imageSource === 'svg-diagrams' ? 'selected' : ''}>📐 Built-in Vector Diagrams Only (Offline)</option>
+                </select>
+
+                <div id="custom-image-urls-box" class="${dOpts.imageSource === 'custom-urls' ? '' : 'hidden'} space-y-2 pt-1">
+                  <div class="flex items-center justify-between">
+                    <label for="opt-custom-image-urls" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Image or Website Links (1 per line)</label>
+                    <button type="button" id="browse-web-images-preset-btn" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+                      + Search Google / Web
+                    </button>
+                  </div>
+                  <textarea id="opt-custom-image-urls" rows="3" class="w-full p-2.5 text-[11px] font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-none leading-relaxed" placeholder="Paste direct image addresses from Google Images or any webpage URL (1 per line):&#10;https://upload.wikimedia.org/.../image.jpg&#10;https://en.wikipedia.org/wiki/Photosynthesis">${escapeHtml(dOpts.customImageUrls || '')}</textarea>
+                </div>
+                <p class="text-[10.5px] text-slate-500 dark:text-slate-400 leading-snug">
+                  You can also click <strong>🌐 Google / Web Image</strong> on any generated slide, poster, worksheet figure, or flashcard to swap pictures anytime.
+                </p>
               </div>
 
               <!-- 5. Freeform Custom Visual Directives Textarea -->
@@ -1476,20 +1516,27 @@ function renderSlideWorkspace(output) {
               <div class="w-full aspect-[5/3] rounded-xl overflow-hidden shadow-md border relative group"
                    style="border-color: ${theme.primary}44; background: ${theme.bgDark};">
                 
-                ${activeSlide.customImage ? `
-                  <img src="${activeSlide.customImage}" alt="Custom Visual" class="w-full h-full object-cover">
-                ` : (activeSlide.visualSvg || generateEducationalVisual({
+                ${(() => {
+                  const fallbackSvg = activeSlide.visualSvg || generateEducationalVisual({
                     topic: output.topic || activeSlide.title,
                     subject: output.subject,
                     slideType: activeSlide.slideType,
                     slideIndex: currentIdx,
                     theme
-                  }))}
+                  });
+                  return activeSlide.customImage
+                    ? renderWebImageWithFallback({
+                        src: activeSlide.customImage,
+                        alt: activeSlide.visualCaption || activeSlide.title || 'Slide Picture',
+                        fallbackSvg
+                      })
+                    : fallbackSvg;
+                })()}
 
                 <!-- Visual Badge Overlay -->
-                <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded text-[8.5px] font-mono font-bold bg-black/60 text-white backdrop-blur-xs flex items-center gap-1">
-                  <span>✨</span>
-                  <span>Generated Visual</span>
+                <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded text-[8.5px] font-mono font-bold bg-black/65 text-white backdrop-blur-xs flex items-center gap-1 max-w-[85%] truncate">
+                  <span>${activeSlide.customImage ? '🌐' : '✨'}</span>
+                  <span class="truncate">${escapeHtml(activeSlide.customImage ? (activeSlide.imageSourceDomain || getSafeDomainLabel(activeSlide.customImage)) : 'Generated Visual')}</span>
                 </div>
               </div>
               <span class="text-[9.5px] mt-1.5 font-medium text-center truncate max-w-full" style="color: ${theme.mutedTextColor};">
@@ -1521,18 +1568,18 @@ function renderSlideWorkspace(output) {
           </div>
 
           <!-- Visual Controls Row -->
-          <div class="flex items-center justify-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
-            <button id="regenerate-slide-visual-btn" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-violet-50 dark:bg-violet-950/50 hover:bg-violet-100 dark:hover:bg-violet-900/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 transition-colors flex items-center gap-1.5 cursor-pointer" title="Regenerate this slide's visual diagram or illustration">
+          <div class="flex items-center justify-center flex-wrap gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+            <button id="upload-slide-image-btn" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer" title="Search Google / Web images or paste a link from any website">
+              <span>🌐</span>
+              <span>Google / Web Image</span>
+            </button>
+            <button id="regenerate-slide-visual-btn" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-violet-50 dark:bg-violet-950/50 hover:bg-violet-100 dark:hover:bg-violet-900/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 transition-colors flex items-center gap-1.5 cursor-pointer" title="Switch to / regenerate a built-in vector diagram">
               <span>🔄</span>
-              <span>Regenerate Visual</span>
+              <span>Vector Diagram</span>
             </button>
             <button id="download-slide-svg-btn" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer" title="Download vector graphic of this slide's visual">
               <span>📥</span>
-              <span>Download Visual (.svg)</span>
-            </button>
-            <button id="upload-slide-image-btn" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer" title="Replace visual with custom image URL">
-              <span>🖼️</span>
-              <span>Custom Image</span>
+              <span>Download (.svg)</span>
             </button>
           </div>
         </div>
@@ -1607,31 +1654,45 @@ function renderPosterWorkspace(output) {
       <!-- Prominent Hero Infographic Visual Banner -->
       <div class="my-6 rounded-2xl overflow-hidden border shadow-lg relative group"
            style="background: ${theme.bgDark}; border-color: ${theme.primary}55;">
-        <div class="w-full h-44 sm:h-52">
-          ${p.heroVisualSvg || generateEducationalVisual({
-            topic: output.topic || p.headline,
-            subject: output.subject,
-            slideType: 'infographic',
-            slideIndex: 0,
-            theme,
-            width: 700,
-            height: 220
-          })}
+        <div class="w-full h-44 sm:h-52 relative">
+          ${(() => {
+            const heroFallbackSvg = p.heroVisualSvg || generateEducationalVisual({
+              topic: output.topic || p.headline,
+              subject: output.subject,
+              slideType: 'infographic',
+              slideIndex: 0,
+              theme,
+              width: 700,
+              height: 220
+            });
+            return p.heroImageUrl
+              ? renderWebImageWithFallback({
+                  src: p.heroImageUrl,
+                  alt: p.headline || output.topic || 'Poster Hero Image',
+                  fallbackSvg: heroFallbackSvg
+                })
+              : heroFallbackSvg;
+          })()}
         </div>
-        <div class="px-4 py-2 border-t flex items-center justify-between text-[11px]"
+        <div class="px-4 py-2 border-t flex flex-wrap items-center justify-between gap-2 text-[11px]"
              style="background: ${theme.cardDark}; border-color: ${theme.primary}33; color: ${theme.mutedTextColor};">
-          <span class="font-semibold text-white flex items-center gap-1.5">
-            <span style="color: ${theme.secondary};">📊</span>
-            <span>${escapeHtml(getVisualCaption(output.topic || p.headline, 'infographic', 1))}</span>
+          <span class="font-semibold text-white flex items-center gap-1.5 min-w-0 truncate">
+            <span style="color: ${theme.secondary};">${p.heroImageUrl ? '🌐' : '📊'}</span>
+            <span class="truncate">${escapeHtml(p.heroImageAttribution || getVisualCaption(output.topic || p.headline, 'infographic', 1))}</span>
           </span>
-          <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold"
-                style="background: ${theme.secondary}22; color: ${theme.secondaryText}; border: 1px solid ${theme.secondary}44;">
-            SYSTEM MODEL
-          </span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="poster-pick-hero-image-btn" class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer transition-colors" title="Choose picture from Google or any website">
+              🌐 Change Picture
+            </button>
+            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold"
+                  style="background: ${theme.secondary}22; color: ${theme.secondaryText}; border: 1px solid ${theme.secondary}44;">
+              ${escapeHtml(p.heroImageUrl ? (p.heroImageDomain || getSafeDomainLabel(p.heroImageUrl)) : 'SYSTEM MODEL')}
+            </span>
+          </div>
         </div>
       </div>
 
-      <!-- Main Infographic 3-Card Grid with Pillar Diagrams -->
+      <!-- Main Infographic 3-Card Grid with Pillar Diagrams / Web Photos -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
         ${p.cards.map((c, i) => `
           <div class="p-4 rounded-xl border flex flex-col justify-between"
@@ -1642,24 +1703,34 @@ function renderPosterWorkspace(output) {
                       style="background: ${theme.primary}33; color: ${theme.accentText}; border: 1px solid ${theme.primary}66;">
                   0${i+1}
                 </span>
-                <span class="text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded"
-                      style="background: ${theme.secondary}15; color: ${theme.secondaryText}; border: 1px solid ${theme.secondary}33;">
-                  Phase ${i+1}
-                </span>
+                <button type="button" data-poster-card-img-idx="${i}" class="poster-card-img-btn text-[10px] font-semibold px-2 py-0.5 rounded cursor-pointer hover:opacity-90 transition-opacity"
+                        style="background: ${theme.secondary}22; color: ${theme.secondaryText}; border: 1px solid ${theme.secondary}44;"
+                        title="Pick Google / Web Image for Pillar ${i+1}">
+                  🌐 Image
+                </button>
               </div>
 
-              <!-- Pillar Mini-Visual Diagram -->
-              <div class="w-full h-24 rounded-lg overflow-hidden mb-2.5 border"
+              <!-- Pillar Mini-Visual Diagram or Web Photo -->
+              <div class="w-full h-24 rounded-lg overflow-hidden mb-2.5 border relative"
                    style="background: ${theme.bgDark}; border-color: ${theme.primary}33;">
-                ${c.visualSvg || generateEducationalVisual({
-                  topic: c.title || output.topic,
-                  subject: output.subject,
-                  slideType: 'pillar',
-                  slideIndex: i + 1,
-                  theme,
-                  width: 220,
-                  height: 96
-                })}
+                ${(() => {
+                  const cardFallbackSvg = c.visualSvg || generateEducationalVisual({
+                    topic: c.title || output.topic,
+                    subject: output.subject,
+                    slideType: 'pillar',
+                    slideIndex: i + 1,
+                    theme,
+                    width: 220,
+                    height: 96
+                  });
+                  return c.customImage
+                    ? renderWebImageWithFallback({
+                        src: c.customImage,
+                        alt: c.title || 'Pillar Image',
+                        fallbackSvg: cardFallbackSvg
+                      })
+                    : cardFallbackSvg;
+                })()}
               </div>
 
               <h3 class="text-sm font-bold mb-1.5" style="color: ${theme.textColor}; font-family: ${theme.fontFamily};">${escapeHtml(c.title)}</h3>
@@ -1756,50 +1827,76 @@ function renderWorksheetWorkspace(output) {
           </div>
         </div>
 
-        <!-- Educational Visual Stimulus Section (Figure 1 & Figure 2 Analysis Diagrams) -->
+        <!-- Educational Visual Stimulus Section (Figure 1 & Figure 2 Analysis Diagrams / Web Photos) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl border bg-slate-50 dark:bg-slate-850/60"
              style="border-color: ${theme.primary}33;">
           <!-- Figure 1 -->
           <div class="space-y-1.5 text-center">
-            <div class="w-full h-36 rounded-lg overflow-hidden border shadow-2xs"
+            <div class="w-full h-36 rounded-lg overflow-hidden border shadow-2xs relative"
                  style="background: ${theme.bgDark}; border-color: ${theme.primary}44;">
-              ${generateEducationalVisual({
-                topic: output.topic || output.title,
-                subject: output.subject,
-                slideType: 'Explanation',
-                slideIndex: 0,
-                theme,
-                width: 320,
-                height: 144
-              })}
+              ${(() => {
+                const fig1Svg = generateEducationalVisual({
+                  topic: output.topic || output.title,
+                  subject: output.subject,
+                  slideType: 'Explanation',
+                  slideIndex: 0,
+                  theme,
+                  width: 320,
+                  height: 144
+                });
+                const img1 = output.worksheetImages?.[0];
+                return img1?.url
+                  ? renderWebImageWithFallback({
+                      src: img1.url,
+                      alt: img1.title || output.topic || 'Figure 1',
+                      fallbackSvg: fig1Svg
+                    })
+                  : fig1Svg;
+              })()}
+              <button type="button" data-worksheet-fig-idx="0" class="worksheet-fig-img-btn absolute top-1.5 right-1.5 px-2 py-0.5 rounded bg-black/65 hover:bg-indigo-600 text-white text-[9.5px] font-semibold backdrop-blur-xs cursor-pointer transition-colors" title="Choose picture from Google or any website">
+                🌐 Image
+              </button>
             </div>
             <span class="text-[10px] font-bold block" style="color: ${theme.primary};">
-              Figure 1: ${escapeHtml(output.topic || 'System')} Structural Model
+              Figure 1: ${escapeHtml(output.worksheetImages?.[0]?.title || `${output.topic || 'System'} Structural Model`)}
             </span>
             <span class="text-[9px] text-slate-500 dark:text-slate-400 block">
-              Reference for Part I & Part II Analytical Questions
+              ${escapeHtml(output.worksheetImages?.[0]?.attribution || 'Reference for Part I & Part II Analytical Questions')}
             </span>
           </div>
 
           <!-- Figure 2 -->
           <div class="space-y-1.5 text-center">
-            <div class="w-full h-36 rounded-lg overflow-hidden border shadow-2xs"
+            <div class="w-full h-36 rounded-lg overflow-hidden border shadow-2xs relative"
                  style="background: ${theme.bgDark}; border-color: ${theme.secondary}44;">
-              ${generateEducationalVisual({
-                topic: output.topic || output.title,
-                subject: output.subject,
-                slideType: 'Mechanism',
-                slideIndex: 1,
-                theme,
-                width: 320,
-                height: 144
-              })}
+              ${(() => {
+                const fig2Svg = generateEducationalVisual({
+                  topic: output.topic || output.title,
+                  subject: output.subject,
+                  slideType: 'Mechanism',
+                  slideIndex: 1,
+                  theme,
+                  width: 320,
+                  height: 144
+                });
+                const img2 = output.worksheetImages?.[1];
+                return img2?.url
+                  ? renderWebImageWithFallback({
+                      src: img2.url,
+                      alt: img2.title || output.topic || 'Figure 2',
+                      fallbackSvg: fig2Svg
+                    })
+                  : fig2Svg;
+              })()}
+              <button type="button" data-worksheet-fig-idx="1" class="worksheet-fig-img-btn absolute top-1.5 right-1.5 px-2 py-0.5 rounded bg-black/65 hover:bg-indigo-600 text-white text-[9.5px] font-semibold backdrop-blur-xs cursor-pointer transition-colors" title="Choose picture from Google or any website">
+                🌐 Image
+              </button>
             </div>
             <span class="text-[10px] font-bold block" style="color: ${theme.secondary};">
-              Figure 2: Empirical Mechanism & System Dynamics
+              Figure 2: ${escapeHtml(output.worksheetImages?.[1]?.title || 'Empirical Mechanism & System Dynamics')}
             </span>
             <span class="text-[9px] text-slate-500 dark:text-slate-400 block">
-              Reference for Critical Thinking & Problem Solving
+              ${escapeHtml(output.worksheetImages?.[1]?.attribution || 'Reference for Critical Thinking & Problem Solving')}
             </span>
           </div>
         </div>
@@ -1912,22 +2009,36 @@ function renderFlashcardsWorkspace(output) {
                style="border-color: ${theme.primary}44;">
             <div class="flex items-center justify-between text-[10px] font-bold text-slate-400">
               <span style="color: ${theme.primary};">CARD ${idx + 1} OF ${cards.length}</span>
-              <span class="group-hover:underline" style="color: ${theme.secondary};">Click to Flip 🔄</span>
+              <div class="flex items-center gap-2">
+                <button type="button" data-flashcard-img-idx="${idx}" class="flashcard-img-btn px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-500 dark:text-slate-300 text-[9.5px] font-semibold transition-colors cursor-pointer" title="Pick Google / Web Image for this card">
+                  🌐 Image
+                </button>
+                <span class="group-hover:underline" style="color: ${theme.secondary};">Click to Flip 🔄</span>
+              </div>
             </div>
             
             <div class="card-content-area text-center my-auto w-full">
-              <!-- Visual Illustration Thumbnail for Card -->
-              <div class="w-full h-20 rounded-lg overflow-hidden border mb-2 shadow-2xs mx-auto max-w-[210px] flex items-center justify-center"
+              <!-- Visual Illustration or Web Photo Thumbnail for Card -->
+              <div class="w-full h-24 rounded-lg overflow-hidden border mb-2 shadow-2xs mx-auto max-w-[220px] flex items-center justify-center relative"
                    style="background: ${theme.bgDark}; border-color: ${theme.primary}33;">
-                ${c.visualSvg || generateEducationalVisual({
-                  topic: c.front || output.topic,
-                  subject: output.subject,
-                  slideType: 'flashcard',
-                  slideIndex: idx,
-                  theme,
-                  width: 210,
-                  height: 80
-                })}
+                ${(() => {
+                  const cardFallback = c.visualSvg || generateEducationalVisual({
+                    topic: c.front || output.topic,
+                    subject: output.subject,
+                    slideType: 'flashcard',
+                    slideIndex: idx,
+                    theme,
+                    width: 210,
+                    height: 80
+                  });
+                  return c.customImage
+                    ? renderWebImageWithFallback({
+                        src: c.customImage,
+                        alt: c.front || output.topic || 'Flashcard Picture',
+                        fallbackSvg: cardFallback
+                      })
+                    : cardFallback;
+                })()}
               </div>
               <span class="card-label text-[10px] font-mono uppercase tracking-wider font-bold block mb-0.5" style="color: ${theme.secondary};">Concept Term</span>
               <h3 class="card-text text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug" style="font-family: ${theme.fontFamily};">
@@ -2422,7 +2533,7 @@ export function setupAiOutputStudioListeners(container, navigateTo, showToast) {
     });
 
     // Sync Form Input Data
-    bindFormSync(container);
+    bindFormSync(container, showToast);
 
     // Generate Output Action
     container.querySelector('#generate-output-btn')?.addEventListener('click', async () => {
@@ -2453,7 +2564,7 @@ function updatePromptPreviewDisplay(container) {
   }
 }
 
-function bindFormSync(container) {
+function bindFormSync(container, showToast) {
   const syncInput = (id, key) => {
     const el = container.querySelector(`#${id}`);
     if (el) {
@@ -2622,6 +2733,112 @@ function bindFormSync(container) {
     activeStudioState.designOptions.customVisualDirectives = e.target.value;
     updatePromptPreviewDisplay(container);
   });
+
+  // Picture & Image Source Selector (Google / Web / Custom URLs / Diagrams)
+  const imageSourceSelect = container.querySelector('#opt-image-source');
+  const customUrlsBox = container.querySelector('#custom-image-urls-box');
+  imageSourceSelect?.addEventListener('change', (e) => {
+    activeStudioState.designOptions.imageSource = e.target.value;
+    if (customUrlsBox) {
+      customUrlsBox.classList.toggle('hidden', e.target.value !== 'custom-urls');
+    }
+    updatePromptPreviewDisplay(container);
+  });
+
+  container.querySelector('#opt-custom-image-urls')?.addEventListener('input', (e) => {
+    activeStudioState.designOptions.customImageUrls = e.target.value;
+  });
+
+  container.querySelector('#browse-web-images-preset-btn')?.addEventListener('click', () => {
+    const q = `${activeStudioState.formData.topic || ''} ${activeStudioState.formData.subject || ''}`.trim();
+    openWebImagePickerModal({
+      initialQuery: q,
+      targetLabel: 'Add to Image URLs',
+      showToast,
+      onSelect: ({ url }) => {
+        const current = (activeStudioState.designOptions.customImageUrls || '').trim();
+        const updated = current ? `${current}\n${url}` : url;
+        activeStudioState.designOptions.customImageUrls = updated;
+        const ta = container.querySelector('#opt-custom-image-urls');
+        if (ta) ta.value = updated;
+        if (showToast) showToast('✓ Added web image link to your visual list!', 'success');
+      }
+    });
+  });
+}
+
+// -------------------------------------------------------------------------
+// Hydrate Generated Deliverable with Real Google / Web / Custom Website Images
+// -------------------------------------------------------------------------
+export async function hydrateOutputWithWebImages(output, formData = {}, designOptions = {}) {
+  const mode = designOptions.imageSource || 'web-auto';
+  if (mode === 'svg-diagrams') return 0;
+
+  let webImages = [];
+
+  if (mode === 'custom-urls') {
+    const rawUrls = parseCustomImageUrls(designOptions.customImageUrls || '');
+    if (rawUrls.length > 0) {
+      webImages = await resolveCustomUrlList(rawUrls);
+    }
+  } else {
+    const query = `${formData.topic || output.topic || ''} ${formData.subject || output.subject || ''}`.trim();
+    if (query) {
+      const needed = output.category === 'presentation'
+        ? Math.max((output.slides || []).length, 6)
+        : output.category === 'flashcards'
+          ? Math.max((output.cards || []).length, 6)
+          : 6;
+      const res = await fetchWebImages({ query, limit: Math.min(needed + 2, 12), source: 'auto' });
+      webImages = res.images || [];
+    }
+  }
+
+  if (!webImages.length) return 0;
+
+  let applied = 0;
+
+  if (output.category === 'presentation' && Array.isArray(output.slides)) {
+    output.slides.forEach((slide, idx) => {
+      const img = webImages[idx % webImages.length];
+      if (img?.url) {
+        slide.customImage = img.url;
+        slide.imageSourceDomain = img.sourceDomain || getSafeDomainLabel(img.url);
+        slide.imageAttribution = img.attribution || `Source: ${slide.imageSourceDomain}`;
+        applied++;
+      }
+    });
+  } else if (output.category === 'poster' && output.posterData) {
+    const hero = webImages[0];
+    if (hero?.url) {
+      output.posterData.heroImageUrl = hero.url;
+      output.posterData.heroImageDomain = hero.sourceDomain || getSafeDomainLabel(hero.url);
+      output.posterData.heroImageAttribution = hero.attribution || `Source: ${output.posterData.heroImageDomain}`;
+      applied++;
+    }
+    (output.posterData.cards || []).forEach((c, idx) => {
+      const img = webImages[(idx + 1) % webImages.length];
+      if (img?.url) {
+        c.customImage = img.url;
+        c.imageSourceDomain = img.sourceDomain || getSafeDomainLabel(img.url);
+        applied++;
+      }
+    });
+  } else if (output.category === 'worksheet') {
+    output.worksheetImages = [webImages[0], webImages[1 % webImages.length]].filter(Boolean);
+    applied += output.worksheetImages.length;
+  } else if (output.category === 'flashcards' && Array.isArray(output.cards)) {
+    output.cards.forEach((c, idx) => {
+      const img = webImages[idx % webImages.length];
+      if (img?.url) {
+        c.customImage = img.url;
+        c.imageSourceDomain = img.sourceDomain || getSafeDomainLabel(img.url);
+        applied++;
+      }
+    });
+  }
+
+  return applied;
 }
 
 // -------------------------------------------------------------------------
@@ -2698,10 +2915,28 @@ async function executeOutputGeneration(container, navigateTo, showToast) {
       newOutput.diagramData = parseDiagramData(outputText, f);
     }
 
+    // Hydrate with real Google / Web / Custom Website images (if enabled)
+    let webImageCount = 0;
+    try {
+      if ((activeStudioState.designOptions.imageSource || 'web-auto') !== 'svg-diagrams') {
+        if (btn) {
+          btn.innerHTML = `<span class="animate-spin text-lg">🌐</span><span>Fetching Web / Google Pictures...</span>`;
+        }
+        webImageCount = await hydrateOutputWithWebImages(newOutput, f, activeStudioState.designOptions);
+      }
+    } catch (imgErr) {
+      console.warn('[AI Output Studio] Web image hydration skipped:', imgErr.message);
+    }
+
     activeStudioState.activeOutput = newOutput;
     activeStudioState.activeSlideIndex = 0;
 
-    showToast(`✓ Generated ${typeObj.label} successfully!`, 'success');
+    showToast(
+      webImageCount > 0
+        ? `✓ Generated ${typeObj.label} with ${webImageCount} web picture${webImageCount > 1 ? 's' : ''}!`
+        : `✓ Generated ${typeObj.label} successfully!`,
+      'success'
+    );
 
     // Auto save to state
     store.saveOutput(newOutput);
@@ -2931,21 +3166,127 @@ function setupWorkspaceListeners(container, navigateTo, showToast) {
     }
   });
 
-  // Custom Image URL / Data URI
+  // Google / Web / Any Website Image Picker for Active Slide
   container.querySelector('#upload-slide-image-btn')?.addEventListener('click', () => {
-    const url = prompt('Enter an image URL or SVG Data URI to display on this slide:');
-    if (url && url.trim()) {
-      const output = activeStudioState.activeOutput;
-      const slides = output?.slides || [];
-      const currentIdx = activeStudioState.activeSlideIndex || 0;
-      const slide = slides[currentIdx];
-      if (slide) {
-        slide.customImage = url.trim();
+    const output = activeStudioState.activeOutput;
+    const slides = output?.slides || [];
+    const currentIdx = activeStudioState.activeSlideIndex || 0;
+    const slide = slides[currentIdx];
+    if (!slide) return;
+
+    openWebImagePickerModal({
+      initialQuery: `${output.topic || ''} ${slide.title || ''}`.trim(),
+      targetLabel: `Slide ${currentIdx + 1}`,
+      showToast,
+      onSelect: ({ url, caption, attribution, sourceDomain }) => {
+        slide.customImage = url;
+        slide.imageSourceDomain = sourceDomain;
+        slide.imageAttribution = attribution;
+        if (caption) slide.visualCaption = caption;
         store.saveOutput(output);
-        showToast('🖼️ Custom image applied to slide!', 'success');
+        showToast('🌐 Web picture applied to slide!', 'success');
         refreshView(container, navigateTo, showToast);
       }
-    }
+    });
+  });
+
+  // Poster Hero Image Picker
+  container.querySelector('#poster-pick-hero-image-btn')?.addEventListener('click', () => {
+    const output = activeStudioState.activeOutput;
+    if (!output) return;
+    if (!output.posterData) output.posterData = parsePosterData(output.output, output);
+
+    openWebImagePickerModal({
+      initialQuery: `${output.topic || output.posterData.headline || ''} ${output.subject || ''}`.trim(),
+      targetLabel: 'Poster Hero Banner',
+      showToast,
+      onSelect: ({ url, attribution, sourceDomain }) => {
+        output.posterData.heroImageUrl = url;
+        output.posterData.heroImageDomain = sourceDomain;
+        output.posterData.heroImageAttribution = attribution;
+        store.saveOutput(output);
+        showToast('🌐 Poster hero picture updated!', 'success');
+        refreshView(container, navigateTo, showToast);
+      }
+    });
+  });
+
+  // Poster Pillar Card Image Pickers
+  container.querySelectorAll('.poster-card-img-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-poster-card-img-idx'), 10);
+      const output = activeStudioState.activeOutput;
+      if (!output) return;
+      if (!output.posterData) output.posterData = parsePosterData(output.output, output);
+      const card = output.posterData.cards?.[idx];
+      if (!card) return;
+
+      openWebImagePickerModal({
+        initialQuery: `${output.topic || ''} ${card.title || ''}`.trim(),
+        targetLabel: `Poster Pillar 0${idx + 1}`,
+        showToast,
+        onSelect: ({ url, sourceDomain }) => {
+          card.customImage = url;
+          card.imageSourceDomain = sourceDomain;
+          store.saveOutput(output);
+          showToast(`🌐 Pillar 0${idx + 1} picture updated!`, 'success');
+          refreshView(container, navigateTo, showToast);
+        }
+      });
+    });
+  });
+
+  // Worksheet Figure 1 & Figure 2 Image Pickers
+  container.querySelectorAll('.worksheet-fig-img-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-worksheet-fig-idx'), 10);
+      const output = activeStudioState.activeOutput;
+      if (!output) return;
+      if (!Array.isArray(output.worksheetImages)) output.worksheetImages = [];
+
+      openWebImagePickerModal({
+        initialQuery: `${output.topic || ''} ${output.subject || ''}`.trim(),
+        targetLabel: `Worksheet Figure ${idx + 1}`,
+        showToast,
+        onSelect: ({ url, caption, attribution, sourceDomain }) => {
+          output.worksheetImages[idx] = {
+            url,
+            title: caption || `Figure ${idx + 1}`,
+            attribution,
+            sourceDomain
+          };
+          store.saveOutput(output);
+          showToast(`🌐 Figure ${idx + 1} picture updated!`, 'success');
+          refreshView(container, navigateTo, showToast);
+        }
+      });
+    });
+  });
+
+  // Flashcard Image Pickers (stop propagation so card doesn't flip)
+  container.querySelectorAll('.flashcard-img-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = parseInt(btn.getAttribute('data-flashcard-img-idx'), 10);
+      const output = activeStudioState.activeOutput;
+      if (!output) return;
+      if (!output.cards) output.cards = parseFlashcards(output.output, output);
+      const card = output.cards?.[idx];
+      if (!card) return;
+
+      openWebImagePickerModal({
+        initialQuery: `${card.front || ''} ${output.topic || ''}`.trim(),
+        targetLabel: `Flashcard ${idx + 1}`,
+        showToast,
+        onSelect: ({ url, sourceDomain }) => {
+          card.customImage = url;
+          card.imageSourceDomain = sourceDomain;
+          store.saveOutput(output);
+          showToast(`🌐 Flashcard ${idx + 1} picture updated!`, 'success');
+          refreshView(container, navigateTo, showToast);
+        }
+      });
+    });
   });
 
   // Worksheet Tabs (Student vs Teacher)
@@ -3640,7 +3981,7 @@ function downloadPowerPointPresentation(output) {
         </div>
         <div class="visual-col">
           <div class="visual-frame">
-            ${s.customImage ? `<img src="${s.customImage}" style="width:100%; height:auto;" alt="Visual">` : (s.visualSvg || generateEducationalVisual({
+            ${s.customImage ? `<img src="${escapeHtml(s.customImage)}" referrerpolicy="no-referrer" style="width:100%; height:100%; max-height:240px; object-fit:cover;" alt="Visual">` : (s.visualSvg || generateEducationalVisual({
               topic: output.topic || s.title,
               subject: output.subject,
               slideType: s.slideType,
@@ -3651,7 +3992,7 @@ function downloadPowerPointPresentation(output) {
             }))}
           </div>
           <div class="visual-caption">
-            ${escapeHtml(s.visualCaption || getVisualCaption(output.topic || s.title, s.slideType, idx + 1))}
+            ${escapeHtml(s.visualCaption || getVisualCaption(output.topic || s.title, s.slideType, idx + 1))}${s.imageAttribution ? ` • ${escapeHtml(s.imageAttribution)}` : ''}
           </div>
         </div>
       </div>
@@ -3753,9 +4094,9 @@ function openInteractiveSlideDeckWindow(output) {
         bContainer.appendChild(li);
       });
       document.getElementById('slide-visual-container').innerHTML = s.customImage ?
-        '<img src="' + s.customImage + '" style="width:100%; height:100%; object-fit:cover;">' :
+        '<img src="' + s.customImage + '" referrerpolicy="no-referrer" style="width:100%; height:100%; object-fit:cover;">' :
         (s.visualSvg || '');
-      document.getElementById('slide-visual-caption').textContent = s.visualCaption || '';
+      document.getElementById('slide-visual-caption').textContent = (s.visualCaption || '') + (s.imageAttribution ? ' • ' + s.imageAttribution : '');
       document.getElementById('slide-counter').textContent = (cur + 1) + ' / ' + slides.length;
       document.getElementById('nav-count').textContent = (cur + 1) + ' / ' + slides.length;
     }
@@ -3830,7 +4171,7 @@ function openPrintablePosterWindow(output) {
     
     <!-- Hero Infographic Visual for Printable Poster -->
     <div style="border-radius: 12px; overflow: hidden; border: 2px solid ${theme.primary}55; background: ${theme.bgDark}; margin-bottom: 24px; text-align: center;">
-      ${p.heroVisualSvg || generateEducationalVisual({
+      ${p.heroImageUrl ? `<img src="${escapeHtml(p.heroImageUrl)}" referrerpolicy="no-referrer" style="width:100%; max-height:260px; object-fit:cover; display:block;" alt="${escapeHtml(p.headline)}">` : (p.heroVisualSvg || generateEducationalVisual({
         topic: output.topic || p.headline,
         subject: output.subject,
         slideType: 'infographic',
@@ -3838,12 +4179,13 @@ function openPrintablePosterWindow(output) {
         theme,
         width: 700,
         height: 220
-      })}
+      }))}
     </div>
 
     <div class="grid">
       ${p.cards.map((c, i) => `
         <div class="card">
+          ${c.customImage ? `<img src="${escapeHtml(c.customImage)}" referrerpolicy="no-referrer" style="width:100%; height:95px; object-fit:cover; border-radius:6px; margin-bottom:8px;" alt="${escapeHtml(c.title)}">` : ''}
           <h3>0${i+1}. ${escapeHtml(c.title)}</h3>
           <p>${escapeHtml(c.desc)}</p>
         </div>
@@ -3947,6 +4289,7 @@ function openPrintableFlashcardsWindow(output) {
     ${cards.map((c, i) => `
       <div class="card-print">
         <span class="label">CARD ${i+1} • CONCEPT TERM</span>
+        ${c.customImage ? `<img src="${escapeHtml(c.customImage)}" referrerpolicy="no-referrer" style="width:100%; height:70px; object-fit:cover; border-radius:6px; margin:4px 0;" alt="${escapeHtml(c.front)}">` : ''}
         <div class="term">${escapeHtml(c.front)}</div>
         <span class="label">PEDAIA Flashcard Series • ${escapeHtml(output.subject || 'Studies')}</span>
       </div>

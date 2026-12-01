@@ -1,5 +1,5 @@
 // PEDAIA Universal Service Worker for Multi-Device & Offline Accessibility
-const CACHE_NAME = 'pedaia-cache-v37';
+const CACHE_NAME = 'pedaia-cache-v38';
 const APP_SHELL = [
   './',
   './index.html',
@@ -10,7 +10,9 @@ const APP_SHELL = [
   './manifest.json',
   './css/styles.css',
   './js/visualGenerator.js',
-  './js/views/userManualModal.js'
+  './js/webImageClient.js',
+  './js/views/userManualModal.js',
+  './js/views/webImagePickerModal.js'
 ];
 
 self.addEventListener('install', (event) => {
