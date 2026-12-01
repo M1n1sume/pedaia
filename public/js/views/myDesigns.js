@@ -4,6 +4,7 @@ import { exportToDocx, exportToMarkdown, openPrintableWindow, openUniversalExpor
 import { openUniversalImportModal } from '../importUtils.js';
 import { openPublishLmsModal } from './publishLmsModal.js';
 import { openShareLinkModal } from './shareLinkModal.js';
+import { renderTabGuideBanner } from './userManualModal.js';
 
 let currentSearchTerm = '';
 let selectedCategoryFilter = 'all';
@@ -128,6 +129,8 @@ export function renderMyDesignsView() {
           </button>
         </div>
       </div>
+
+      ${renderTabGuideBanner('designs')}
 
       <!-- Lifecycle Status Filter Tabs -->
       <div class="flex items-center gap-2 overflow-x-auto p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs text-xs scrollbar-none">

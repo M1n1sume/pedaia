@@ -6,6 +6,7 @@ import { aiService } from '../aiService.js';
 import { openUniversalImportModal } from '../importUtils.js';
 import { openUniversalExportModal, renderMarkdownToHtml } from '../exportUtils.js';
 import { openAiSwitcherModal } from './aiSwitcherModal.js';
+import { renderTabGuideBanner } from './userManualModal.js';
 
 export const ACTIVITY_TYPES = [
   { id: 'Collaborative Learning', name: 'Collaborative Learning', desc: 'Team-based peer problem solving' },
@@ -146,6 +147,8 @@ export function renderActivityDesignerView() {
           </button>
         </div>
       </div>
+
+      ${renderTabGuideBanner('activity-design')}
 
       <!-- Main Two-Column Layout -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

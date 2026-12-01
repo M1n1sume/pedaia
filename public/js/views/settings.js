@@ -8,6 +8,7 @@ import { lmsService } from '../lmsService.js';
 import { openExtensionModal } from './extensionModal.js';
 import { renderEducatorProfileView, setupEducatorProfileListeners } from './educatorProfile.js';
 import { renderAdminDashboardView, setupAdminDashboardListeners } from './adminDashboard.js';
+import { renderTabGuideBanner } from './userManualModal.js';
 
 let activeSettingsTab = 'ai-providers'; // 'general' | 'ai-providers' | 'admin' | 'lms' | 'prompt-preferences' | 'appearance' | 'privacy' | 'import-export' | 'extension'
 
@@ -54,6 +55,8 @@ export function renderSettingsView() {
           </div>
         </div>
       </div>
+
+      ${renderTabGuideBanner('settings')}
 
       <!-- Settings Navigation Tabs -->
       <div class="flex items-center gap-2 overflow-x-auto p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs text-xs scrollbar-none">

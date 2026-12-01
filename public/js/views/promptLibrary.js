@@ -4,6 +4,7 @@ import { setLessonPlannerState } from './lessonPlanner.js';
 import { setActivityDesignerState } from './activityDesigner.js';
 import { setQuestioningStudioState } from './questioningStudio.js';
 import { setDifferentiationStudioState } from './differentiationStudio.js';
+import { renderTabGuideBanner } from './userManualModal.js';
 
 let selectedCategory = 'all';
 let searchQuery = '';
@@ -63,6 +64,8 @@ export function renderPromptLibraryView() {
           <span>New Custom Template</span>
         </button>
       </div>
+
+      ${renderTabGuideBanner('prompt-library')}
 
       <!-- Search & Category Filters Toolbar -->
       <div class="space-y-4 bg-white dark:bg-slate-850 p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-750 shadow-2xs">

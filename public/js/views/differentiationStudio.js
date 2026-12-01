@@ -6,6 +6,7 @@ import { aiService } from '../aiService.js';
 import { openUniversalImportModal } from '../importUtils.js';
 import { openUniversalExportModal, renderMarkdownToHtml } from '../exportUtils.js';
 import { openAiSwitcherModal } from './aiSwitcherModal.js';
+import { renderTabGuideBanner } from './userManualModal.js';
 
 export const DIFFERENTIATION_FOCUS_AREAS = [
   'Learning Readiness',
@@ -133,6 +134,8 @@ export function renderDifferentiationStudioView() {
           </button>
         </div>
       </div>
+
+      ${renderTabGuideBanner('differentiation')}
 
       <!-- Main Two-Column Layout -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">

@@ -21,7 +21,7 @@ import { openAuthModal } from './views/authModal.js';
 import { openExtensionModal } from './views/extensionModal.js';
 import { openScreenFitModal } from './views/screenFitModal.js';
 import { openUserAccountModal } from './views/userAccountModal.js';
-import { openUserManualModal } from './views/userManualModal.js';
+import { openUserManualModal, shouldShowStartupManual, setTabGuideHidden } from './views/userManualModal.js';
 import { initCommandPalette, openCommandPalette } from './views/commandPalette.js';
 import { initLayoutManager } from './layoutManager.js';
 
@@ -519,6 +519,27 @@ document.addEventListener('DOMContentLoaded', async () => {
           navigateTo(dest);
         }
       }
+      return;
+    }
+
+    // Per-Tab Quick Instruction Bar: Toggle Hide / Show in-place (preserves form inputs)
+    const guideToggle = e.target.closest('[data-tab-guide-toggle]');
+    if (guideToggle) {
+      const tabId = guideToggle.getAttribute('data-tab-guide-toggle');
+      const targetState = guideToggle.getAttribute('data-target-state');
+      const hide = targetState === 'hide';
+      setTabGuideHidden(tabId, hide);
+      const wrapper = guideToggle.closest('.tab-guide-wrapper');
+      if (wrapper) {
+        wrapper.querySelector('.tab-guide-expanded')?.classList.toggle('hidden', hide);
+        wrapper.querySelector('.tab-guide-collapsed')?.classList.toggle('hidden', !hide);
+      }
+      return;
+    }
+
+    // Per-Tab Quick Instruction Bar: Open Full Manual Modal
+    if (e.target.closest('[data-tab-guide-open-manual]')) {
+      openUserManualModal({ navigateTo, showToast });
     }
   });
 
@@ -920,6 +941,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const shareQuery = urlParams.get('share') || urlParams.get('share_id');
   const hash = window.location.hash.replace(/^#\/?/, '');
 
+  const isSharedLink = Boolean(shareQuery || hash.startsWith('share/'));
   if (shareQuery) {
     navigateTo('share', shareQuery);
   } else if (hash.startsWith('share/')) {
@@ -930,6 +952,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     navigateTo(parts[0], parts[1]);
   } else {
     navigateTo('dashboard');
+  }
+
+  // Automatically pop up the Quick-Start User Manual on website open (unless dismissed via preference or viewing a shared link)
+  if (!isSharedLink && shouldShowStartupManual()) {
+    setTimeout(() => {
+      openUserManualModal({ navigateTo, showToast, isStartup: true });
+    }, 250);
   }
 
   // Handle browser back/forward and dynamic hash updates

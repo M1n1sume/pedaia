@@ -6,6 +6,7 @@ import { aiService } from '../aiService.js';
 import { openUniversalImportModal } from '../importUtils.js';
 import { openUniversalExportModal, renderMarkdownToHtml } from '../exportUtils.js';
 import { openAiSwitcherModal } from './aiSwitcherModal.js';
+import { renderTabGuideBanner } from './userManualModal.js';
 
 export const INSTRUCTIONAL_MODELS = [
   { id: '5E Instructional Model', name: '5E Model', desc: 'Engage, Explore, Explain, Elaborate, Evaluate' },
@@ -193,6 +194,8 @@ export function renderLessonPlannerView() {
           </button>
         </div>
       </div>
+
+      ${renderTabGuideBanner('lesson-planning')}
 
       <!-- Main Two-Column Layout -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">

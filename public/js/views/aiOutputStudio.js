@@ -7,6 +7,7 @@ import { buildAiOutputStudioPrompt } from '../promptEngine.js';
 import { openShareLinkModal } from './shareLinkModal.js';
 import { openUniversalImportModal } from '../importUtils.js';
 import { generateEducationalVisual, getVisualCaption, svgToDataUri } from '../visualGenerator.js';
+import { renderTabGuideBanner } from './userManualModal.js';
 
 export function formatBulletWithBold(text) {
   if (!text) return '';
@@ -660,6 +661,8 @@ export function renderAiOutputStudioView() {
           </div>
         </div>
       </div>
+
+      ${renderTabGuideBanner('ai-output-studio')}
 
       <!-- MAIN CONTAINER: Creator Workspace, Saved Library, or Templates -->
       ${isLibrary ? renderOutputLibraryView(savedOutputs) : isTemplates ? renderOutputTemplatesView() : renderCreatorWorkspaceView(activeCat, savedOutputs)}

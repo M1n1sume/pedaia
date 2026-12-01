@@ -1,11 +1,216 @@
-// PEDAIA Concise Quick-Start User Manual Modal
-// Short, scannable interactive guide for new users covering workflow, studio icons, and key tools.
+// PEDAIA Concise Quick-Start User Manual Modal & Per-Tab Contextual Guide Strips
+// Short, scannable interactive guide for new users covering startup onboarding, per-tab steps, studio icons, and key tools.
 
-export function openUserManualModal({ navigateTo, showToast, defaultTab = 'quickstart' } = {}) {
+const STARTUP_HIDE_KEY = 'pedaia_hide_startup_manual_v1';
+const TAB_GUIDE_PREFIX = 'pedaia_tab_guide_hidden_';
+
+export function shouldShowStartupManual() {
+  try {
+    return localStorage.getItem(STARTUP_HIDE_KEY) !== 'true';
+  } catch (e) {
+    return true;
+  }
+}
+
+export function setHideStartupManual(hide) {
+  try {
+    if (hide) localStorage.setItem(STARTUP_HIDE_KEY, 'true');
+    else localStorage.removeItem(STARTUP_HIDE_KEY);
+  } catch (e) {
+    // Ignore storage errors in restricted environments
+  }
+}
+
+export function isTabGuideHidden(tabId) {
+  try {
+    return localStorage.getItem(`${TAB_GUIDE_PREFIX}${tabId}`) === 'true';
+  } catch (e) {
+    return false;
+  }
+}
+
+export function setTabGuideHidden(tabId, hidden) {
+  try {
+    if (hidden) localStorage.setItem(`${TAB_GUIDE_PREFIX}${tabId}`, 'true');
+    else localStorage.removeItem(`${TAB_GUIDE_PREFIX}${tabId}`);
+  } catch (e) {
+    // Ignore storage errors
+  }
+}
+
+// Concise, scannable 3-step instructions for every studio/tab
+export const TAB_INSTRUCTIONS = {
+  'lesson-planning': {
+    label: 'Lesson Planner',
+    accent: 'indigo',
+    steps: [
+      'Enter Subject, Grade & Topic',
+      'Pick a Model (5E, UbD, 4A\'s) & Phases',
+      'Click Generate, Review & Export'
+    ],
+    tip: 'Use Reset Studio anytime to start fresh.'
+  },
+  'activity-design': {
+    label: 'Activity Designer',
+    accent: 'teal',
+    steps: [
+      'Enter Subject, Level & Topic',
+      'Choose Activity Type & Cognitive Goal',
+      'Generate Student Task, Timing & Rubric'
+    ],
+    tip: 'Great for labs, Socratic seminars & group work.'
+  },
+  'questioning': {
+    label: 'Questioning Studio',
+    accent: 'amber',
+    steps: [
+      'Set Subject, Level & Core Topic',
+      'Balance Bloom\'s Taxonomy Levels',
+      'Generate Question Bank & Answer Key'
+    ],
+    tip: 'Includes diagnostic distractors automatically.'
+  },
+  'differentiation': {
+    label: 'Differentiation Studio',
+    accent: 'purple',
+    steps: [
+      'Define One Essential Learning Goal',
+      'Select Learner Profiles & UDL Supports',
+      'Generate 3 Equitable Tiered Pathways'
+    ],
+    tip: 'Never enter real student names (zero-PII).'
+  },
+  'ai-output-studio': {
+    label: 'AI Output Studio',
+    accent: 'violet',
+    steps: [
+      'Pick a Visual Format (Slides, Poster, Cards)',
+      'Enter Topic & Visual Style',
+      'Generate, Customize Visuals & Export'
+    ],
+    tip: 'Slides & posters include generated diagrams.'
+  },
+  'designs': {
+    label: 'My Designs',
+    accent: 'indigo',
+    steps: [
+      'Search or Filter Saved Work',
+      'Open Any Folio to Edit or Export',
+      'Duplicate, Archive, or Share Link'
+    ],
+    tip: 'Use Import Document to load existing files.'
+  },
+  'prompt-library': {
+    label: 'Prompt Library',
+    accent: 'indigo',
+    steps: [
+      'Browse or Filter Blueprints',
+      'Click Load into Studio',
+      'Customize Fields for Your Class'
+    ],
+    tip: 'Save your own reusable templates too.'
+  },
+  'settings': {
+    label: 'Settings',
+    accent: 'indigo',
+    steps: [
+      'Built-in AI Works Out-of-the-Box',
+      '(Optional) Add Your API Key or LMS',
+      'Adjust Theme, Profile & Preferences'
+    ],
+    tip: 'Keys stay stored locally in your browser.'
+  }
+};
+
+const ACCENT_STYLES = {
+  indigo: {
+    bar: 'bg-indigo-50/75 dark:bg-indigo-950/35 border-indigo-200/80 dark:border-indigo-800/70',
+    badge: 'bg-indigo-600 text-white',
+    label: 'text-indigo-800 dark:text-indigo-300',
+    link: 'text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/50'
+  },
+  teal: {
+    bar: 'bg-teal-50/75 dark:bg-teal-950/35 border-teal-200/80 dark:border-teal-800/70',
+    badge: 'bg-teal-600 text-white',
+    label: 'text-teal-800 dark:text-teal-300',
+    link: 'text-teal-700 dark:text-teal-300 hover:bg-teal-100/80 dark:hover:bg-teal-900/50'
+  },
+  amber: {
+    bar: 'bg-amber-50/75 dark:bg-amber-950/35 border-amber-200/80 dark:border-amber-800/70',
+    badge: 'bg-amber-600 text-white',
+    label: 'text-amber-800 dark:text-amber-300',
+    link: 'text-amber-700 dark:text-amber-300 hover:bg-amber-100/80 dark:hover:bg-amber-900/50'
+  },
+  purple: {
+    bar: 'bg-purple-50/75 dark:bg-purple-950/35 border-purple-200/80 dark:border-purple-800/70',
+    badge: 'bg-purple-600 text-white',
+    label: 'text-purple-800 dark:text-purple-300',
+    link: 'text-purple-700 dark:text-purple-300 hover:bg-purple-100/80 dark:hover:bg-purple-900/50'
+  },
+  violet: {
+    bar: 'bg-violet-50/75 dark:bg-violet-950/35 border-violet-200/80 dark:border-violet-800/70',
+    badge: 'bg-violet-600 text-white',
+    label: 'text-violet-800 dark:text-violet-300',
+    link: 'text-violet-700 dark:text-violet-300 hover:bg-violet-100/80 dark:hover:bg-violet-900/50'
+  }
+};
+
+/**
+ * Renders a compact, single-row dismissible quick instruction strip for any studio/tab.
+ * Toggled in-place via global click delegation in app.js (preserves active form inputs).
+ */
+export function renderTabGuideBanner(tabId) {
+  const cfg = TAB_INSTRUCTIONS[tabId];
+  if (!cfg) return '';
+
+  const style = ACCENT_STYLES[cfg.accent] || ACCENT_STYLES.indigo;
+  const hidden = isTabGuideHidden(tabId);
+
+  return `
+    <div class="tab-guide-wrapper" data-tab-guide="${tabId}">
+      <!-- Expanded Compact Step Strip -->
+      <div class="tab-guide-expanded ${hidden ? 'hidden' : ''} px-3.5 py-2.5 rounded-xl border ${style.bar} flex flex-wrap items-center justify-between gap-2.5 text-xs transition-all">
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 min-w-0">
+          <span class="font-bold ${style.label} inline-flex items-center gap-1 shrink-0">
+            <span>📘</span>
+            <span>How to use:</span>
+          </span>
+          ${cfg.steps.map((step, i) => `
+            <span class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200 font-medium">
+              <span class="w-4 h-4 rounded-full ${style.badge} text-[10px] font-bold inline-flex items-center justify-center shrink-0">${i + 1}</span>
+              <span>${step}</span>
+            </span>
+            ${i < cfg.steps.length - 1 ? '<span class="text-slate-400 dark:text-slate-500 hidden sm:inline">→</span>' : ''}
+          `).join('')}
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+          <button type="button" data-tab-guide-open-manual class="px-2 py-1 rounded-lg text-[11px] font-semibold ${style.link} transition-colors cursor-pointer" title="Open Full Quick-Start Manual">
+            Full Guide
+          </button>
+          <button type="button" data-tab-guide-toggle="${tabId}" data-target-state="hide" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-white/70 dark:hover:bg-slate-800/70 transition-colors cursor-pointer" title="Hide this instruction bar">
+            Hide
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsed Minimal Restore Chip -->
+      <div class="tab-guide-collapsed ${hidden ? '' : 'hidden'} flex items-center justify-end">
+        <button type="button" data-tab-guide-toggle="${tabId}" data-target-state="show" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 transition-colors cursor-pointer" title="Show quick instructions for ${cfg.label}">
+          <span>📘</span>
+          <span>Show ${cfg.label} steps</span>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+export function openUserManualModal({ navigateTo, showToast, defaultTab = 'quickstart', isStartup = false } = {}) {
   const existing = document.getElementById('user-manual-modal');
   if (existing) existing.remove();
 
   let activeTab = defaultTab;
+  const isStartupHidden = !shouldShowStartupManual();
 
   const studios = [
     {
@@ -168,14 +373,14 @@ export function openUserManualModal({ navigateTo, showToast, defaultTab = 'quick
 
         <div class="p-3 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/70 flex items-start gap-2.5 text-[11px] text-teal-900 dark:text-teal-200">
           <span class="text-sm shrink-0">💡</span>
-          <span><strong>Tip for New Users:</strong> Start with the <strong>📖 Lesson Planner</strong> or <strong>🎨 AI Output Studio</strong>. Your designs are saved under <strong>Designs</strong> and reusable blueprints are in <strong>Library</strong>.</span>
+          <span><strong>Tip:</strong> Every studio tab also includes a short <strong>How to use</strong> bar at the top. You can reopen this manual anytime by clicking the <strong>?</strong> icon in the top-right header.</span>
         </div>
       </div>
     `;
   };
 
   const modalHtml = `
-    <div id="user-manual-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="user-manual-modal-title">
+    <div id="user-manual-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="user-manual-modal-title" data-startup="${isStartup ? 'true' : 'false'}">
       <div class="bg-white dark:bg-slate-850 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-750 flex flex-col transition-colors max-h-[90vh] text-slate-800 dark:text-slate-100">
         
         <!-- Modal Header -->
@@ -221,10 +426,11 @@ export function openUserManualModal({ navigateTo, showToast, defaultTab = 'quick
         </div>
 
         <!-- Footer Actions -->
-        <div class="pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <span class="text-[11px] text-slate-400 dark:text-slate-500">
-            Press <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">Ctrl K</kbd> anytime for quick search
-          </span>
+        <div class="pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+          <label class="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer select-none">
+            <input type="checkbox" id="manual-dont-show-startup" class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500 cursor-pointer" ${isStartupHidden ? 'checked' : ''}>
+            <span>Don't show automatically on startup</span>
+          </label>
           <div class="flex items-center gap-2">
             <button type="button" id="print-user-manual-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
               🖨️ Print Guide
@@ -246,6 +452,7 @@ export function openUserManualModal({ navigateTo, showToast, defaultTab = 'quick
   const modal = document.getElementById('user-manual-modal');
   const bodyEl = document.getElementById('user-manual-body');
   const tabBtns = modal.querySelectorAll('.manual-tab-btn');
+  const startupCheckbox = document.getElementById('manual-dont-show-startup');
 
   const onKeyDown = (e) => {
     if (e.key === 'Escape') {
@@ -292,6 +499,10 @@ export function openUserManualModal({ navigateTo, showToast, defaultTab = 'quick
     btn.addEventListener('click', () => {
       updateTabs(btn.getAttribute('data-manual-tab'));
     });
+  });
+
+  startupCheckbox?.addEventListener('change', () => {
+    setHideStartupManual(startupCheckbox.checked);
   });
 
   updateTabs(activeTab);
