@@ -21,6 +21,7 @@ import { openAuthModal } from './views/authModal.js';
 import { openExtensionModal } from './views/extensionModal.js';
 import { openScreenFitModal } from './views/screenFitModal.js';
 import { openUserAccountModal } from './views/userAccountModal.js';
+import { openUserManualModal } from './views/userManualModal.js';
 import { initCommandPalette, openCommandPalette } from './views/commandPalette.js';
 import { initLayoutManager } from './layoutManager.js';
 
@@ -587,8 +588,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     openCommandPalette();
   });
 
-  document.getElementById('header-about-btn')?.addEventListener('click', openAboutModal);
-  document.getElementById('quick-help-btn')?.addEventListener('click', openAboutModal);
+  // Quick-Start User Manual Modal Triggers
+  const openManual = () => openUserManualModal({ navigateTo, showToast });
+  document.getElementById('header-manual-btn')?.addEventListener('click', openManual);
+  document.getElementById('footer-manual-btn')?.addEventListener('click', openManual);
+  document.getElementById('mobile-sidebar-manual-btn')?.addEventListener('click', () => {
+    closeMobileSidebar();
+    openManual();
+  });
+  document.getElementById('header-about-btn')?.addEventListener('click', openManual);
+  document.getElementById('quick-help-btn')?.addEventListener('click', openManual);
 
   // Universal File Hub Import/Export Modal Triggers
   const openFileHub = () => {

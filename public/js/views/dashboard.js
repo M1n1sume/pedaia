@@ -3,6 +3,7 @@ import { store } from '../state.js';
 import { openUniversalExportModal } from '../exportUtils.js';
 import { openAuthModal } from './authModal.js';
 import { openShareLinkModal } from './shareLinkModal.js';
+import { openUserManualModal } from './userManualModal.js';
 
 export function renderDashboardView() {
   const designs = store.getDesigns();
@@ -80,12 +81,18 @@ export function renderDashboardView() {
         </div>
 
         <div class="relative z-10 w-full">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span class="font-mono uppercase tracking-wider text-[11px]">Instructional Design Studio</span>
-            </span>
-            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Standards-Aligned • Multi-Engine AI Gateway</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="font-mono uppercase tracking-wider text-[11px]">Instructional Design Studio</span>
+              </span>
+              <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Standards-Aligned • Multi-Engine AI Gateway</span>
+            </div>
+            <button id="dashboard-manual-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100/90 dark:bg-slate-800/90 hover:bg-indigo-50 dark:hover:bg-indigo-950/70 border border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-700 text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 text-xs font-semibold transition-all cursor-pointer shadow-2xs" title="Open Quick-Start User Manual">
+              <span>📘</span>
+              <span>User Manual</span>
+            </button>
           </div>
 
           <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold font-scholarly text-slate-900 dark:text-white tracking-tight leading-snug mb-3">
@@ -607,6 +614,11 @@ function escapeHtml(str) {
 }
 
 export function setupDashboardListeners(container, navigateTo, showToast = null) {
+  // Quick-Start User Manual
+  container.querySelector('#dashboard-manual-btn')?.addEventListener('click', () => {
+    openUserManualModal({ navigateTo, showToast });
+  });
+
   // Authentication Actions
   container.querySelector('#dashboard-login-btn')?.addEventListener('click', () => {
     openAuthModal({ defaultTab: 'login', showToast, onSuccess: () => navigateTo('dashboard') });

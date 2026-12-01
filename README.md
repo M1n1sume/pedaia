@@ -1,6 +1,7 @@
 # PEDAIA — AI-Powered Instructional Design Studio
 > *"Design Better Learning. Teach with Purpose."*  
-> Alternative Tagline: *"Your Intelligent Partner in Instructional Design."*
+> Alternative Tagline: *"Your Intelligent Partner in Instructional Design."*  
+> 📘 **New User?** Read the concise [Quick-Start User Manual](./USER_MANUAL.md) (also available in-app via the `?` Help button).
 
 ---
 
