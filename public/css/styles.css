@@ -143,7 +143,7 @@ html.dark body, body.dark {
 
 /* ========================================================================= */
 /* ADAPTIVE DEVICE & SCREEN FITTING SYSTEM                                   */
-/* Anchors layout to the left, expands usable workspace, prevents cutoffs    */
+/* Centers layout symmetrically across all screen sizes & prevents cutoffs   */
 /* ========================================================================= */
 
 #top-masthead {
@@ -154,8 +154,22 @@ html.dark body, body.dark {
 
 #top-masthead .masthead-inner {
   width: 100% !important;
-  max-width: 100% !important;
+  max-width: 1480px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
   box-sizing: border-box !important;
+}
+
+#header-studio-switcher {
+  flex-shrink: 0 !important;
+  flex-wrap: nowrap !important;
+  width: max-content;
+}
+
+#header-studio-switcher > *,
+#header-output-studio-wrapper,
+#header-output-studio-wrapper > button {
+  flex-shrink: 0 !important;
 }
 
 /* Mobile Responsive Header Rules */
@@ -280,14 +294,15 @@ html.dark body, body.dark {
 #main-content {
   width: 100%;
   min-width: 0;
+  box-sizing: border-box;
   overflow-x: clip;
   transition: max-width 0.2s ease, margin 0.2s ease, padding 0.2s ease;
 }
 
-/* Auto / Balanced Layout: Cleanly centered with responsive max-width */
+/* Auto / Balanced Layout: Cleanly centered right in the middle across all screens */
 html[data-resolved-layout="auto"] #main-content,
 html:not([data-resolved-layout="left"]):not([data-resolved-layout="compact"]):not([data-resolved-layout="centered"]) #main-content {
-  max-width: 1720px !important;
+  max-width: 1380px !important;
   margin-left: auto !important;
   margin-right: auto !important;
   padding-left: 1rem !important;
@@ -310,47 +325,45 @@ html:not([data-resolved-layout="left"]):not([data-resolved-layout="compact"]):no
   }
 }
 
-/* Explicit Left-aligned: Content anchored to the left */
+/* Explicit Left-aligned: Content anchored cleanly to the left without right-edge overflow */
 html[data-resolved-layout="left"] #main-content {
-  max-width: 1720px !important;
-  margin-left: 0.75rem !important;
+  max-width: 1480px !important;
+  margin-left: 0 !important;
   margin-right: auto !important;
   padding-left: 1rem !important;
-  padding-right: 1.5rem !important;
+  padding-right: 1rem !important;
 }
 
 @media (min-width: 640px) {
   html[data-resolved-layout="left"] #main-content {
-    margin-left: 1.25rem !important;
-    padding-left: 1.25rem !important;
-    padding-right: 2rem !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
   }
 }
 
 @media (min-width: 1024px) {
   html[data-resolved-layout="left"] #main-content {
-    margin-left: 2rem !important;
-    padding-left: 1.5rem !important;
-    padding-right: 2.5rem !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
   }
 }
 
 /* Compact layout for laptop / scaled screens */
 html[data-resolved-layout="compact"] #main-content {
-  max-width: 1540px !important;
+  max-width: 1280px !important;
   margin-left: auto !important;
   margin-right: auto !important;
   padding-left: 1rem !important;
   padding-right: 1rem !important;
 }
 
-/* Centered layout mode (when explicitly requested) */
+/* Centered layout mode (focused reading column) */
 html[data-resolved-layout="centered"] #main-content {
-  max-width: 80rem !important; /* 1280px */
+  max-width: 1180px !important;
   margin-left: auto !important;
   margin-right: auto !important;
-  padding-left: 1rem !important;
-  padding-right: 1rem !important;
+  padding-left: 1.25rem !important;
+  padding-right: 1.25rem !important;
 }
 
 /* ========================================================================= */
@@ -1241,8 +1254,8 @@ html.dark .text-sky-950,
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Prevent iOS Safari input zooming on focus */
-@media screen and (max-width: 768px) {
+/* Prevent iOS Safari input zooming on focus & guard narrow-screen layouts */
+@media screen and (max-width: 767px) {
   input[type="text"],
   input[type="email"],
   input[type="number"],
@@ -1256,6 +1269,35 @@ html.dark .text-sky-950,
   body {
     padding-bottom: 4.5rem !important;
   }
+
+  /* Prevent markdown tables in generated outputs from pushing narrow mobile screens wider */
+  .prose-academic table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Global Cross-Device Containment Guards (No cut-off media, long words, or broken flex items) */
+#main-content img,
+#main-content video,
+#main-content canvas,
+#main-content iframe {
+  max-width: 100%;
+}
+
+#main-view-container {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.prompt-paper,
+.prose-academic,
+.prose-academic pre,
+.prose-academic code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Safe Area Insets for iPhones & Modern Android Devices with Notches */

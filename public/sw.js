@@ -1,5 +1,5 @@
 // PEDAIA Universal Service Worker for Multi-Device & Offline Accessibility
-const CACHE_NAME = 'pedaia-cache-v38';
+const CACHE_NAME = 'pedaia-cache-v40';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,7 +8,7 @@ const APP_SHELL = [
   './icon-192.png',
   './icon-512.png',
   './manifest.json',
-  './css/styles.css',
+  './css/styles.css?v=40',
   './js/visualGenerator.js',
   './js/webImageClient.js',
   './js/views/userManualModal.js',
@@ -64,8 +64,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // JavaScript files & HTML: Network fresh with no-store so all changes take effect instantly
-  if (url.pathname.endsWith('.js') || url.pathname.endsWith('.html') || url.pathname === '/') {
+  // JavaScript, CSS & HTML: Network fresh with no-store so all UI & layout updates take effect instantly
+  if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.html') || url.pathname === '/') {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' }).catch(() => {
         return caches.match(event.request);

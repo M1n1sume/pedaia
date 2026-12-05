@@ -18,7 +18,7 @@ export function openScreenFitModal({ showToast } = {}) {
       badge: 'Recommended',
       badgeClass: 'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
       icon: '⚡',
-      description: 'Automatically analyzes display resolution and anchors layout to eliminate button clipping and side-scroll.'
+      description: 'Automatically centers and balances the workspace across all screen sizes to eliminate button clipping, side-scroll, and uneven margins.'
     },
     {
       id: LAYOUT_MODES.LEFT,
@@ -50,10 +50,10 @@ export function openScreenFitModal({ showToast } = {}) {
 
   const modalHtml = `
     <div id="screen-fit-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="screen-fit-modal-title">
-      <div class="bg-white dark:bg-slate-850 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-750 flex flex-col transition-colors max-h-[92vh] overflow-y-auto space-y-4 text-slate-800 dark:text-slate-100">
+      <div class="bg-white dark:bg-slate-850 rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-750 flex flex-col transition-colors max-h-[86dvh] overflow-hidden text-slate-800 dark:text-slate-100">
         
         <!-- Modal Header -->
-        <div class="flex items-start justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-start justify-between pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 text-lg shadow-2xs shrink-0">
               🖥️
@@ -76,6 +76,8 @@ export function openScreenFitModal({ showToast } = {}) {
           </button>
         </div>
 
+        <!-- Scrollable Modal Body -->
+        <div class="flex-1 overflow-y-auto py-3.5 space-y-4 pr-0.5">
         <!-- Section 1: Layout Alignment Options -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
@@ -137,8 +139,10 @@ export function openScreenFitModal({ showToast } = {}) {
           <span>Preferences are automatically stored in your browser and automatically adapt whenever you resize your window or attach secondary displays.</span>
         </div>
 
+        </div>
+
         <!-- Modal Footer -->
-        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
           <span class="text-[11px] text-slate-400 dark:text-slate-500 font-mono">PEDAIA Adaptive Engine</span>
           <button id="done-screen-fit-modal-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
             Done

@@ -1940,7 +1940,7 @@ function renderWorksheetWorkspace(output) {
           </div>
 
           <!-- Student Name / Date / Section Fillable Header -->
-          <div class="grid grid-cols-3 gap-4 pt-3 text-xs border-t border-slate-200 dark:border-slate-800">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 pt-3 text-xs border-t border-slate-200 dark:border-slate-800">
             <div><strong>Student:</strong> ____________________</div>
             <div><strong>Date:</strong> _______________</div>
             <div><strong>Score:</strong> ______ / 30</div>

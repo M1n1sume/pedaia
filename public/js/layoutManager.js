@@ -1,6 +1,6 @@
 // PEDAIA Device & Screen Layout Manager
-// Automatically adapts layout based on screen resolution and device type,
-// anchors layout to the left, prevents button cutoffs, and provides manual fit controls.
+// Automatically adapts and centers layout symmetrically across all screen resolutions,
+// prevents header/button cutoffs, and provides manual fit controls.
 
 import { store } from './state.js';
 import { openScreenFitModal } from './views/screenFitModal.js';
@@ -47,15 +47,10 @@ export function applyLayoutMode(mode, scale) {
   root.setAttribute('data-layout-mode', cleanMode);
   root.setAttribute('data-ui-scale', String(validScale));
 
-  // Determine resolved layout
+  // Determine resolved layout: Auto always resolves to symmetrically centered balanced layout across all screens
   let resolvedLayout = cleanMode;
   if (cleanMode === LAYOUT_MODES.AUTO) {
-    const dev = getDeviceProfile();
-    if (dev.type === 'laptop' || dev.width <= 1440) {
-      resolvedLayout = 'left';
-    } else {
-      resolvedLayout = 'auto';
-    }
+    resolvedLayout = LAYOUT_MODES.AUTO;
   }
 
   root.setAttribute('data-resolved-layout', resolvedLayout);

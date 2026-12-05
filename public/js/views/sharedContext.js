@@ -80,26 +80,26 @@ export function renderGlobalContextForm(state, prefix = 'ctx') {
 
   return `
     <div class="space-y-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs transition-colors">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-2xs">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-2xs shrink-0">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
             </svg>
           </div>
-          <div>
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Educator & Classroom Context</h3>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug">Educator & Classroom Context</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">Universal pedagogical parameters across teaching designs</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="${prefix}-import-source-btn" class="text-[11px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-750 bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-semibold flex items-center gap-1 transition-colors shadow-2xs" title="Import syllabus, curriculum standards, or reference text from any file">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="${prefix}-import-source-btn" class="text-[11px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-750 bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-semibold flex items-center gap-1 transition-colors shadow-2xs whitespace-nowrap shrink-0 cursor-pointer" title="Import syllabus, curriculum standards, or reference text from any file">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
             <span>Import Source File</span>
           </button>
-          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">Step 1 of 3</span>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold whitespace-nowrap shrink-0">Step 1 of 3</span>
         </div>
       </div>
 
@@ -165,7 +165,7 @@ export function renderGlobalContextForm(state, prefix = 'ctx') {
       <!-- Teaching Modality (Cards) -->
       <div>
         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Teaching Modality</label>
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="${prefix}-modality-group">
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2" id="${prefix}-modality-group">
           ${MODALITY_OPTIONS.map(m => {
             const isSelected = state.modality === m.id;
             return `

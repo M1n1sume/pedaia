@@ -246,7 +246,7 @@ export function renderQuestioningStudioView() {
             <!-- Difficulty Distribution -->
             <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
               <label class="pedaia-label block text-slate-700 dark:text-slate-300 mb-2">Cognitive Difficulty Breakdown</label>
-              <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
                 <div class="p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/30">
                   <span class="block font-bold text-emerald-800 dark:text-emerald-300">Easy / Foundational</span>
                   <span class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5 block">${currentState.difficultyDistribution.easy}</span>

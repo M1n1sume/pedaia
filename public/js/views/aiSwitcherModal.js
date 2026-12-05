@@ -130,9 +130,9 @@ export function openAiSwitcherModal({ onSwitch, showToast, openSettings }) {
 
                 <!-- Controls & Model Selector -->
                 <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+                  <div class="flex items-center gap-2 flex-1 min-w-0 sm:min-w-[220px]">
                     <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider shrink-0">Model:</label>
-                    <select class="quick-model-select text-xs p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 outline-none flex-1 font-medium" data-provider-id="${provider.id}">
+                    <select class="quick-model-select text-xs p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 outline-none flex-1 min-w-0 max-w-full font-medium" data-provider-id="${provider.id}">
                       ${provider.models.map(m => `
                         <option value="${m.id}" ${activeModel === m.id ? 'selected' : ''}>${m.name} — ${m.badge}</option>
                       `).join('')}
