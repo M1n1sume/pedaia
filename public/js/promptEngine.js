@@ -1,4 +1,5 @@
 // PEDAIA Structured Prompt Engineering Engine
+import { buildInclusivePromptSection } from './inclusiveDesign.js';
 
 /**
  * Generates an advanced, pedagogically aligned prompt for the AI Lesson Planner.
@@ -18,6 +19,8 @@ export function buildLessonPlannerPrompt(config) {
     resources = [],
     customResources = '',
     objectiveFramework = "Bloom's Revised Taxonomy",
+    adaptableObjectivesMode = 'multi-level',
+    flexiblePacingCues = true,
     customObjectives = '',
     autoGenerateObjectives = true,
     instructionalModel = '5E Instructional Model',
@@ -27,19 +30,22 @@ export function buildLessonPlannerPrompt(config) {
     teachingStrategies = [],
     assessmentTypes = [],
     outputFormat = 'Detailed Lesson Plan',
+    inclusiveSupports = null,
     additionalRequirements = ''
   } = config;
 
   const actualSubject = subject === 'Other' && customSubject ? customSubject : subject;
   const actualModel = instructionalModel === 'Custom Instructional Model' && customInstructionalModel ? customInstructionalModel : instructionalModel;
   const allResources = [...resources, customResources].filter(Boolean).join(', ') || 'Standard classroom materials';
+  const inclusiveSection = buildInclusivePromptSection(inclusiveSupports);
 
-  // Format the sequence phases cleanly
+  // Format the sequence phases cleanly (preserving optional educator minute allocations)
   let sequenceText = '';
   if (Array.isArray(lessonSequence) && lessonSequence.length > 0) {
     sequenceText = lessonSequence.map((item, idx) => {
       if (typeof item === 'object' && item !== null) {
-        return `${idx + 1}. **${item.name || 'Phase ' + (idx + 1)}**: ${item.desc || 'Core instructional activity'}`;
+        const minsTag = item.minutes ? ` [${item.minutes}]` : '';
+        return `${idx + 1}. **${item.name || 'Phase ' + (idx + 1)}**${minsTag}: ${item.desc || 'Core instructional activity'}`;
       }
       return `${idx + 1}. **${item}**`;
     }).join('\n');
@@ -48,6 +54,15 @@ export function buildLessonPlannerPrompt(config) {
   } else {
     sequenceText = '1. Introduction & Objectives\n2. Hook & Motivation\n3. Modeling\n4. Guided Practice\n5. Independent Practice\n6. Assessment & Reflection';
   }
+
+  const adaptableObjDirective = adaptableObjectivesMode === 'multi-level'
+    ? '- Adaptable Learning Objectives: Present a shared core objective alongside Foundational entry criteria and Extended enrichment rigor so learners at every pace work toward meaningful growth.'
+    : adaptableObjectivesMode === 'flexible-mastery'
+      ? '- Adaptable Learning Objectives: Frame each objective with flexible demonstration criteria (written, oral, visual, or practical).'
+      : '';
+  const pacingDirective = flexiblePacingCues
+    ? '- Flexible Pacing & Transition Cues: Include clear chunked time blocks, advance transition warnings, brief focus/movement reset cues, and Must-Do / Aspire-To options for varied speeds.'
+    : '';
 
   let prompt = `[ROLE & PEDAGOGICAL PERSONA]
 You are PEDAIA, a master instructional design assistant and curriculum architect. Your mission is to construct a rigorous, pedagogically sound, and classroom-ready lesson plan tailored to the specified instructional context.
@@ -70,7 +85,7 @@ ${autoGenerateObjectives ? '- Objective Formulation Directive: Formulate 3 measu
 - Primary Teaching Strategies: ${teachingStrategies.length ? teachingStrategies.join(', ') : 'Direct Modeling, Guided Inquiry, Collaborative Learning'}
 - Assessment Strategies: ${assessmentTypes.length ? assessmentTypes.join(', ') : 'Formative checks throughout and summative exit ticket'}
 - Target Output Format: ${outputFormat}
-
+${adaptableObjDirective ? adaptableObjDirective + '\n' : ''}${pacingDirective ? pacingDirective + '\n' : ''}
 [INSTRUCTIONAL SEQUENCE & PROCEDURAL PHASES]
 The lesson sequence must adhere strictly to the following framework progression:
 ${sequenceText}
@@ -101,8 +116,9 @@ Ensure complete pedagogical alignment across:
 7. Post-Lesson Teacher Reflection / Metacognitive Prompts: 2-3 evaluative indicators to observe.
 
 [QUALITY & TONE CRITERIA]
-- Professional, academically credible, and classroom-ready.
-- Provide concrete script examples, authentic question stems, and realistic student deliverables. Avoid placeholders or vague summaries.
+- Professional, academically credible, inclusive, and classroom-ready for ALL learners.
+- Provide concrete script examples, authentic question stems, and realistic student deliverables. Avoid placeholders, vague summaries, or deficit labeling.
+${inclusiveSection ? `\n${inclusiveSection}` : ''}
 ${additionalRequirements ? `\n[ADDITIONAL CONSTRAINTS & PREFERENCES]\n${additionalRequirements}` : ''}`;
 
   return prompt.trim();
@@ -130,6 +146,10 @@ export function buildActivityDesignerPrompt(config) {
     materialsNeeded = '',
     difficultyLevel = 'Moderate',
     studentOutput = 'Written Response',
+    studentOutputs = [],
+    allowOutputChoiceBoard = true,
+    participationMode = 'Flexible (Verbal, Written, Visual, or Digital)',
+    includeStudentChecklist = true,
     instructionStyle = 'Guided Inquiry',
     stepTimeBreakdown = '',
     // Progressive Facilitation Controls
@@ -141,10 +161,15 @@ export function buildActivityDesignerPrompt(config) {
     includeAccessibilityUDL = true,
     includeSafetyConsiderations = false,
     customSafetyNotes = '',
+    inclusiveSupports = null,
     additionalRequirements = ''
   } = config;
 
   const actualSubject = subject === 'Other' && customSubject ? customSubject : subject;
+  const allOutputs = Array.isArray(studentOutputs) && studentOutputs.length > 0
+    ? Array.from(new Set([studentOutput, ...studentOutputs].filter(Boolean)))
+    : [studentOutput];
+  const inclusiveSection = buildInclusivePromptSection(inclusiveSupports);
 
   let prompt = `[ROLE & PERSONA]
 You are PEDAIA, an active learning specialist and experiential educational activity designer. You design engaging, purposeful, and contextually rich learning activities that cultivate deep conceptual understanding and student agency.
@@ -166,6 +191,9 @@ ${learnerProfile ? `- Learner Characteristics: ${learnerProfile}` : ''}
 - Instruction Delivery Style: ${instructionStyle}
 - Cognitive Challenge Level: ${difficultyLevel}
 - Expected Student Deliverable: ${studentOutput}
+- Multiple Ways to Demonstrate Learning: ${allOutputs.join(', ')}${allowOutputChoiceBoard ? ' (Include a Student Choice Board so learners select their strongest demonstration format)' : ''}
+- Flexible Participation Mode: ${participationMode}
+${resources && resources.length ? `- Available Classroom Resources: ${resources.join(', ')}` : ''}
 ${materialsNeeded ? `- Specific Materials & Setup: ${materialsNeeded}` : '- Materials: Readily accessible classroom/digital resources'}
 ${stepTimeBreakdown ? `- Step Time Allocation Notes: ${stepTimeBreakdown}` : ''}
 
@@ -197,17 +225,21 @@ ${includeEvaluationRubric ? `9. Assessment Criteria & Scoring Rubric:
    - 3-level analytic scoring rubric (Exemplary, Proficient, Developing) across 3 key criteria.` : ''}
 
 ${includeAccessibilityUDL ? `10. Accessibility & Universal Design for Learning (UDL) Accommodations:
-   - Multiple means of Engagement (choice, relevance).
-   - Multiple means of Representation (visuals, graphic organizers, dual-coding).
-   - Multiple means of Action & Expression (oral, written, diagrammatic).` : ''}
+   - Multiple means of Engagement (choice, relevance, flexible grouping).
+   - Multiple means of Representation (visuals, graphic organizers, dual-coding, audio/verbal cues).
+   - Multiple means of Action & Expression (oral, written, visual, digital, or hands-on demonstrations).` : ''}
+
+${includeStudentChecklist ? `10B. Chunked Student Step-by-Step Checklist:
+   - Provide a clear numbered checkbox checklist (with estimated minutes per step and self-check milestones) supporting executive functioning and independent pacing.` : ''}
 
 ${includeSafetyConsiderations ? `11. Safety Protocols & Risk Mitigation:
    - Explicit lab, physical, ergonomic, or digital safety rules.
    - Hazard prevention and teacher supervision checklist.
    ${customSafetyNotes ? `Specific Safety Notes: ${customSafetyNotes}` : ''}` : ''}
 
-12. Adaptations & Extensions: How to modify for varying pacing without lowering academic expectations.
+12. Adaptations, Reinforcement & Extensions: How to support varied paces (remedial reinforcement + advanced enrichment) without lowering academic expectations.
 
+${inclusiveSection ? `${inclusiveSection}\n` : ''}
 ${additionalRequirements ? `[ADDITIONAL REQUIREMENTS & CONSTRAINTS]\n${additionalRequirements}` : ''}`;
 
   return prompt.trim();
@@ -248,13 +280,19 @@ export function buildQuestioningStudioPrompt(config) {
       challenging: '30%'
     },
     distractorQuality = 'Diagnostic Misconception-Driven',
+    wordingClarity = 'Clear & Accessible Language',
+    alternativeResponseFormats = ['Written / Typed', 'Oral / Audio Explanation', 'Visual Diagram / Sketch'],
+    includeScaffoldingHints = true,
+    includeEnrichmentPrompts = true,
     includeAnswerKey = true,
     includeFollowUps = true,
     formatting = 'Organized by Cognitive Level',
+    inclusiveSupports = null,
     additionalRequirements = ''
   } = config;
 
   const actualSubject = subject === 'Other' && customSubject ? customSubject : subject;
+  const inclusiveSection = buildInclusivePromptSection(inclusiveSupports);
 
   // Format Bloom's Distribution breakdown
   const distEntries = Object.entries(bloomsDistribution || {});
@@ -284,6 +322,10 @@ ${distText}
 - Question Formats to Include: ${questionTypes.length ? questionTypes.join(', ') : 'Multiple Choice, Short Answer, Scenario-Based, Socratic Discussion'}
 - Distractor Quality Specification: ${distractorQuality} (Ensure distractors represent authentic, documented student misconceptions rather than arbitrary trivial errors)
 - Question Purpose: ${questionPurposes.length ? questionPurposes.join(', ') : 'Conceptual Understanding, Critical Thinking, Formative Assessment'}
+- Wording Clarity & Accessibility Mode: ${wordingClarity}
+- Allowed Alternative Response Formats: ${(alternativeResponseFormats && alternativeResponseFormats.length) ? alternativeResponseFormats.join(', ') : 'Written / Typed, Oral / Audio, Visual Diagram'}
+- Include Scaffolding Hints & Worked Example: ${includeScaffoldingHints ? 'YES — provide step-by-step starters, hints, or a worked example' : 'NO'}
+- Include Enrichment & Extension Prompts: ${includeEnrichmentPrompts ? 'YES — provide optional advanced synthesis bonus challenges' : 'NO'}
 - Structural Organization: ${formatting}
 - Answer Key & Rationales: ${includeAnswerKey ? 'YES — detailed model answers and pedagogical rationale for correct and distractor choices' : 'NO'}
 - Follow-Up & Probing Stems: ${includeFollowUps ? 'YES — teacher metacognitive probing questions for each item' : 'NO'}
@@ -303,7 +345,9 @@ ${includeFollowUps ? `5. Teacher Probing Follow-Up Question:
 - Direct Alignment: Every single question must test the stated competency: "${competency || topic}".
 - No Recall Traps: Avoid trivial trivia; emphasize conceptual depth and real-world application.
 - Distractor Diagnostic Value: Incorrect options must help the teacher diagnose why the student stumbled.
+- Universal Accessibility: Ensure clear, jargon-free stems matching "${wordingClarity}" and specify flexible response options (${(alternativeResponseFormats || []).join(', ') || 'Written, Oral, Visual'}).
 
+${inclusiveSection ? `${inclusiveSection}\n` : ''}
 ${additionalRequirements ? `[ADDITIONAL CONSTRAINTS & REQUIREMENTS]\n${additionalRequirements}` : ''}`;
 
   return prompt.trim();
@@ -334,11 +378,13 @@ export function buildDifferentiationStudioPrompt(config) {
     commonObjective = '',
     specificLearnerNeeds = '',
     includeBeforeAfter = true,
+    inclusiveSupports = null,
     additionalRequirements = ''
   } = config;
 
   const actualSubject = subject === 'Other' && customSubject ? customSubject : subject;
   const allGroups = [...learnerGroups, customLearnerGroup].filter(Boolean);
+  const inclusiveSection = buildInclusivePromptSection(inclusiveSupports);
 
   // Format custom profiles if available
   let profilesText = '';
@@ -384,21 +430,22 @@ ${includeBeforeAfter ? `3. Before-and-After Pedagogical Comparison:
    - Baseline Activity: A standard, un-differentiated classroom task on this topic.
    - Transformed Differentiated Strategy: How the tiered pathways unlock equitable access for all learners.` : ''}
 4. Differentiated Matrix (${outputFormat}):
-   - Dimension 1: Content (Tiered text complexity, representations, vocabulary scaffolding).
-   - Dimension 2: Process (Varying degrees of teacher prompting, graphic organizers, collaborative formats).
-   - Dimension 3: Product / Assessment (Flexible ways students demonstrate identical core mastery).
-5. Separate Tiered Activity Plans:
-   - Provide concrete, distinctive instructional instructions for:
-     * Tier 1: Scaffolded activity protocol and sentence frames
-     * Tier 2: Core grade-level activity protocol
-     * Tier 3: Extension challenge / autonomous inquiry protocol
+   - Include columns/rows for every selected dimension (${differentiationDimensions.length ? differentiationDimensions.join(', ') : 'Content, Process, Product, Learning Environment, Assessment'}):
+     * Content (Tiered text complexity, visual/audio representations, vocabulary scaffolding).
+     * Process (Guided scaffolding, chunked steps, graphic organizers, flexible collaborative or solo formats).
+     * Product (Flexible ways students demonstrate identical core mastery: written, oral, visual, digital, or practical).
+     * Learning Environment (Sensory/quiet zones, flexible seating, predictable routines, assistive resources).
+     * Assessment (Equitable rubrics and alternative check-ins sharing identical core standards).
+5. Separate Instructional Pathway Plans:
+   - Provide concrete, asset-based instructional guidance for each designated learner pathway above (covering foundational reinforcement, grade-level core, enrichment/extension, and any additional access supports).
 6. Shared Assessment Criteria:
    - Equitable scoring rubric showing how diverse student products demonstrate the same core standard.
 7. Teacher Facilitation & Small-Group Management:
    - Pacing suggestions and concurrent group management tips to ensure psychological safety.
 
 [INCLUSIVE DESIGN GUIDELINE]
-Maintain the exact same essential learning objective for all students while varying the pathways, supports, and expressions.
+Maintain the exact same essential learning objective for all students while varying the pathways, supports, and expressions without labeling or categorizing students.
+${inclusiveSection ? `\n${inclusiveSection}` : ''}
 ${additionalRequirements ? `\n[ADDITIONAL CONSTRAINTS & PREFERENCES]\n${additionalRequirements}` : ''}`;
 
   return prompt.trim();
@@ -824,6 +871,7 @@ export function buildAiOutputStudioPrompt(config = {}) {
   const categoryId = config.activeCategoryId || config.category || 'presentation';
   const typeId = config.activeTypeId || config.type || 'powerpoint';
   const typeLabel = config.typeLabel || config.deliverableType || typeId;
+  const inclusiveSection = buildInclusivePromptSection(config.inclusiveSupports || f.inclusiveSupports);
 
   const subject = f.subject || 'General Education';
   const level = f.educationalLevel || 'Junior High School';
@@ -886,14 +934,22 @@ ${speakerNotes ? '- Speaker Notes: For EVERY slide, provide comprehensive word-f
       const spacing = opts.spacing || 'spacious';
       const rubric = opts.rubric || 'included';
 
+      const subtypeGuidance = typeId === 'student-checklist-guide'
+        ? `- Special Deliverable Focus (Structured Student Step-by-Step Guide & Checklist): Organize into numbered, bite-sized steps with checkboxes (- [ ]), estimated minutes per step, a "Start Here" worked model, visual anchor cues, and a final self-check.`
+        : typeId === 'choice-board-worksheet'
+          ? `- Special Deliverable Focus (Differentiated & Choice-Board Worksheet): Include a Word Bank & Key Vocabulary strip, Foundational/Core/Enrichment practice choices, and a Multi-Modal Response Choice Board (Written/Typed, Oral/Audio, Visual Diagram, or Matching/Hands-On) so every learner can show mastery.`
+          : typeId === 'dual-level-study-guide'
+            ? `- Special Deliverable Focus (Dual-Level Study Guide): For every core concept, present BOTH a "Plain-Language Essential Summary" (short sentences, everyday analogies) AND an "Expanded Academic Deep-Dive" (formal mechanisms and extension questions).`
+            : '';
+
       specificDirectives = `[WORKSHEET & LEARNING ACTIVITY SHEET (LAS) SPECIFICATIONS]
 - Deliverable Format: ${typeLabel} (${spacing} student layout)
-- Structure:
-  Part I: Learning Target & Conceptual Overview (Essential knowledge summary).
-  Part II: Guided Practice (Fill-in-the-blank, identification, and concept matching).
-  Part III: Analytical Application (Case studies, data interpretation, or problem-solving).
-  Part IV: Socratic Inquiry & Metacognitive Reflection (Open-ended synthesis questions).
-${rubric === 'included' ? 'Part V: 4-Level Performance Rubric (Criteria, Exemplary, Proficient, Developing, Beginning).' : ''}
+${subtypeGuidance ? subtypeGuidance + '\n' : ''}- Structure:
+  Part I: Learning Target, Key Vocabulary & Conceptual Overview (Clear accessible summary + expanded detail).
+  Part II: Guided Practice (Worked example, word bank, fill-in-the-blank, concept matching, or visual analysis).
+  Part III: Differentiated Application (Core practice + optional Reinforcement hint + Enrichment challenge).
+  Part IV: Flexible Demonstration & Reflection (Choice of written, oral/audio, visual diagram, or checklist synthesis).
+${rubric === 'included' ? 'Part V: 4-Level Equitable Performance Rubric (Concept mastery evaluated fairly across response formats).' : ''}
 ${includeKey ? `[TEACHER ANSWER KEY & PEDAGOGICAL RATIONALE]
 - Provide a complete Teacher Answer Key with step-by-step solutions, grading criteria, and common student misconception warnings.` : ''}`;
       break;
@@ -920,13 +976,13 @@ ${includeKey ? `[TEACHER ANSWER KEY & PEDAGOGICAL RATIONALE]
 
       specificDirectives = `[ASSESSMENT INSTRUMENT & RUBRIC SPECIFICATIONS]
 - Deliverable Format: ${typeLabel} (${itemCount} items)
-${includeTOS ? `- Table of Specifications (TOS): Include a curriculum blueprint mapping items to Bloom's taxonomy (Remembering, Understanding, Applying, Analyzing, Evaluating, Creating) with percentage weighting.` : ''}
+${typeId === 'flexible-multimodal-assessment' ? `- Special Focus (Flexible Multi-Modal Assessment): Provide an equitable 4-option Demonstration Choice Menu (Written/Typed, Oral/Audio Explanation, Visual Diagram/Infographic, Hands-On/Practical Model) aligned to the exact same mastery rubric, plus low-writing objective items and concept-vs-mechanics rubric criteria.\n` : ''}${includeTOS ? `- Table of Specifications (TOS): Include a curriculum blueprint mapping items to Bloom's taxonomy (Remembering, Understanding, Applying, Analyzing, Evaluating, Creating) with percentage weighting.` : ''}
 - Test Item Distribution:
-  - Section A: Multiple-Choice Items with diagnostic distractors and plausible misconceptions.
-  - Section B: Short-Answer & Computational / Scenario Analysis.
-  - Section C: Extended Response / Authentic Performance Task.
+  - Section A: Multiple-Choice & Matching Items with clear, accessible stems and diagnostic distractors.
+  - Section B: Scaffolded Short-Answer / Worked-Step Application (with optional sentence/organizer starters).
+  - Section C: Flexible Performance Task (allowing written, oral, visual, or practical demonstration) + Enrichment Bonus.
 ${includeKey ? `- Teacher Answer Key: Provide correct answers, point distribution, and explicit scoring rationales for every item.` : ''}
-- Scoring Rubric: 4-level analytic scoring matrix for open-ended and performance items.`;
+- Scoring Rubric: 4-level equitable analytic scoring matrix evaluating conceptual mastery fairly across all response formats.`;
       break;
     }
 
@@ -935,7 +991,7 @@ ${includeKey ? `- Teacher Answer Key: Provide correct answers, point distributio
 
       specificDirectives = `[FLASHCARD & TASK CARD DECK SPECIFICATIONS]
 - Deliverable Format: ${typeLabel} (${cardCount} two-sided cards)
-- Card Architecture (Format each card with Front and Back):
+${typeId === 'visual-schedule-cards' ? `- Special Focus (Visual Lesson Schedule & Transition Cards): Format cards as predictable sequential routine & transition cards (Card FRONT: Step Number, Time Block, Clear Icon/Visual Cue & "First-Then" Action; Card BACK: Exact Literal Directions, Transition Countdown Warning, and Reset/Self-Check Cue).\n` : ''}- Card Architecture (Format each card with Front and Back):
   - Card [N] - FRONT: Key Term, Visual Prompt / Scenario, and Challenge Question.
   - Card [N] - BACK: Concise Definition, Academic Explanation, Memory Cue (Mnemonic or Analogy), and Follow-Up Application Question.`;
       break;
@@ -988,7 +1044,7 @@ ${objectives}
 ${specificDirectives}
 
 ${visualDesignDirectives}
-
+${inclusiveSection ? `\n${inclusiveSection}\n` : ''}
 [OUTPUT QUALITY DIRECTIVES]
 - Provide authentic, academically rigorous, and ready-to-teach materials.
 - Avoid vague placeholders, ellipses, or truncated sections.

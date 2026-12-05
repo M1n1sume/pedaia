@@ -19,8 +19,8 @@ export const REVIEW_CRITERIA = [
   },
   {
     id: 'learner-inclusivity',
-    label: 'Learner Inclusivity & Universal Design',
-    description: 'Verify that materials avoid deficit stereotyping, provide equitable entry points, and accommodate diverse readiness and cultural contexts.'
+    label: 'Universal Design & Learner Inclusivity (All Learners)',
+    description: 'Verify that materials avoid labeling or deficit stereotyping, provide multiple ways to engage, access, and demonstrate learning, and accommodate diverse abilities, preferences, paces, and support needs.'
   },
   {
     id: 'feasibility',

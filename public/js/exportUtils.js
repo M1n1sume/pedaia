@@ -7,59 +7,81 @@ export function exportToPrintablePDF(design) {
   openPrintableWindow(design);
 }
 
-export function openPrintableWindow(design) {
+export function exportToAccessiblePrintablePDF(design) {
+  openPrintableWindow(design, { accessible: true });
+}
+
+export function openPrintableWindow(design, options = {}) {
   const printWindow = window.open('', '_blank');
   if (!printWindow) {
     alert('Please allow popups to open the printable view.');
     return;
   }
 
+  const isAcc = Boolean(options.accessible);
+  const rawMd = design.output || design.markdown || '';
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>${escapeHtml(design.title || 'Instructional Design')} — PEDAIA</title>
+  <title>${escapeHtml(design.title || 'Instructional Design')} — PEDAIA${isAcc ? ' (Accessible Edition)' : ''}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { background: #FFFFFF; color: #0F172A; padding: 40px; max-width: 900px; margin: 0 auto; font-family: 'Inter', system-ui, sans-serif; font-size: 13.5px; line-height: 1.6; }
-    .print-header { border-bottom: 2px solid #312E81; padding-bottom: 16px; margin-bottom: 24px; }
-    .badge { background: #EEF2FF; color: #312E81; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600; display: inline-block; margin-right: 6px; }
-    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 12.5px; }
-    th { background: #F1F5F9; border: 1px solid #CBD5E1; padding: 8px 10px; text-align: left; font-weight: 700; color: #0F172A; }
-    td { border: 1px solid #CBD5E1; padding: 8px 10px; vertical-align: top; }
-    tr:nth-child(even) td { background: #F8FAFC; }
-    blockquote { border-left: 4px solid #7C3AED; background: #F5F3FF; padding: 10px 14px; margin: 12px 0; font-style: italic; }
-    h1 { font-size: 22px; color: #312E81; margin: 16px 0 8px; font-family: serif; }
-    h2 { font-size: 17px; color: #312E81; margin: 18px 0 8px; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px; }
-    h3 { font-size: 14.5px; color: #334155; margin: 14px 0 6px; }
+    body {
+      background: ${isAcc ? '#FDF8EE' : '#FFFFFF'};
+      color: #0F172A;
+      padding: ${isAcc ? '44px' : '40px'};
+      max-width: ${isAcc ? '860px' : '900px'};
+      margin: 0 auto;
+      font-family: ${isAcc ? "'Lexend', 'Atkinson Hyperlegible', Arial, Verdana, sans-serif" : "'Inter', system-ui, sans-serif"};
+      font-size: ${isAcc ? '15.5px' : '13.5px'};
+      line-height: ${isAcc ? '1.85' : '1.6'};
+      letter-spacing: ${isAcc ? '0.02em' : 'normal'};
+      word-spacing: ${isAcc ? '0.06em' : 'normal'};
+    }
+    .print-header { border-bottom: 2px solid #0F766E; padding-bottom: 16px; margin-bottom: 24px; }
+    .badge { background: ${isAcc ? '#CCFBF1' : '#EEF2FF'}; color: ${isAcc ? '#115E59' : '#312E81'}; padding: 4px 10px; border-radius: 9999px; font-size: ${isAcc ? '12px' : '11px'}; font-weight: 600; display: inline-block; margin-right: 6px; margin-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: ${isAcc ? '14px' : '12.5px'}; }
+    th { background: ${isAcc ? '#F1F5F9' : '#F1F5F9'}; border: 1px solid #94A3B8; padding: ${isAcc ? '10px 12px' : '8px 10px'}; text-align: left; font-weight: 700; color: #0F172A; }
+    td { border: 1px solid #94A3B8; padding: ${isAcc ? '10px 12px' : '8px 10px'}; vertical-align: top; }
+    tr:nth-child(even) td { background: ${isAcc ? '#FAF7F0' : '#F8FAFC'}; }
+    blockquote { border-left: 4px solid #0F766E; background: ${isAcc ? '#F0FDFA' : '#F5F3FF'}; padding: 12px 16px; margin: 14px 0; font-style: ${isAcc ? 'normal' : 'italic'}; }
+    em { font-style: ${isAcc ? 'normal' : 'italic'}; font-weight: ${isAcc ? '600' : 'inherit'}; }
+    h1 { font-size: ${isAcc ? '24px' : '22px'}; color: #1E1B4B; margin: 16px 0 10px; font-family: ${isAcc ? "'Lexend', Arial, sans-serif" : 'serif'}; }
+    h2 { font-size: ${isAcc ? '19px' : '17px'}; color: #1E1B4B; margin: 22px 0 10px; border-bottom: 1.5px solid #CBD5E1; padding-bottom: 5px; }
+    h3 { font-size: ${isAcc ? '16.5px' : '14.5px'}; color: #1E293B; margin: 16px 0 8px; }
+    li { margin-bottom: ${isAcc ? '8px' : '4px'}; }
+    p { margin-bottom: ${isAcc ? '14px' : '10px'}; }
     @media print {
-      body { padding: 0; }
+      body { padding: 0; background: #FFFFFF !important; }
       .no-print { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <div class="no-print" style="margin-bottom: 20px; display: flex; gap: 10px;">
-    <button onclick="window.print()" style="background:#312E81; color:white; padding:8px 16px; border:none; border-radius:6px; cursor:pointer; font-weight:600;">Print / Save as PDF</button>
-    <button onclick="window.close()" style="background:#E2E8F0; color:#334155; padding:8px 16px; border:none; border-radius:6px; cursor:pointer;">Close</button>
+  <div class="no-print" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+    <button onclick="window.print()" style="background:#0F766E; color:white; padding:8px 16px; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Print / Save as PDF</button>
+    <button onclick="window.close()" style="background:#E2E8F0; color:#334155; padding:8px 16px; border:none; border-radius:8px; cursor:pointer;">Close</button>
   </div>
   <div class="print-header">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <span style="font-weight:800; color:#312E81; font-size:20px; letter-spacing:-0.5px;">PEDAIA</span>
-      <span style="color:#64748B; font-size:11px;">AI-Powered Instructional Design Studio</span>
+      <span style="font-weight:800; color:#312E81; font-size:20px; letter-spacing:-0.5px;">PEDAIA${isAcc ? ' • Accessible Reading Edition' : ''}</span>
+      <span style="color:#475569; font-size:11px;">Universal & Inclusive Instructional Design Studio</span>
     </div>
-    <h1 style="font-size:22px; color:#312E81; margin:8px 0;">${escapeHtml(design.title)}</h1>
+    <h1 style="margin:8px 0;">${escapeHtml(design.title || 'Instructional Design')}</h1>
     <div style="margin-top:8px;">
       <span class="badge">${escapeHtml(design.subject || 'General')}</span>
       <span class="badge">${escapeHtml(design.educationalLevel || '')} ${escapeHtml(design.gradeLevel || '')}</span>
       <span class="badge">${escapeHtml(design.categoryLabel || design.category || '')}</span>
-      <span class="badge">${escapeHtml(design.duration || '')}</span>
+      ${design.duration ? `<span class="badge">${escapeHtml(design.duration)}</span>` : ''}
     </div>
   </div>
   <div class="prose-academic">
-    ${renderMarkdownToHtml(design.output || '')}
+    ${renderMarkdownToHtml(rawMd)}
   </div>
-  <footer style="margin-top: 40px; padding-top: 16px; border-top: 1px solid #E2E8F0; font-size: 11px; color: #94A3B8; text-align: center;">
-    Designed with PEDAIA • Reviewed and Verified for Pedagogical Practice
+  <footer style="margin-top: 40px; padding-top: 16px; border-top: 1px solid #CBD5E1; font-size: 11px; color: #64748B; text-align: center;">
+    Designed with PEDAIA • Universal & Inclusive Education Studio
   </footer>
 </body>
 </html>`;
@@ -69,9 +91,151 @@ export function openPrintableWindow(design) {
   printWindow.document.close();
 }
 
+/**
+ * Interactive Accessible Student Handout (.html)
+ * Standalone self-contained HTML with built-in font switcher (Lexend / Atkinson / Sans),
+ * text size & wide spacing toggles, low-glare / high-contrast themes, Web Speech Read-Aloud,
+ * interactive checklists, and fillable typing boxes in place of handwriting blank lines.
+ */
+export function exportToAccessibleStudentHtml(design, download = true) {
+  const cleanTitle = getSafeFilename(design.title);
+  const rawMd = design.output || design.markdown || '';
+  let interactiveBody = renderMarkdownToHtml(rawMd);
+  // Make checkboxes interactive for students
+  interactiveBody = interactiveBody.replace(/<input type="checkbox" disabled/g, '<input type="checkbox"');
+  // Replace long blank underscore handwriting lines with accessible fillable typing boxes
+  interactiveBody = interactiveBody.replace(/_{12,}/g, '<textarea rows="2" class="fillable-response" placeholder="Type your response here (or dictate with speech-to-text)..."></textarea>');
+
+  const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(design.title || 'Accessible Student Handout')} — PEDAIA Accessible Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@400;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #FDF8EE; --surface: #FFFFFF; --text: #0F172A; --muted: #475569; --accent: #0F766E; --border: #CBD5E1; --font: 'Lexend', Arial, Verdana, sans-serif; --size: 16px; --lh: 1.85; --ls: 0.02em; }
+    body.theme-light { --bg: #F8FAFC; --surface: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #CBD5E1; }
+    body.theme-dark { --bg: #0F172A; --surface: #1E293B; --text: #F8FAFC; --muted: #CBD5E1; --accent: #2DD4BF; --border: #334155; }
+    body.font-atkinson { --font: 'Atkinson Hyperlegible', Arial, sans-serif; }
+    body.font-sans { --font: 'Inter', system-ui, sans-serif; }
+    body.size-lg { --size: 18px; }
+    body.size-xl { --size: 21px; }
+    body.spacing-wide { --lh: 2.1; --ls: 0.045em; }
+    body { font-family: var(--font); font-size: var(--size); line-height: var(--lh); letter-spacing: var(--ls); background: var(--bg); color: var(--text); margin: 0; padding: 24px 16px 64px; transition: background 0.2s, color 0.2s; }
+    .a11y-toolbar { max-width: 860px; margin: 0 auto 20px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .a11y-toolbar label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .a11y-toolbar select, .a11y-toolbar button { font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+    .a11y-toolbar button.primary { background: #0F766E; color: #FFFFFF; border-color: #0F766E; }
+    .a11y-toolbar button.danger { background: #DC2626; color: #FFFFFF; border-color: #DC2626; display: none; }
+    .sheet { max-width: 860px; margin: 0 auto; background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 36px 40px; box-shadow: 0 6px 24px rgba(0,0,0,0.06); }
+    .meta-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 22px; padding-bottom: 18px; border-bottom: 2px solid var(--accent); }
+    .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(15, 118, 110, 0.12); color: var(--accent); }
+    h1 { font-size: 1.65em; margin: 0 0 8px; }
+    h2 { font-size: 1.3em; margin: 28px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px; color: var(--accent); }
+    h3 { font-size: 1.12em; margin: 20px 0 8px; }
+    em { font-style: normal; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: rgba(15, 118, 110, 0.09); font-weight: 700; }
+    blockquote { border-left: 4px solid var(--accent); background: rgba(15, 118, 110, 0.08); padding: 12px 16px; margin: 14px 0; border-radius: 0 10px 10px 0; }
+    ul, ol { padding-left: 1.4em; }
+    li { margin-bottom: 8px; }
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: #0F766E; cursor: pointer; vertical-align: middle; margin-right: 6px; }
+    .fillable-response { display: block; width: 100%; box-sizing: border-box; margin: 10px 0; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.95em; line-height: 1.6; resize: vertical; }
+    .student-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 20px; }
+    .student-info input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px; }
+    @media print { .a11y-toolbar { display: none !important; } body { background: #FFF; padding: 0; } .sheet { border: none; box-shadow: none; padding: 0; } }
+  </style>
+</head>
+<body>
+  <nav class="a11y-toolbar" aria-label="Accessible Reading Controls">
+    <label for="a11y-font">Font:</label>
+    <select id="a11y-font" onchange="setFont(this.value)">
+      <option value="lexend">Lexend (Accessible)</option>
+      <option value="atkinson">Atkinson Hyperlegible</option>
+      <option value="sans">Clean Sans</option>
+    </select>
+    <select id="a11y-size" aria-label="Font size" onchange="setSize(this.value)">
+      <option value="md">Text: Standard</option>
+      <option value="lg">Text: Large</option>
+      <option value="xl">Text: Extra Large</option>
+    </select>
+    <select id="a11y-theme" aria-label="Color theme" onchange="setTheme(this.value)">
+      <option value="warm">Warm Cream (Low-Glare)</option>
+      <option value="light">Clean White</option>
+      <option value="dark">High-Contrast Dark</option>
+    </select>
+    <button type="button" onclick="document.body.classList.toggle('spacing-wide')">↔ Wide Spacing</button>
+    <button type="button" class="primary" id="speak-btn" onclick="readAloud()">🔊 Read Aloud</button>
+    <button type="button" class="danger" id="stop-btn" onclick="stopAloud()">⏹ Stop Audio</button>
+    <button type="button" onclick="window.print()">🖨️ Print</button>
+  </nav>
+
+  <main class="sheet" id="handout-content">
+    <header>
+      <div style="font-size:12px; font-weight:700; color:var(--accent); letter-spacing:0.06em; text-transform:uppercase;">PEDAIA • Interactive Accessible Student Handout</div>
+      <h1>${escapeHtml(design.title || 'Learning Material')}</h1>
+      <div class="meta-bar">
+        <span class="pill">${escapeHtml(design.subject || 'General')}</span>
+        ${design.educationalLevel || design.gradeLevel ? `<span class="pill">${escapeHtml(design.educationalLevel || '')} ${escapeHtml(design.gradeLevel || '')}</span>` : ''}
+        ${design.categoryLabel || design.category ? `<span class="pill">${escapeHtml(design.categoryLabel || design.category)}</span>` : ''}
+      </div>
+      <div class="student-info">
+        <input type="text" placeholder="Student Name" aria-label="Student Name" />
+        <input type="text" placeholder="Date" aria-label="Date" />
+        <input type="text" placeholder="Chosen Format (Written / Oral / Visual / Model)" aria-label="Chosen Format" />
+      </div>
+    </header>
+    <article id="article-body">
+      ${interactiveBody}
+    </article>
+  </main>
+
+  <script>
+    function setFont(val) {
+      document.body.classList.remove('font-atkinson', 'font-sans');
+      if (val === 'atkinson') document.body.classList.add('font-atkinson');
+      if (val === 'sans') document.body.classList.add('font-sans');
+    }
+    function setSize(val) {
+      document.body.classList.remove('size-lg', 'size-xl');
+      if (val === 'lg') document.body.classList.add('size-lg');
+      if (val === 'xl') document.body.classList.add('size-xl');
+    }
+    function setTheme(val) {
+      document.body.classList.remove('theme-light', 'theme-dark');
+      if (val === 'light') document.body.classList.add('theme-light');
+      if (val === 'dark') document.body.classList.add('theme-dark');
+    }
+    function readAloud() {
+      if (!('speechSynthesis' in window)) { alert('Audio read-aloud is not supported in this browser.'); return; }
+      window.speechSynthesis.cancel();
+      var text = document.getElementById('article-body').innerText || '';
+      var u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.95;
+      u.onend = function() { document.getElementById('stop-btn').style.display = 'none'; };
+      document.getElementById('stop-btn').style.display = 'inline-block';
+      window.speechSynthesis.speak(u);
+    }
+    function stopAloud() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('stop-btn').style.display = 'none';
+    }
+  </script>
+</body>
+</html>`;
+
+  if (download) {
+    triggerDownload(new Blob([htmlContent], { type: 'text/html;charset=utf-8' }), `${cleanTitle}_accessible_handout.html`);
+  }
+  return htmlContent;
+}
+
 export function exportToDocx(design, download = true) {
   const cleanTitle = getSafeFilename(design.title);
-  const renderedHtml = renderMarkdownToHtml(design.output || '');
+  const renderedHtml = renderMarkdownToHtml(design.output || design.markdown || '');
 
   const docContent = `<!DOCTYPE html>
 <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
@@ -137,7 +301,7 @@ export function exportToMarkdown(design, download = true) {
     `> **Subject:** ${design.subject || ''} | **Level:** ${design.educationalLevel || ''} ${design.gradeLevel || ''}\n` +
     `> **Category:** ${design.categoryLabel || design.category || ''} | **Duration:** ${design.duration || ''} | **Modality:** ${design.modality || ''}\n\n` +
     `---\n\n` +
-    `${design.output || ''}\n\n` +
+    `${design.output || design.markdown || ''}\n\n` +
     `---\n*Exported from PEDAIA — AI-Powered Instructional Design Studio on ${new Date().toLocaleDateString()}*`;
 
   if (download) {
@@ -158,7 +322,7 @@ export function exportToPlainText(design, download = true) {
     `Modality:          ${design.modality || 'Face-to-Face'}\n` +
     `Curriculum Target: ${design.competency || 'N/A'}\n` +
     `================================================================================\n\n` +
-    stripMarkdownToPlainText(design.output || '');
+    stripMarkdownToPlainText(design.output || design.markdown || '');
 
   if (download) {
     triggerDownload(new Blob([text], { type: 'text/plain;charset=utf-8' }), `${cleanTitle}.txt`);
@@ -207,7 +371,7 @@ export function exportToHtml(design, download = true) {
       </div>
     </div>
     <div class="content">
-      ${renderMarkdownToHtml(design.output || '')}
+      ${renderMarkdownToHtml(design.output || design.markdown || '')}
     </div>
     <footer>
       Created & Verified with PEDAIA • Academic Learning Atelier • ${new Date().toLocaleDateString()}
@@ -435,6 +599,30 @@ export function openUniversalExportModal(design) {
           </button>
         </div>
 
+        <!-- Accessible & Inclusive Student Editions -->
+        <div class="space-y-2 p-3.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-800/70">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-teal-950 dark:text-teal-200">♿ Universal & Accessible Student Editions:</label>
+            <span class="text-[10px] text-teal-700 dark:text-teal-300 font-bold">Lexend • Audio • Fillable</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="accessible-export-options">
+            <button type="button" data-a11y-format="accessible-html" class="p-3 rounded-xl border border-teal-300 dark:border-teal-700 hover:border-teal-500 bg-white dark:bg-slate-850 text-left transition-all group cursor-pointer">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                <span class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-teal-700 dark:group-hover:text-teal-300">Interactive Accessible Handout (.html)</span>
+              </div>
+              <span class="text-[10px] text-slate-500 dark:text-slate-400 block">Built-in font/size/spacing toggles, Read-Aloud audio & fillable typing boxes</span>
+            </button>
+            <button type="button" data-a11y-format="accessible-pdf" class="p-3 rounded-xl border border-teal-300 dark:border-teal-700 hover:border-teal-500 bg-white dark:bg-slate-850 text-left transition-all group cursor-pointer">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-teal-700 dark:group-hover:text-teal-300">Accessible Print / PDF Layout</span>
+              </div>
+              <span class="text-[10px] text-slate-500 dark:text-slate-400 block">Lexend font, 15.5px+, wide spacing, low-glare tint, zero italics</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Format Grid -->
         <div class="space-y-3">
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Choose Standard Document Format:</label>
@@ -589,6 +777,15 @@ export function openUniversalExportModal(design) {
 
   document.getElementById('close-export-modal-btn').addEventListener('click', close);
   modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+
+  modal.querySelectorAll('#accessible-export-options button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const a11yFmt = btn.getAttribute('data-a11y-format');
+      close();
+      if (a11yFmt === 'accessible-html') exportToAccessibleStudentHtml(design);
+      else if (a11yFmt === 'accessible-pdf') exportToAccessiblePrintablePDF(design);
+    });
+  });
 
   modal.querySelectorAll('#export-format-options button').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -764,8 +961,8 @@ export function renderMarkdownToHtml(markdown) {
   // Ordered Lists
   html = html.replace(/^\s*\d+\.\s+(.*$)/gim, '<li>$1</li>');
 
-  // Wrap consecutive <li> into <ul>
-  html = html.replace(/((?:<li>.*?<\/li>\s*)+)/g, '<ul class="my-2 space-y-1">$1</ul>');
+  // Wrap consecutive <li> (including styled checkbox items) into <ul>
+  html = html.replace(/((?:<li(?:\s[^>]*)?>.*?<\/li>\s*)+)/g, '<ul class="my-2 space-y-1">$1</ul>');
 
   // Paragraphs
   const blocks = html.split(/\n{2,}/);

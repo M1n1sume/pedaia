@@ -2,12 +2,14 @@
 // Transforms pedagogical concepts, lesson plans, and competencies into usable, editable, and downloadable educational materials.
 import { store } from '../state.js';
 import { aiService } from '../aiService.js';
-import { exportToDocx, exportToMarkdown, openPrintableWindow } from '../exportUtils.js';
+import { exportToDocx, exportToMarkdown, openPrintableWindow, exportToAccessibleStudentHtml } from '../exportUtils.js';
 import { buildAiOutputStudioPrompt } from '../promptEngine.js';
 import { openShareLinkModal } from './shareLinkModal.js';
 import { openUniversalImportModal } from '../importUtils.js';
 import { generateEducationalVisual, getVisualCaption, svgToDataUri } from '../visualGenerator.js';
 import { renderTabGuideBanner } from './userManualModal.js';
+import { renderInclusiveSupportsPanel, setupInclusiveSupportsListeners } from './inclusiveSupportsPanel.js';
+import { speakTextAloud, stopSpeechAloud, isSpeechSupported } from '../inclusiveDesign.js';
 import {
   fetchWebImages,
   parseCustomImageUrls,
@@ -56,6 +58,8 @@ export function resolveDesignTheme(options = {}) {
 
   let fontFamily = "'Inter', system-ui, -apple-system, sans-serif";
   if (typography === 'scholarly-serif') fontFamily = "'Newsreader', Georgia, serif";
+  else if (typography === 'lexend-accessible') fontFamily = "'Lexend', 'Inter', Arial, Verdana, sans-serif";
+  else if (typography === 'atkinson-hyperlegible') fontFamily = "'Atkinson Hyperlegible', 'Inter', Arial, sans-serif";
   else if (typography === 'technical-mono') fontFamily = "'JetBrains Mono', 'Courier New', monospace";
   else if (typography === 'friendly-humanist') fontFamily = "'Calibri', 'Segoe UI', system-ui, sans-serif";
   else if (typography === 'classic-editorial') fontFamily = "'Merriweather', Georgia, serif";
@@ -336,6 +340,9 @@ export const OUTPUT_CATEGORIES = [
     desc: 'Student worksheets, guided handouts, exam study guides, review sheets, and teacher guides.',
     types: [
       { id: 'student-worksheet', label: 'Guided Student Worksheet', desc: 'Fill-in-the-blank, open response, and graphic analysis tasks' },
+      { id: 'student-checklist-guide', label: 'Structured Step-by-Step Student Guide', desc: 'Chunked task checklist with time cues, clear steps, and self-checks for all learners' },
+      { id: 'choice-board-worksheet', label: 'Differentiated & Choice-Board Worksheet', desc: 'Flexible response options (written, visual, matching, oral/audio) + reinforcement & extension' },
+      { id: 'dual-level-study-guide', label: 'Dual-Level Study Guide (Simplified + Expanded)', desc: 'Plain-language essential overview paired with deeper academic elaboration and vocabulary' },
       { id: 'study-guide', label: 'Comprehensive Study Guide', desc: 'Key terms, core concepts, practice questions, and memory aids' },
       { id: 'handout', label: 'Student Handout & Reference Card', desc: 'Concise 1-2 page summary of essential formulas and procedures' },
       { id: 'las', label: 'Learning Activity Sheet (LAS)', desc: 'Competency-anchored self-directed learner activity sheet' }
@@ -375,6 +382,7 @@ export const OUTPUT_CATEGORIES = [
     desc: 'Quiz papers, test papers with Table of Specifications (TOS), analytic rubrics, and answer keys.',
     types: [
       { id: 'test-paper', label: 'Printable Test Paper & Answer Key', desc: 'Multiple choice, matching, short answer, and cognitive analysis items' },
+      { id: 'flexible-multimodal-assessment', label: 'Flexible Multi-Modal Assessment & Choice Menu', desc: 'Alternative ways to demonstrate mastery (written, oral, visual, hands-on, digital) with equitable rubric' },
       { id: 'tos', label: 'Table of Specifications (TOS)', desc: 'Curriculum alignment matrix mapping test items to Bloom cognitive levels' },
       { id: 'analytic-rubric', label: '4-Level Analytic Rubric Matrix', desc: 'Exemplary, Proficient, Developing, Beginning criteria grid' },
       { id: 'performance-task', label: 'Authentic Performance Task Sheet', desc: 'GRASPS-model authentic challenge with scoring criteria' }
@@ -395,6 +403,7 @@ export const OUTPUT_CATEGORIES = [
     types: [
       { id: 'vocabulary-flashcards', label: 'Vocabulary Flashcard Deck', desc: 'Term, definition, sentence context, and visual memory cue' },
       { id: 'task-cards', label: 'Collaborative Task Cards', desc: 'Numbered station problem cards for group rotations and inquiry labs' },
+      { id: 'visual-schedule-cards', label: 'Visual Lesson Schedule & Transition Cards', desc: 'Predictable sequence cards with time blocks, "First-Then" cues, and smooth transitions' },
       { id: 'socratic-cards', label: 'Socratic Dialogue Question Cards', desc: 'Higher-order discussion prompts for student-led fishbowl seminars' }
     ],
     defaultOptions: {
@@ -564,6 +573,70 @@ export const OUTPUT_TEMPLATES = [
     purpose: 'PBL Project Guide & Authentic Defense Rubric',
     contentRequirements: 'Milestone checklists, team roles, evaluation criteria, and reflection questions.',
     desc: 'Authentic multi-stage inquiry project guide with research milestones and oral defense evaluation criteria.'
+  },
+  {
+    id: 'tpl-udl-slides',
+    title: 'UDL Multi-Modal Inquiry Presentation (All Learners)',
+    categoryId: 'presentation',
+    typeId: 'lesson-slides',
+    subject: 'Interdisciplinary / Science',
+    educationalLevel: 'Junior High School',
+    gradeLevel: 'Grade 7–9',
+    topic: 'Ecosystem Balance & Human Impact',
+    objectives: '1. Explain core concept in plain and academic terms.\n2. Interpret visual models and hands-on data.\n3. Demonstrate mastery via written, oral, or visual choice.',
+    competency: 'Analyze interactions within systems using multiple representations',
+    targetAudience: 'Diverse Inclusive Classroom (All Learners & Paces)',
+    purpose: 'Visual-First Accessible Lesson Deck with Think-Aloud Script & Transition Cues',
+    contentRequirements: 'Include simplified + expanded explanations, visual agenda slide, 10-min focus sprint cues, vocabulary cards, and choice-based exit ticket.',
+    desc: 'Accessible UDL slide deck designed for diverse learning preferences, pacing, and reading clarity.'
+  },
+  {
+    id: 'tpl-step-guide',
+    title: 'Structured Step-by-Step Student Guide & Focus Checklist',
+    categoryId: 'worksheet',
+    typeId: 'student-checklist-guide',
+    subject: 'All Subjects',
+    educationalLevel: 'Junior High School',
+    gradeLevel: 'Grade 6–10',
+    topic: 'Planning & Completing a Research Explanation',
+    objectives: '1. Follow chunked step-by-step milestones.\n2. Self-monitor progress with clear time estimates.\n3. Choose a preferred response format.',
+    competency: 'Organize ideas clearly and communicate evidence-based explanations',
+    targetAudience: 'All Learners (Supports Executive Function & Independent Pacing)',
+    purpose: 'Chunked Student Action Checklist with Must-Do / Aspire-To Milestones',
+    contentRequirements: 'Include numbered checkboxes with estimated minutes, sentence frames, word bank, and optional enrichment extension.',
+    desc: 'Clear step-by-step student workflow guide reducing overwhelm for executive functioning and self-paced learning.'
+  },
+  {
+    id: 'tpl-cra-math',
+    title: 'Visual Math CRA Worked-Example & Practice Sheet',
+    categoryId: 'worksheet',
+    typeId: 'choice-board-worksheet',
+    subject: 'Mathematics',
+    educationalLevel: 'Junior High School',
+    gradeLevel: 'Grade 7–8',
+    topic: 'Solving Linear Equations & Equivalent Fractions',
+    objectives: '1. Represent problems using visual bar/number-line models.\n2. Follow color-coded step-by-step worked examples.\n3. Solve problems at Foundational, Core, or Extended level.',
+    competency: 'Solve mathematical relationships using concrete, visual, and symbolic representations',
+    targetAudience: 'Mixed-Readiness Math Class (Visual & Step-by-Step Scaffolds)',
+    purpose: 'Concrete-Representational-Abstract Guided Practice & Reference Card',
+    contentRequirements: 'Include reference formula box, fully worked step-by-step example, visual models, untimed practice, and error-analysis challenge.',
+    desc: 'Accessible math guide combining visual models, worked examples, formula reference cards, and tiered practice.'
+  },
+  {
+    id: 'tpl-choice-assess',
+    title: 'Flexible Multi-Modal Assessment & Choice Menu',
+    categoryId: 'assessment',
+    typeId: 'flexible-multimodal-assessment',
+    subject: 'Social Studies / Humanities',
+    educationalLevel: 'Senior High School',
+    gradeLevel: 'Grade 9–11',
+    topic: 'Evaluating Historical Turning Points & Civic Change',
+    objectives: '1. Synthesize primary evidence.\n2. Demonstrate understanding via chosen format (written, oral/audio, visual infographic, or model).\n3. Meet shared mastery standards.',
+    competency: 'Evaluate causes and effects of historical developments using valid evidence',
+    targetAudience: 'All Learners (Flexible Expression & Equitable Rubric)',
+    purpose: 'Alternative Assessment Choice Board & Concept-Focused Rubric',
+    contentRequirements: 'Provide 4 equally rigorous demonstration choices, plain-language criteria, sentence/organizer starters, and a rubric scoring concepts separately from mechanics.',
+    desc: 'UDL Action & Expression assessment allowing learners to prove mastery through written, oral, visual, or practical pathways.'
   }
 ];
 
@@ -861,6 +934,9 @@ function renderCreatorWorkspaceView(activeCat, savedOutputs = []) {
               <textarea id="form-add-notes" rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none leading-relaxed">${escapeHtml(activeStudioState.formData.additionalInstructions)}</textarea>
             </div>
           </div>
+
+          <!-- Optional Reusable Inclusive Learning Supports & UDL Panel -->
+          ${renderInclusiveSupportsPanel(activeStudioState, 'out')}
         </div>
 
         <!-- Column 2: Design Customization & Generation Trigger (5 Cols) -->
@@ -957,11 +1033,13 @@ function renderCreatorWorkspaceView(activeCat, savedOutputs = []) {
                 <div>
                   <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Typography Pairing</label>
                   <select id="opt-typography" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none">
-                    <option value="scholarly-serif" ${dOpts.typographyStyle === 'scholarly-serif' ? 'selected' : ''}>Scholarly Serif (Merriweather / Inter)</option>
+                    <option value="scholarly-serif" ${dOpts.typographyStyle === 'scholarly-serif' ? 'selected' : ''}>Scholarly Serif (Newsreader / Inter)</option>
+                    <option value="lexend-accessible" ${dOpts.typographyStyle === 'lexend-accessible' ? 'selected' : ''}>Accessible Reading (Lexend — Low Visual Crowding)</option>
+                    <option value="atkinson-hyperlegible" ${dOpts.typographyStyle === 'atkinson-hyperlegible' ? 'selected' : ''}>Hyperlegible Sans (Atkinson — High Character Clarity)</option>
                     <option value="modern-sans" ${dOpts.typographyStyle === 'modern-sans' ? 'selected' : ''}>Modern Clean Sans (Plus Jakarta / Inter)</option>
                     <option value="technical-mono" ${dOpts.typographyStyle === 'technical-mono' ? 'selected' : ''}>Technical Monospace & Code</option>
-                    <option value="friendly-humanist" ${dOpts.typographyStyle === 'friendly-humanist' ? 'selected' : ''}>Friendly Humanist (Poppins / Quicksand)</option>
-                    <option value="classic-editorial" ${dOpts.typographyStyle === 'classic-editorial' ? 'selected' : ''}>Classic Editorial (Garamond Style)</option>
+                    <option value="friendly-humanist" ${dOpts.typographyStyle === 'friendly-humanist' ? 'selected' : ''}>Friendly Humanist (Calibri / Segoe UI)</option>
+                    <option value="classic-editorial" ${dOpts.typographyStyle === 'classic-editorial' ? 'selected' : ''}>Classic Editorial (Merriweather)</option>
                     <option value="bold-minimalist" ${dOpts.typographyStyle === 'bold-minimalist' ? 'selected' : ''}>Bold Swiss Minimalist</option>
                   </select>
                 </div>
@@ -1321,6 +1399,10 @@ function renderActiveOutputWorkspace(output) {
             </button>
           ` : ''}
 
+          <button id="export-accessible-html-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer" title="Export interactive accessible student handout with font/spacing controls, audio read-aloud, and fillable typing boxes">
+            <span>♿ Accessible Handout (.html)</span>
+          </button>
+
           ${isFlashcards ? `
             <button id="print-flashcards-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-2xs flex items-center gap-1.5">
               <span>🖨️ Print 2-Sided Cards</span>
@@ -1358,11 +1440,48 @@ function renderActiveOutputWorkspace(output) {
               <span>Edit in Creator</span>
             </button>
           </div>
-        ` : ''}
+        ` : `
+          <!-- Live Accessible Reading, Spacing & Audio Read-Aloud Controls -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 mr-0.5">Reading Access:</span>
+            <select id="out-reading-font" class="text-[11px] px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 outline-none" title="Reading font">
+              <option value="default" ${(store.getReadingPrefs?.().font || 'default') === 'default' ? 'selected' : ''}>Theme Font</option>
+              <option value="lexend" ${store.getReadingPrefs?.().font === 'lexend' ? 'selected' : ''}>Lexend (Accessible)</option>
+              <option value="atkinson" ${store.getReadingPrefs?.().font === 'atkinson' ? 'selected' : ''}>Atkinson Hyperlegible</option>
+              <option value="sans" ${store.getReadingPrefs?.().font === 'sans' ? 'selected' : ''}>Clean Sans</option>
+            </select>
+            <select id="out-reading-size" class="text-[11px] px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 outline-none" title="Text size">
+              <option value="md" ${(store.getReadingPrefs?.().size || 'md') === 'md' ? 'selected' : ''}>Size: M</option>
+              <option value="lg" ${store.getReadingPrefs?.().size === 'lg' ? 'selected' : ''}>Size: L</option>
+              <option value="xl" ${store.getReadingPrefs?.().size === 'xl' ? 'selected' : ''}>Size: XL</option>
+            </select>
+            <button type="button" id="out-reading-spacing-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${store.getReadingPrefs?.().spacing === 'spacious' ? 'bg-teal-600 text-white border-teal-600' : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600'}" title="Toggle wide line & letter spacing">
+              ↔ Wide Spacing
+            </button>
+            <button type="button" id="out-reading-warm-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${store.getReadingPrefs?.().warmTint ? 'bg-amber-600 text-white border-amber-600' : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600'}" title="Toggle low-glare warm tint">
+              🌤️ Low-Glare
+            </button>
+            ${isSpeechSupported() ? `
+              <button type="button" id="out-read-aloud-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer" title="Listen to generated material read aloud">
+                🔊 Read Aloud
+              </button>
+              <button type="button" id="out-stop-aloud-btn" class="hidden px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer">
+                ⏹ Stop
+              </button>
+            ` : ''}
+          </div>
+        `}
       </div>
 
       <!-- Specialized Workspace Layout -->
-      <div class="p-6">
+      ${(() => {
+        const rp = store.getReadingPrefs ? store.getReadingPrefs() : { font: 'default', size: 'md', spacing: 'normal', warmTint: false };
+        const fontCls = rp.font === 'lexend' ? 'pedaia-reading-lexend' : rp.font === 'atkinson' ? 'pedaia-reading-atkinson' : rp.font === 'sans' ? 'pedaia-reading-sans' : '';
+        const spacingCls = rp.spacing === 'spacious' ? 'pedaia-reading-spacious' : '';
+        const warmCls = rp.warmTint ? 'pedaia-reading-warm' : '';
+        const sizeStyle = rp.size === 'xl' ? 'font-size: 1.18rem;' : rp.size === 'lg' ? 'font-size: 1.07rem;' : '';
+        return `
+      <div class="p-6 ${fontCls} ${spacingCls} ${warmCls}" style="${sizeStyle}">
         ${isPromptTab ? renderOutputPromptWorkspace(output) : `
           ${isPresentation ? renderSlideWorkspace(output) : ''}
           ${isPoster ? renderPosterWorkspace(output) : ''}
@@ -1372,7 +1491,8 @@ function renderActiveOutputWorkspace(output) {
           ${isAssessment ? renderAssessmentWorkspace(output) : ''}
           ${!isPresentation && !isPoster && !isWorksheet && !isDiagram && !isFlashcards && !isAssessment ? renderGenericWorkspace(output) : ''}
         `}
-      </div>
+      </div>`;
+      })()}
 
     </div>
   `;
@@ -2444,6 +2564,9 @@ export function setupAiOutputStudioListeners(container, navigateTo, showToast) {
           if (design.output) {
             activeStudioState.formData.contentRequirements = `Inherited from ${design.title}:\n` + design.output.slice(0, 300) + '...';
           }
+          if (design.config?.inclusiveSupports) {
+            activeStudioState.inclusiveSupports = JSON.parse(JSON.stringify(design.config.inclusiveSupports));
+          }
           activeStudioState.userCustomPrompt = null;
           activeStudioState.isPromptEditable = false;
           showToast(`Imported context from "${design.title}".`, 'success');
@@ -2765,6 +2888,11 @@ function bindFormSync(container, showToast) {
       }
     });
   });
+
+  // Wire Reusable Inclusive Learning Supports & UDL Panel inside AI Output Studio
+  setupInclusiveSupportsListeners(container, activeStudioState, 'out', () => {
+    updatePromptPreviewDisplay(container);
+  }, showToast);
 }
 
 // -------------------------------------------------------------------------
@@ -2891,6 +3019,7 @@ async function executeOutputGeneration(container, navigateTo, showToast) {
       output: outputText,
       prompt: prompt,
       designOptions: JSON.parse(JSON.stringify(activeStudioState.designOptions || {})),
+      inclusiveSupports: activeStudioState.inclusiveSupports ? JSON.parse(JSON.stringify(activeStudioState.inclusiveSupports)) : null,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -2970,6 +3099,58 @@ function setupWorkspaceListeners(container, navigateTo, showToast) {
   container.querySelector('#ws-tab-prompt-btn')?.addEventListener('click', () => {
     activeStudioState.workspaceTab = 'prompt';
     refreshView(container, navigateTo, showToast);
+  });
+
+  // Live Accessible Reading, Spacing, Warm Tint & Read-Aloud Listeners
+  container.querySelector('#out-reading-font')?.addEventListener('change', (e) => {
+    if (store.setReadingPrefs) store.setReadingPrefs({ font: e.target.value });
+    refreshView(container, navigateTo, showToast);
+  });
+  container.querySelector('#out-reading-size')?.addEventListener('change', (e) => {
+    if (store.setReadingPrefs) store.setReadingPrefs({ size: e.target.value });
+    refreshView(container, navigateTo, showToast);
+  });
+  container.querySelector('#out-reading-spacing-btn')?.addEventListener('click', () => {
+    const cur = store.getReadingPrefs ? store.getReadingPrefs().spacing : 'normal';
+    if (store.setReadingPrefs) store.setReadingPrefs({ spacing: cur === 'spacious' ? 'normal' : 'spacious' });
+    refreshView(container, navigateTo, showToast);
+  });
+  container.querySelector('#out-reading-warm-btn')?.addEventListener('click', () => {
+    const cur = store.getReadingPrefs ? store.getReadingPrefs().warmTint : false;
+    if (store.setReadingPrefs) store.setReadingPrefs({ warmTint: !cur });
+    refreshView(container, navigateTo, showToast);
+  });
+  container.querySelector('#out-read-aloud-btn')?.addEventListener('click', () => {
+    const out = activeStudioState.activeOutput;
+    if (!out) return;
+    const stopBtn = container.querySelector('#out-stop-aloud-btn');
+    const started = speakTextAloud(out.studentOutput || out.output || out.title, {
+      onEnd: () => stopBtn?.classList.add('hidden'),
+      onError: (msg) => showToast(msg, 'warning')
+    });
+    if (started) {
+      stopBtn?.classList.remove('hidden');
+      showToast('🔊 Reading educational deliverable aloud...', 'info');
+    }
+  });
+  container.querySelector('#out-stop-aloud-btn')?.addEventListener('click', () => {
+    stopSpeechAloud();
+    container.querySelector('#out-stop-aloud-btn')?.classList.add('hidden');
+  });
+
+  // Accessible Interactive Student Handout (.html) Export
+  container.querySelector('#export-accessible-html-btn')?.addEventListener('click', () => {
+    const out = activeStudioState.activeOutput;
+    if (!out) return;
+    exportToAccessibleStudentHtml({
+      title: out.title,
+      subject: out.subject,
+      educationalLevel: out.educationalLevel,
+      gradeLevel: out.gradeLevel,
+      categoryLabel: out.typeLabel || out.category,
+      output: out.studentOutput || out.output || ''
+    });
+    showToast('♿ Accessible Interactive Student Handout (.html) downloaded!', 'success');
   });
 
   // Prompt Copy in Workspace

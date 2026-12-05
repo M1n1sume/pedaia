@@ -1279,3 +1279,62 @@ button, a, input, select {
     scroll-behavior: auto !important;
   }
 }
+
+/* ========================================================================= */
+/* UNIVERSAL ACCESSIBLE READING & INCLUSIVE OUTPUT CONTROLS                  */
+/* ========================================================================= */
+
+.pedaia-reading-lexend,
+.pedaia-reading-lexend h1,
+.pedaia-reading-lexend h2,
+.pedaia-reading-lexend h3,
+.pedaia-reading-lexend p,
+.pedaia-reading-lexend li,
+.pedaia-reading-lexend td,
+.pedaia-reading-lexend th {
+  font-family: 'Lexend', 'Inter', Arial, Verdana, sans-serif !important;
+  font-style: normal !important;
+}
+
+.pedaia-reading-atkinson,
+.pedaia-reading-atkinson h1,
+.pedaia-reading-atkinson h2,
+.pedaia-reading-atkinson h3,
+.pedaia-reading-atkinson p,
+.pedaia-reading-atkinson li,
+.pedaia-reading-atkinson td,
+.pedaia-reading-atkinson th {
+  font-family: 'Atkinson Hyperlegible', 'Inter', Arial, sans-serif !important;
+}
+
+.pedaia-reading-sans,
+.pedaia-reading-sans h1,
+.pedaia-reading-sans h2,
+.pedaia-reading-sans h3 {
+  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+}
+
+.pedaia-reading-warm {
+  background-color: #FDF8EE !important;
+  color: #1E293B !important;
+  border-color: #E8DEC8 !important;
+}
+.dark .pedaia-reading-warm,
+html.dark .pedaia-reading-warm {
+  background-color: #1E2430 !important;
+  color: #F1EFEA !important;
+  border-color: #384152 !important;
+}
+
+.pedaia-reading-spacious p,
+.pedaia-reading-spacious li,
+.pedaia-reading-spacious td {
+  line-height: 1.95 !important;
+  letter-spacing: 0.025em !important;
+  word-spacing: 0.08em !important;
+}
+.pedaia-reading-spacious p,
+.pedaia-reading-spacious ul,
+.pedaia-reading-spacious ol {
+  margin-bottom: 1.15rem !important;
+}

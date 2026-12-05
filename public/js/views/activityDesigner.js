@@ -36,9 +36,10 @@ export const LEARNING_PURPOSES = [
 ];
 
 export const GROUPING_STRUCTURES = [
+  'Flexible Choice (Solo, Pair, or Small Group)',
   'Small Groups (3-4 students)',
   'Pair / Turn-and-Talk',
-  'Individual Autonomous',
+  'Individual Autonomous / Self-Paced',
   'Whole Class Socratic Circle',
   'Flexible Jigsaw Groups'
 ];
@@ -47,17 +48,28 @@ export const DIFFICULTY_LEVELS = [
   'Introductory (Foundational schema)',
   'Moderate (Grade-level mastery)',
   'Challenging (Higher-order synthesis)',
-  'Progressive (Tiered difficulty)'
+  'Progressive (Tiered difficulty for all paces)'
 ];
 
 export const STUDENT_OUTPUTS = [
   'Written Response',
   'Oral Presentation',
+  'Audio / Recorded Explanation',
   'Physical or Digital Model',
   'Poster / Visual Synthesis',
+  'Visual Diagram / Concept Map',
   'Collaborative Worksheet',
   'Performance / Role-Play',
+  'Hands-On / Practical Demo',
   'Problem Solution Brief'
+];
+
+export const PARTICIPATION_MODES = [
+  'Flexible (Verbal, Written, Visual, or Digital)',
+  'Structured Roles with Scripted Stems',
+  'Opt-In Solo or Collaborative Choice',
+  'Hands-On Station Rotation',
+  'Standard Classroom Participation'
 ];
 
 export const INSTRUCTION_STYLES = [
@@ -86,6 +98,10 @@ export function getInitialActivityDesignerState() {
     materialsNeeded: 'Town map printouts, eco-budget constraint cards, role badges (Mayor, Urban Planner, Citizen Advocate, Fiscal Officer).',
     difficultyLevel: 'Moderate (Grade-level mastery)',
     studentOutput: 'Physical or Digital Model',
+    studentOutputs: ['Physical or Digital Model', 'Oral Presentation', 'Poster / Visual Synthesis'],
+    allowOutputChoiceBoard: true,
+    participationMode: 'Flexible (Verbal, Written, Visual, or Digital)',
+    includeStudentChecklist: true,
     instructionStyle: 'Guided Inquiry (Facilitator-coached)',
     stepTimeBreakdown: '5m hook, 10m scenario briefing, 20m design sprint, 10m rapid gallery pitch.',
     // Progressive Disclosure Facilitation Controls
@@ -230,7 +246,7 @@ export function renderActivityDesignerView() {
             <!-- Deliverable & Facilitation Style -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="pedaia-label block text-slate-700 dark:text-slate-300 mb-1">Student Deliverable</label>
+                <label class="pedaia-label block text-slate-700 dark:text-slate-300 mb-1">Primary Student Deliverable</label>
                 <select id="act-studentOutput" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100 focus:border-teal-500 outline-none">
                   ${STUDENT_OUTPUTS.map(o => `<option value="${o}" ${currentState.studentOutput === o ? 'selected' : ''}>${o}</option>`).join('')}
                 </select>
@@ -240,6 +256,37 @@ export function renderActivityDesignerView() {
                 <label class="pedaia-label block text-slate-700 dark:text-slate-300 mb-1">Instruction Delivery Style</label>
                 <select id="act-instructionStyle" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100 focus:border-teal-500 outline-none">
                   ${INSTRUCTION_STYLES.map(s => `<option value="${s}" ${currentState.instructionStyle === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <!-- Multiple Ways to Demonstrate Learning (UDL Action & Expression Choice Board) -->
+            <div class="p-3.5 rounded-xl bg-teal-50/40 dark:bg-teal-950/20 border border-teal-200/70 dark:border-teal-900/50 space-y-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <label class="pedaia-label text-slate-900 dark:text-white block">Multiple Ways to Demonstrate Learning (Student Choice)</label>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Select multiple formats so every learner can show mastery through their strengths</p>
+                </div>
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 dark:text-teal-300 cursor-pointer shrink-0">
+                  <input type="checkbox" id="act-allowOutputChoiceBoard" class="rounded text-teal-600 focus:ring-teal-500" ${currentState.allowOutputChoiceBoard !== false ? 'checked' : ''}>
+                  <span>Include Choice Board</span>
+                </label>
+              </div>
+              <div class="flex flex-wrap gap-1.5" id="act-outputs-group">
+                ${STUDENT_OUTPUTS.map(o => {
+                  const selectedList = Array.isArray(currentState.studentOutputs) ? currentState.studentOutputs : [currentState.studentOutput];
+                  const isSelected = selectedList.includes(o);
+                  return `
+                    <button type="button" data-val="${o}" class="output-choice-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${isSelected ? 'bg-teal-600 text-white border-teal-600 font-semibold' : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'}">
+                      ${isSelected ? '✓ ' : '+ '}${o}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <div class="pt-1">
+                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Flexible Participation Mode</label>
+                <select id="act-participationMode" class="w-full text-xs p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100 outline-none focus:border-teal-500">
+                  ${PARTICIPATION_MODES.map(m => `<option value="${m}" ${(currentState.participationMode || PARTICIPATION_MODES[0]) === m ? 'selected' : ''}>${m}</option>`).join('')}
                 </select>
               </div>
             </div>
@@ -318,6 +365,14 @@ export function renderActivityDesignerView() {
                 <div>
                   <span class="text-xs font-bold text-slate-800 dark:text-slate-200 block">Accessibility & UDL</span>
                   <span class="text-[11px] text-slate-500 dark:text-slate-400">Multiple means of representation, engagement, and expression</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-teal-200/70 dark:border-teal-800/60 bg-teal-50/40 dark:bg-teal-950/20 cursor-pointer sm:col-span-2">
+                <input type="checkbox" id="act-opt-student-checklist" class="mt-0.5 rounded text-teal-600 focus:ring-teal-500" ${currentState.includeStudentChecklist !== false ? 'checked' : ''}>
+                <div>
+                  <span class="text-xs font-bold text-slate-800 dark:text-slate-200 block">Chunked Student Step-by-Step Checklist</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">Clear action checkboxes with time cues and self-check milestones for executive function & independent pacing</span>
                 </div>
               </label>
 
@@ -810,6 +865,34 @@ export function setupActivityDesignerListeners(container, navigateToWorkspace, s
   bindSelect('act-difficultyLevel', 'difficultyLevel');
   bindSelect('act-studentOutput', 'studentOutput');
   bindSelect('act-instructionStyle', 'instructionStyle');
+  bindSelect('act-participationMode', 'participationMode');
+
+  // Multiple Ways to Demonstrate Learning Chips
+  container.querySelectorAll('#act-outputs-group .output-choice-chip').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const val = btn.getAttribute('data-val');
+      const list = Array.isArray(currentState.studentOutputs) ? currentState.studentOutputs : [currentState.studentOutput];
+      if (list.includes(val)) {
+        currentState.studentOutputs = list.length > 1 ? list.filter(x => x !== val) : list;
+      } else {
+        currentState.studentOutputs = [...list, val];
+      }
+      const isSelected = currentState.studentOutputs.includes(val);
+      btn.textContent = `${isSelected ? '✓ ' : '+ '}${val}`;
+      btn.className = `output-choice-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+        isSelected
+          ? 'bg-teal-600 text-white border-teal-600 font-semibold'
+          : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
+      }`;
+      updatePromptDisplay();
+    });
+  });
+
+  container.querySelector('#act-allowOutputChoiceBoard')?.addEventListener('change', (e) => {
+    currentState.allowOutputChoiceBoard = e.target.checked;
+    updatePromptDisplay();
+  });
 
   // Progressive Disclosure Checkboxes
   const bindOpt = (id, prop) => {
@@ -830,6 +913,7 @@ export function setupActivityDesignerListeners(container, navigateToWorkspace, s
   bindOpt('act-opt-prep-timeline', 'includePreparationTimeline');
   bindOpt('act-opt-rubric', 'includeEvaluationRubric');
   bindOpt('act-opt-accessibility', 'includeAccessibilityUDL');
+  bindOpt('act-opt-student-checklist', 'includeStudentChecklist');
   bindOpt('act-opt-safety', 'includeSafetyConsiderations');
 
   // Safety Notes

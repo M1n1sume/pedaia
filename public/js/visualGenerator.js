@@ -368,7 +368,12 @@ function generatePhysicsArtwork({ primary, secondary, textColor, mutedText, safe
 }
 
 function generateMathArtwork({ primary, secondary, textColor, mutedText, safeTopic, slideIndex, bgDark, cardDark }) {
-  const variant = slideIndex % 2;
+  const lower = (safeTopic || '').toLowerCase();
+  let variant = slideIndex % 5;
+  if (/fraction|ratio|percent|decimal|part|whole|bar|area/i.test(lower)) variant = 2;
+  else if (/number line|integer|add|subtract|negative|count|place value|arithmetic/i.test(lower)) variant = 3;
+  else if (/equation|algebra|solve|linear|balance|variable|step/i.test(lower)) variant = 4;
+
   if (variant === 0) {
     // Cartesian Coordinate Graph with Curve
     return `
@@ -389,7 +394,7 @@ function generateMathArtwork({ primary, secondary, textColor, mutedText, safeTop
       <rect x="210" y="98" width="85" height="20" rx="4" fill="${primary}" fill-opacity="0.8" />
       <text x="252" y="112" fill="#FFFFFF" font-size="9" font-weight="bold" text-anchor="middle">Vertex (h, k)</text>
     `;
-  } else {
+  } else if (variant === 1) {
     // Pythagorean Geometric Right Triangle
     return `
       <!-- Right Triangle -->
@@ -409,6 +414,83 @@ function generateMathArtwork({ primary, secondary, textColor, mutedText, safeTop
       <!-- Equation Badge -->
       <rect x="140" y="40" width="120" height="22" rx="6" fill="${secondary}" fill-opacity="0.3" stroke="${secondary}" stroke-width="1" />
       <text x="200" y="55" fill="#FFFFFF" font-size="11" font-weight="bold" text-anchor="middle">a² + b² = c²</text>
+    `;
+  } else if (variant === 2) {
+    // Visual Fraction Bars / Bar Tape Model (CRA Math Scaffold)
+    return `
+      <text x="200" y="46" fill="${textColor}" font-size="10" font-weight="bold" text-anchor="middle">VISUAL FRACTION &amp; BAR MODEL (WHOLE = 1)</text>
+      <!-- Whole Bar -->
+      <rect x="55" y="58" width="290" height="26" rx="5" fill="${primary}" fill-opacity="0.45" stroke="${primary}" stroke-width="1.5" />
+      <text x="200" y="75" fill="#FFFFFF" font-size="10" font-weight="bold" text-anchor="middle">1 Whole (100%)</text>
+      <!-- Halves -->
+      <rect x="55" y="92" width="145" height="26" rx="5" fill="${secondary}" fill-opacity="0.45" stroke="${secondary}" stroke-width="1.5" />
+      <rect x="200" y="92" width="145" height="26" rx="5" fill="${cardDark}" stroke="${secondary}" stroke-width="1.5" />
+      <text x="127" y="109" fill="#FFFFFF" font-size="10" font-weight="bold" text-anchor="middle">1/2 (50%)</text>
+      <text x="272" y="109" fill="${mutedText}" font-size="10" font-weight="bold" text-anchor="middle">1/2 (50%)</text>
+      <!-- Quarters -->
+      <rect x="55" y="126" width="72.5" height="26" rx="4" fill="#10B981" fill-opacity="0.55" stroke="#10B981" stroke-width="1.5" />
+      <rect x="127.5" y="126" width="72.5" height="26" rx="4" fill="#10B981" fill-opacity="0.55" stroke="#10B981" stroke-width="1.5" />
+      <rect x="200" y="126" width="72.5" height="26" rx="4" fill="#10B981" fill-opacity="0.3" stroke="#10B981" stroke-width="1.5" />
+      <rect x="272.5" y="126" width="72.5" height="26" rx="4" fill="${cardDark}" stroke="#10B981" stroke-width="1.5" />
+      <text x="91" y="143" fill="#FFFFFF" font-size="9.5" font-weight="bold" text-anchor="middle">1/4</text>
+      <text x="164" y="143" fill="#FFFFFF" font-size="9.5" font-weight="bold" text-anchor="middle">1/4</text>
+      <text x="236" y="143" fill="#FFFFFF" font-size="9.5" font-weight="bold" text-anchor="middle">1/4</text>
+      <text x="309" y="143" fill="${mutedText}" font-size="9.5" font-weight="bold" text-anchor="middle">1/4</text>
+      <rect x="95" y="164" width="210" height="22" rx="6" fill="${primary}" fill-opacity="0.3" stroke="${primary}" stroke-width="1" />
+      <text x="200" y="179" fill="#FFFFFF" font-size="10" font-weight="bold" text-anchor="middle">Visual Equivalence: 1/2 = 2/4 • Shaded = 3/4</text>
+    `;
+  } else if (variant === 3) {
+    // Visual Number Line with Step-by-Step Jumps (CRA Math Scaffold)
+    return `
+      <text x="200" y="48" fill="${textColor}" font-size="10" font-weight="bold" text-anchor="middle">NUMBER LINE VISUAL JUMP MODEL</text>
+      <!-- Main Number Line -->
+      <line x1="45" y1="135" x2="355" y2="135" stroke="${textColor}" stroke-width="2.5" />
+      <polygon points="355,131 364,135 355,139" fill="${textColor}" />
+      <polygon points="45,131 36,135 45,139" fill="${textColor}" />
+      ${[-2, -1, 0, 1, 2, 3, 4, 5].map((n, i) => {
+        const x = 60 + i * 40;
+        return `
+          <line x1="${x}" y1="128" x2="${x}" y2="142" stroke="${n === 0 ? secondary : mutedText}" stroke-width="${n === 0 ? 2.5 : 1.5}" />
+          <text x="${x}" y="158" fill="${n === 0 ? secondary : textColor}" font-size="10" font-weight="bold" text-anchor="middle">${n}</text>
+        `;
+      }).join('')}
+      <!-- Step Jumps from 1 -> 4 (+3) -->
+      <path d="M 180 128 Q 200 88 220 128" fill="none" stroke="${secondary}" stroke-width="2.5" />
+      <path d="M 220 128 Q 240 88 260 128" fill="none" stroke="${secondary}" stroke-width="2.5" />
+      <path d="M 260 128 Q 280 88 300 128" fill="none" stroke="${secondary}" stroke-width="2.5" />
+      <circle cx="180" cy="135" r="5" fill="${primary}" stroke="#FFFFFF" stroke-width="1.5" />
+      <circle cx="300" cy="135" r="5.5" fill="#10B981" stroke="#FFFFFF" stroke-width="1.5" />
+      <text x="200" y="88" fill="${secondary}" font-size="9" font-weight="bold" text-anchor="middle">+1</text>
+      <text x="240" y="88" fill="${secondary}" font-size="9" font-weight="bold" text-anchor="middle">+1</text>
+      <text x="280" y="88" fill="${secondary}" font-size="9" font-weight="bold" text-anchor="middle">+1</text>
+      <rect x="105" y="172" width="190" height="22" rx="6" fill="${primary}" fill-opacity="0.35" stroke="${primary}" stroke-width="1" />
+      <text x="200" y="187" fill="#FFFFFF" font-size="10" font-weight="bold" text-anchor="middle">Start at 1 ➔ Jump +3 ➔ Land on 4</text>
+    `;
+  } else {
+    // Step-by-Step Color-Coded Equation Balance (CRA Math Scaffold)
+    return `
+      <text x="200" y="45" fill="${textColor}" font-size="10" font-weight="bold" text-anchor="middle">STEP-BY-STEP EQUATION BALANCE SCAFFOLD</text>
+      <rect x="40" y="60" width="98" height="92" rx="8" fill="${cardDark}" stroke="${primary}" stroke-width="1.5" />
+      <text x="89" y="78" fill="${primary}" font-size="9" font-weight="bold" text-anchor="middle">STEP 1: SETUP</text>
+      <text x="89" y="106" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">2x + 4 = 10</text>
+      <text x="89" y="132" fill="${mutedText}" font-size="8.5" text-anchor="middle">Identify variable</text>
+
+      <text x="148" y="110" fill="${secondary}" font-size="14" font-weight="bold" text-anchor="middle">➔</text>
+
+      <rect x="158" y="60" width="98" height="92" rx="8" fill="${cardDark}" stroke="${secondary}" stroke-width="1.5" />
+      <text x="207" y="78" fill="${secondary}" font-size="9" font-weight="bold" text-anchor="middle">STEP 2: ISOLATE</text>
+      <text x="207" y="106" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">2x = 6</text>
+      <text x="207" y="132" fill="${mutedText}" font-size="8.5" text-anchor="middle">Subtract 4 both sides</text>
+
+      <text x="266" y="110" fill="#10B981" font-size="14" font-weight="bold" text-anchor="middle">➔</text>
+
+      <rect x="276" y="60" width="92" height="92" rx="8" fill="#10B981" fill-opacity="0.22" stroke="#10B981" stroke-width="1.5" />
+      <text x="322" y="78" fill="#6EE7B7" font-size="9" font-weight="bold" text-anchor="middle">STEP 3: SOLVE</text>
+      <text x="322" y="106" fill="#FFFFFF" font-size="13" font-weight="bold" text-anchor="middle">x = 3</text>
+      <text x="322" y="132" fill="#D1FAE5" font-size="8.5" text-anchor="middle">Divide by 2 &amp; check</text>
+
+      <rect x="85" y="166" width="230" height="22" rx="6" fill="${primary}" fill-opacity="0.3" stroke="${primary}" stroke-width="1" />
+      <text x="200" y="181" fill="#FFFFFF" font-size="9.5" font-weight="bold" text-anchor="middle">Check: 2(3) + 4 = 10 ✓ Balanced Both Sides</text>
     `;
   }
 }

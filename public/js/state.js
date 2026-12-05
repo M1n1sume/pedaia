@@ -28,7 +28,10 @@ const STORAGE_KEYS = {
   OUTPUTS: 'pedaia_ai_outputs_v1',
   AUTH_USERS: 'pedaia_auth_users_v1',
   AUTH_SESSION: 'pedaia_auth_session_v1',
-  ADMIN_AUDIT: 'pedaia_admin_audit_v1'
+  ADMIN_AUDIT: 'pedaia_admin_audit_v1',
+  INCLUSIVE_PRESETS: 'pedaia_inclusive_presets_v1',
+  INCLUSIVE_DEFAULT: 'pedaia_inclusive_default_v1',
+  READING_PREFS: 'pedaia_reading_prefs_v1'
 };
 
 export const BLANK_EDUCATOR_PROFILE = Object.freeze({
@@ -186,9 +189,20 @@ class StateStore {
       } catch {}
     }
 
-    // Ensure templates exist
+    // Ensure templates exist and merge any newly added built-in inclusive templates safely
     if (!localStorage.getItem(STORAGE_KEYS.TEMPLATES)) {
       localStorage.setItem(STORAGE_KEYS.TEMPLATES, JSON.stringify(INITIAL_PROMPT_TEMPLATES));
+    } else {
+      try {
+        const existingTpls = JSON.parse(localStorage.getItem(STORAGE_KEYS.TEMPLATES) || '[]');
+        if (Array.isArray(existingTpls)) {
+          const existingIds = new Set(existingTpls.map(t => t && t.id));
+          const missingBuiltIns = INITIAL_PROMPT_TEMPLATES.filter(t => !existingIds.has(t.id));
+          if (missingBuiltIns.length > 0) {
+            localStorage.setItem(STORAGE_KEYS.TEMPLATES, JSON.stringify([...existingTpls, ...missingBuiltIns]));
+          }
+        }
+      } catch {}
     }
     // Ensure settings exist
     if (!localStorage.getItem(STORAGE_KEYS.SETTINGS)) {
@@ -2137,6 +2151,81 @@ class StateStore {
     localStorage.setItem(STORAGE_KEYS.STANDARDS, JSON.stringify(list));
     this.notify('standardsUpdated', { list });
     return cleanStd;
+  }
+
+  // --- Inclusive Learning Supports Configurations & Reading Accessibility Preferences ---
+  getInclusivePresets() {
+    if (typeof localStorage === 'undefined') return [];
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.INCLUSIVE_PRESETS);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  }
+
+  saveInclusivePreset(preset) {
+    if (typeof localStorage === 'undefined' || !preset) return null;
+    const list = this.getInclusivePresets();
+    const clean = {
+      id: preset.id || ('inc-' + Date.now()),
+      name: preset.name || 'Saved Inclusive Setup',
+      config: preset.config || {},
+      updatedAt: new Date().toISOString()
+    };
+    const idx = list.findIndex(p => p.id === clean.id || p.name.toLowerCase() === clean.name.toLowerCase());
+    if (idx >= 0) list[idx] = clean;
+    else list.unshift(clean);
+    localStorage.setItem(STORAGE_KEYS.INCLUSIVE_PRESETS, JSON.stringify(list));
+    this.notify('inclusivePresetsUpdated', { list });
+    return clean;
+  }
+
+  deleteInclusivePreset(id) {
+    if (typeof localStorage === 'undefined') return;
+    const list = this.getInclusivePresets().filter(p => p.id !== id);
+    localStorage.setItem(STORAGE_KEYS.INCLUSIVE_PRESETS, JSON.stringify(list));
+    this.notify('inclusivePresetsUpdated', { list });
+  }
+
+  getActiveInclusiveDefault() {
+    if (typeof localStorage === 'undefined') return null;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.INCLUSIVE_DEFAULT);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  setActiveInclusiveDefault(config) {
+    if (typeof localStorage === 'undefined') return;
+    if (!config) {
+      localStorage.removeItem(STORAGE_KEYS.INCLUSIVE_DEFAULT);
+    } else {
+      localStorage.setItem(STORAGE_KEYS.INCLUSIVE_DEFAULT, JSON.stringify(config));
+    }
+    this.notify('inclusiveDefaultUpdated', config);
+  }
+
+  getReadingPrefs() {
+    const fallback = { font: 'default', size: 'md', spacing: 'normal', warmTint: false };
+    if (typeof localStorage === 'undefined') return fallback;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.READING_PREFS);
+      return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  setReadingPrefs(prefs) {
+    if (typeof localStorage === 'undefined') return;
+    const merged = { ...this.getReadingPrefs(), ...prefs };
+    localStorage.setItem(STORAGE_KEYS.READING_PREFS, JSON.stringify(merged));
+    this.notify('readingPrefsUpdated', merged);
+    return merged;
   }
 
   // --- Permanent Data Vault: Full Export & Restore ---

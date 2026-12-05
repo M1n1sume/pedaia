@@ -28,21 +28,28 @@ export const DIFFERENTIATION_DIMENSIONS = [
 ];
 
 export const DEFAULT_LEARNER_PROFILES = [
-  { id: 'tier-1', name: 'Tier 1: Targeted Support', desc: 'Needs explicit sentence frames, visual organizers, and concrete worked examples' },
-  { id: 'tier-2', name: 'Tier 2: Grade-Level Core', desc: 'Demonstrates expected grade-level proficiency and standard autonomy' },
-  { id: 'tier-3', name: 'Tier 3: Advanced / Extension', desc: 'Ready for higher abstraction, open inquiry, and complex synthesis' },
-  { id: 'ell', name: 'Multilingual / ELL Learners', desc: 'Developing academic English; benefits from bilingual glossaries and syntax stems' },
-  { id: 'udl-sensory', name: 'Neurodivergent & Sensory', desc: 'Structured choices, reduced cognitive clutter, and chunked timelines' }
+  { id: 'tier-1', name: 'Foundational Scaffolding & Reinforcement', desc: 'Needs explicit sentence frames, visual organizers, prerequisite refreshers, and concrete worked examples' },
+  { id: 'tier-2', name: 'Grade-Level Core Mastery', desc: 'Demonstrates expected grade-level proficiency with balanced guidance and choice' },
+  { id: 'tier-3', name: 'Enrichment & Extension Pathway', desc: 'Ready for higher abstraction, open-ended inquiry, and real-world interdisciplinary transfer' },
+  { id: 'ell', name: 'Multilingual & Language Access', desc: 'Developing academic language; benefits from glossaries, cognates, visuals, and syntax stems' },
+  { id: 'exec-pacing', name: 'Chunked Pacing & Executive Support', desc: 'Benefits from 10-15 min sprints, step-by-step checklists, visual timers, and transition cues' },
+  { id: 'reading-writing', name: 'Reading & Flexible Expression Access', desc: 'Benefits from plain-language directions, audio/visual pairing, and oral/visual/digital response choices' },
+  { id: 'udl-sensory', name: 'Predictable Structure & Sensory-Aware', desc: 'Benefits from literal instructions, clear visual agendas, quiet workspace options, and structured roles' }
 ];
 
 export const ADAPTATION_STRATEGIES = [
   'Scaffolding & Modeling',
   'Visual Organizers & Dual-Coding',
   'Sentence Frames & Word Banks',
+  'Remedial & Reinforcement Loops',
   'Extension & Open Inquiry',
-  'Flexible Peer Grouping',
+  'Flexible Peer & Solo Grouping',
   'Choice-Based Demonstrations',
   'Tiered Texts & Multi-Modalities',
+  'Chunked Sprints & Checklists',
+  'CRA Concrete-Visual-Abstract Steps',
+  'Low-Writing / Audio Alternatives',
+  'Predictable Agendas & Sensory Options',
   'Frequent Formative Checkpoints'
 ];
 
@@ -191,6 +198,16 @@ export function renderDifferentiationStudioView() {
                 </button>
               </div>
 
+              <!-- Quick-Add Non-Labeling Instructional Pathway Presets -->
+              <div class="flex flex-wrap items-center gap-1.5" id="diff-preset-profiles-bar">
+                <span class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 mr-1">Quick-Add Pathway:</span>
+                ${DEFAULT_LEARNER_PROFILES.map(p => `
+                  <button type="button" data-preset-profile-id="${p.id}" class="diff-add-preset-profile-btn text-[11px] px-2 py-0.5 rounded-full border border-purple-200/80 dark:border-purple-800/70 bg-purple-50/50 dark:bg-purple-950/30 text-purple-800 dark:text-purple-200 hover:bg-purple-100 dark:hover:bg-purple-900/50 transition-colors cursor-pointer" title="${escapeHtml(p.desc)}">
+                    + ${escapeHtml(p.name)}
+                  </button>
+                `).join('')}
+              </div>
+
               <!-- Profile Cards List -->
               <div class="space-y-2" id="diff-profiles-container">
                 ${(currentState.customLearnerProfiles || []).map((prof, idx) => `
@@ -207,19 +224,34 @@ export function renderDifferentiationStudioView() {
               </div>
             </div>
 
-            <!-- Differentiation Dimensions (Content, Process, Product) -->
+            <!-- Differentiation Focus Areas (Unlocked: Includes Executive Function, Universal Accessibility, Pacing & Interests) -->
             <div>
-              <label class="pedaia-label block text-slate-700 dark:text-slate-300 mb-2">Targeted Differentiation Dimensions</label>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4" id="diff-dimensions-group">
-                ${DIFFERENTIATION_DIMENSIONS.slice(0, 3).map(dim => {
+              <label class="pedaia-label block text-slate-700 dark:text-slate-300 mb-1.5">Differentiation Focus Areas</label>
+              <div class="flex flex-wrap gap-1.5" id="diff-focus-group">
+                ${DIFFERENTIATION_FOCUS_AREAS.map(f => {
+                  const isSelected = (currentState.differentiationFocus || []).includes(f);
+                  return `
+                    <button type="button" data-val="${f}" class="focus-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${isSelected ? 'bg-indigo-600 text-white border-indigo-600 font-semibold' : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'}">
+                      ${isSelected ? '✓ ' : '+ '}${f}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Differentiation Dimensions (All 5: Content, Process, Product, Learning Environment, Assessment) -->
+            <div>
+              <label class="pedaia-label block text-slate-700 dark:text-slate-300 mb-2">Targeted Differentiation Dimensions (All 5 UDL & Tomlinson Dimensions)</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="diff-dimensions-group">
+                ${DIFFERENTIATION_DIMENSIONS.map(dim => {
                   const isChecked = (currentState.differentiationDimensions || []).includes(dim.id);
                   return `
-                    <label class="p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between shadow-2xs ${isChecked ? 'border-purple-600 bg-purple-50/70 dark:bg-purple-950/50 text-purple-950 dark:text-purple-200 ring-1 ring-purple-500/40' : 'border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-650'}">
-                      <div class="flex items-center justify-between mb-2">
+                    <label class="p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between shadow-2xs ${isChecked ? 'border-purple-600 bg-purple-50/70 dark:bg-purple-950/50 text-purple-950 dark:text-purple-200 ring-1 ring-purple-500/40' : 'border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-650'}">
+                      <div class="flex items-center justify-between mb-1.5">
                         <span class="text-xs font-bold">${dim.label}</span>
                         <input type="checkbox" data-val="${dim.id}" class="dimension-checkbox rounded text-purple-600 focus:ring-purple-500" ${isChecked ? 'checked' : ''}>
                       </div>
-                      <span class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${dim.desc}</span>
+                      <span class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">${dim.desc}</span>
                     </label>
                   `;
                 }).join('')}
@@ -692,11 +724,51 @@ export function setupDifferentiationStudioListeners(container, navigateToWorkspa
   container.querySelector('#diff-add-profile-btn')?.addEventListener('click', () => {
     const nextIdx = (currentState.customLearnerProfiles || []).length + 1;
     currentState.customLearnerProfiles.push({
-      name: `Custom Learner Pod ${nextIdx}`,
-      needs: 'Specify readiness modifications and scaffolds...'
+      name: `Custom Instructional Pathway ${nextIdx}`,
+      needs: 'Specify readiness scaffolds, pacing adjustments, or enrichment extensions...'
     });
     container.innerHTML = renderDifferentiationStudioView();
     setupDifferentiationStudioListeners(container, navigateToWorkspace, showToast, openSettings);
+  });
+
+  // Quick-Add Preset Pathway Buttons
+  container.querySelectorAll('#diff-preset-profiles-bar .diff-add-preset-profile-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-preset-profile-id');
+      const preset = DEFAULT_LEARNER_PROFILES.find(p => p.id === id);
+      if (!preset) return;
+      const already = (currentState.customLearnerProfiles || []).some(p => p.name === preset.name);
+      if (already) {
+        showToast(`"${preset.name}" is already in your pathway list.`, 'info');
+        return;
+      }
+      currentState.customLearnerProfiles.push({ name: preset.name, needs: preset.desc });
+      container.innerHTML = renderDifferentiationStudioView();
+      setupDifferentiationStudioListeners(container, navigateToWorkspace, showToast, openSettings);
+      showToast(`Added "${preset.name}" pathway.`, 'success');
+    });
+  });
+
+  // Focus Area Chips (In-place multi-select)
+  container.querySelectorAll('#diff-focus-group .focus-chip').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const val = btn.getAttribute('data-val');
+      const list = currentState.differentiationFocus || [];
+      if (list.includes(val)) {
+        currentState.differentiationFocus = list.filter(x => x !== val);
+      } else {
+        currentState.differentiationFocus = [...list, val];
+      }
+      const isSelected = (currentState.differentiationFocus || []).includes(val);
+      btn.textContent = `${isSelected ? '✓ ' : '+ '}${val}`;
+      btn.className = `focus-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+        isSelected
+          ? 'bg-indigo-600 text-white border-indigo-600 font-semibold'
+          : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
+      }`;
+      updatePromptDisplay();
+    });
   });
 
   // Custom Profile Name & Needs Inputs

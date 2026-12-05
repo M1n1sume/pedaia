@@ -43,6 +43,34 @@ export const REFINEMENT_PROMPTS = {
   'adapt-f2f': {
     label: 'Adapt for Face-to-Face',
     instruction: 'Optimize for a physical classroom layout, station rotations, physical materials, partner desk interactions, and kinesthetic movement.'
+  },
+  'udl-enhance': {
+    label: '🌈 Strengthen UDL (All 3)',
+    instruction: 'Integrate Universal Design for Learning across Engagement (student choice, varied participation), Representation (visual, verbal/audio, plain + academic text), and Action & Expression (multiple ways to demonstrate mastery) for all learners.'
+  },
+  'chunk-executive': {
+    label: '⏱️ Chunk Pacing & Checklist',
+    instruction: 'Reorganize tasks into 10-15 minute focus sprints with clear transition warnings, brief reset/movement cues, and a numbered student step-by-step checklist with estimated minutes per step.'
+  },
+  'plain-and-expanded': {
+    label: '📖 Simplified + Expanded',
+    instruction: 'Add both a clear plain-language overview (short sentences, bold key terms, pre-taught vocabulary, read-aloud cue) and an expanded academic explanation so readers at every level can access the content.'
+  },
+  'alternative-expression': {
+    label: '🎙️ Choice Board & Low-Writing',
+    instruction: 'Add flexible multi-modal ways to demonstrate learning (oral/audio, visual diagram, hands-on model, digital typing/speech-to-text, or structured written frames/word bank) plus a concept-focused rubric separating mastery from writing mechanics.'
+  },
+  'visual-step-scaffolds': {
+    label: '📐 Visual & Worked Steps',
+    instruction: 'Add Concrete-Representational-Abstract (CRA) step-by-step worked examples, visual models (diagrams, number lines, charts, or flowcharts), and a quick reference card to lower working-memory load.'
+  },
+  'sensory-predictable': {
+    label: '🧭 Predictable & Sensory-Aware',
+    instruction: 'Refine instructions to be literal and unambiguous (free of idioms), add a predictable visual lesson agenda with advance transition cues, quiet/independent workspace options, and clearly scripted roles.'
+  },
+  'enrichment-reinforcement': {
+    label: '🎚️ Enrichment & Reinforcement',
+    instruction: 'Add both a targeted remedial/reinforcement refresher pathway (prerequisite review and guided practice) and an open-ended enrichment/extension challenge for learners ready to go deeper.'
   }
 };
 
@@ -140,7 +168,7 @@ class AIService {
           temperature: activeTemp,
           apiKey: clientKey,
           endpoint: activeEndpoint,
-          systemInstruction: 'You are PEDAIA, an expert instructional design assistant and curriculum specialist. Structure your instructional designs with academic rigor, explicit teacher directions, Bloom-aligned activities, and polished formatting.'
+          systemInstruction: 'You are PEDAIA, an expert inclusive instructional design assistant and curriculum specialist grounded in Universal Design for Learning (UDL). Structure your instructional designs with academic rigor, explicit teacher directions, accessible learner-centered options for all abilities and preferences, Bloom-aligned activities, and polished formatting without stereotyping or labeling students.'
         })
       });
 

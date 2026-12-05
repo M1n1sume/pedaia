@@ -860,5 +860,171 @@ Include:
 2. Norms for Disagreement: 3 specific steps students take when opinions clash before seeking teacher mediation.
 3. Daily Team Check-in Protocol (2-minute scrum).
 4. Individual accountability rubric (20% of project grade).`
+  },
+  {
+    id: "tmpl-inc-udl-01",
+    name: "Universal Design for Learning (UDL) Inclusive Lesson Plan (All Learners)",
+    title: "Universal Design for Learning (UDL) Inclusive Lesson Plan (All Learners)",
+    category: "Lesson Planning",
+    categoryKey: "lesson-planning",
+    description: "Builds a flexible lesson from the ground up with visual, verbal, and hands-on access, chunked pacing, reinforcement + enrichment, and student choice.",
+    educationalLevels: "Elementary, Junior High, Senior High, Higher Ed",
+    subjectApplicability: "All Subjects, Inclusive & Diverse Classrooms",
+    previewText: "Design a Universal Design for Learning (UDL) lesson integrating Multiple Means of Engagement, Representation, and Action & Expression for all learners...",
+    defaultConfig: {
+      subject: "Science",
+      educationalLevel: "Junior High School",
+      gradeLevel: "Grade 8",
+      topic: "Ecosystem Interdependence & Energy Transfer",
+      competency: "Analyze how organisms interact and transfer energy within an ecosystem using visual and empirical models.",
+      instructionalModel: "5E Instructional Model",
+      duration: "60 minutes",
+      modality: "Face-to-Face",
+      flexiblePacingCues: true,
+      adaptableObjectivesMode: "multi-level",
+      inclusiveSupports: {
+        enabled: true,
+        presetId: "universal-all",
+        learningNeeds: [],
+        learningPreferences: ["visual-diagrams", "written-reading", "audio-verbal", "hands-on", "interactive-collab"],
+        academicSupports: ["scaffolding-guided", "remedial-reinforcement", "enrichment-extension", "flexible-pacing"],
+        udlEngagement: ["student-choice", "interest-relevance", "flexible-grouping"],
+        udlRepresentation: ["multi-modal-media", "simplified-expanded", "visual-organizers", "vocabulary-examples"],
+        udlExpression: ["choice-board-demos", "equitable-rubric"],
+        complexityLevel: "multi-level",
+        pacingStyle: "flexible-chunked",
+        explanationDepth: "dual-simplified-expanded"
+      }
+    },
+    promptText: `Act as a Universal Design for Learning (UDL) specialist. Design an inclusive [DURATION] lesson on [TOPIC] for [GRADE_LEVEL] [SUBJECT] supporting ALL learners (varied preferences, academic paces, and additional learning needs) without labeling students.
+Include:
+1. Shared Core Objective with Foundational entry criteria and Extended enrichment rigor
+2. Predictable Visual Agenda with 10-15 min chunked sprints and 2-minute transition cues
+3. Dual-Depth Explanations (Plain-Language Essentials + Expanded Academic Detail) with visual vocabulary
+4. Flexible Participation (choice of solo, partner, or structured team roles)
+5. Multi-Modal Choice Board (written/typed, oral/audio, visual diagram, or hands-on demo) scored on one equitable rubric.`
+  },
+  {
+    id: "tmpl-inc-exec-02",
+    name: "Chunked Pacing & Executive-Function Active Workshop",
+    title: "Chunked Pacing & Executive-Function Active Workshop",
+    category: "Activity Design",
+    categoryKey: "activity-design",
+    description: "Structures active learning into manageable focus sprints with a student step-by-step checklist, reset cues, and flexible demonstration options.",
+    educationalLevels: "Elementary, Junior High, Senior High",
+    subjectApplicability: "All Subjects",
+    previewText: "Design a chunked active learning workshop with 10-12 min focus sprints, explicit transition cues, student step checklist, and flexible choice outputs...",
+    defaultConfig: {
+      subject: "English",
+      educationalLevel: "Junior High School",
+      gradeLevel: "Grade 7",
+      topic: "Building Evidence-Based Claims from Real-World Texts",
+      competency: "Construct a clear claim supported by relevant textual or visual evidence.",
+      activityType: "Hands-On Activity",
+      groupingStructure: "Flexible Choice (Solo, Pair, or Small Group)",
+      studentOutput: "Poster / Visual Synthesis",
+      studentOutputs: ["Poster / Visual Synthesis", "Oral Presentation", "Written Response", "Audio / Recorded Explanation"],
+      allowOutputChoiceBoard: true,
+      includeStudentChecklist: true,
+      inclusiveSupports: {
+        enabled: true,
+        presetId: "focus-executive",
+        learningNeeds: ["adhd-executive", "dyslexia-reading", "dysgraphia-writing"],
+        learningPreferences: ["visual-diagrams", "hands-on", "audio-verbal"],
+        academicSupports: ["scaffolding-guided", "flexible-pacing"],
+        udlEngagement: ["student-choice", "self-regulation"],
+        udlRepresentation: ["multi-modal-media", "visual-organizers"],
+        udlExpression: ["choice-board-demos", "scaffolded-response"],
+        complexityLevel: "balanced",
+        pacingStyle: "flexible-chunked",
+        explanationDepth: "simplified"
+      }
+    },
+    promptText: `Design an inclusive active learning workshop for [GRADE_LEVEL] [SUBJECT] on [TOPIC] supporting attention, executive functioning, reading clarity, and flexible written expression.
+Include:
+1. Numbered Student Step-by-Step Checklist with estimated minutes per step (Must-Do & Aspire-To-Do)
+2. 10-12 minute active focus sprints separated by brief movement/reset cues and 2-min transition warnings
+3. Plain-language directions with bold action verbs, word bank, and optional sentence frames
+4. Multi-modal Choice Board (written/typed, oral/audio, visual diagram, or hands-on demo) with an equitable rubric.`
+  },
+  {
+    id: "tmpl-inc-math-03",
+    name: "CRA Step-by-Step Visual Math & Conceptual Question Bank",
+    title: "CRA Step-by-Step Visual Math & Conceptual Question Bank",
+    category: "Questioning",
+    categoryKey: "questioning",
+    description: "Pairs Concrete-Representational-Abstract worked examples, visual models, untimed accessible stems, scaffolding hints, and enrichment challenges.",
+    educationalLevels: "Elementary, Junior High, Senior High",
+    subjectApplicability: "Mathematics, Physics, Chemistry, Quantitative Sciences",
+    previewText: "Design a clear, step-by-step mathematical question bank integrating visual representations, worked examples, scaffolding hints, and enrichment challenges...",
+    defaultConfig: {
+      subject: "Mathematics",
+      educationalLevel: "Junior High School",
+      gradeLevel: "Grade 8",
+      topic: "Linear Relationships, Ratios & Visual Modeling",
+      competency: "Represent and solve linear and proportional relationships using concrete, visual, and symbolic methods.",
+      wordingClarity: "Literal & Step-by-Step",
+      alternativeResponseFormats: ["Worked Step-by-Step", "Visual Diagram / Sketch", "Oral / Audio Explanation", "Selection / Matching"],
+      includeScaffoldingHints: true,
+      includeEnrichmentPrompts: true,
+      inclusiveSupports: {
+        enabled: true,
+        presetId: "math-visual-cra",
+        learningNeeds: ["dyscalculia-math"],
+        learningPreferences: ["visual-diagrams", "hands-on", "independent-self-paced"],
+        academicSupports: ["scaffolding-guided", "remedial-reinforcement", "enrichment-extension"],
+        udlRepresentation: ["multi-modal-media", "visual-organizers", "vocabulary-examples"],
+        udlExpression: ["alternative-assessments", "scaffolded-response", "equitable-rubric"],
+        complexityLevel: "multi-level",
+        pacingStyle: "flexible-chunked",
+        explanationDepth: "dual-simplified-expanded"
+      }
+    },
+    promptText: `Design an accessible [SUBJECT] question bank for [GRADE_LEVEL] on [TOPIC] supporting visual mathematical reasoning and varied readiness levels.
+Include:
+1. A Concrete-Representational-Abstract (CRA) worked example starter (visual model + 1 step per line)
+2. Clear, literal, low-clutter question stems across Bloom's Taxonomy with quick formula reference reminders
+3. Scaffolding hints and alternative practice modes (visual matching, error-spotting, oral/diagram explanation)
+4. Optional Enrichment bonus challenges for learners ready for multi-step transfer.`
+  },
+  {
+    id: "tmpl-inc-diff-04",
+    name: "5-Dimension Universal Differentiation & Sensory-Aware Blueprint",
+    title: "5-Dimension Universal Differentiation & Sensory-Aware Blueprint",
+    category: "Differentiation",
+    categoryKey: "differentiation",
+    description: "Differentiates Content, Process, Product, Learning Environment, and Assessment for reinforcement, core mastery, enrichment, and predictable sensory-aware access.",
+    educationalLevels: "All Educational Levels",
+    subjectApplicability: "All Subjects",
+    previewText: "Construct a 5-dimension inclusive differentiation blueprint uniting all learners under one common objective with reinforcement, enrichment, and sensory-aware flexibility...",
+    defaultConfig: {
+      subject: "Social Studies",
+      educationalLevel: "Junior High School",
+      gradeLevel: "Grade 8",
+      topic: "Analyzing Primary Sources & Multiple Perspectives",
+      competency: "Evaluate historical and civic evidence from multiple perspectives to form supported conclusions.",
+      differentiationFocus: ["Learning Readiness", "Learning Profiles", "Universal Accessibility", "Cognitive Pacing", "Executive Function & Attention"],
+      differentiationDimensions: ["Content", "Process", "Product", "Learning Environment", "Assessment"],
+      includeBeforeAfter: true,
+      inclusiveSupports: {
+        enabled: true,
+        presetId: "predictable-sensory",
+        learningNeeds: ["asd-sensory", "dyslexia-reading", "dysgraphia-writing"],
+        learningPreferences: ["visual-diagrams", "written-reading", "independent-self-paced"],
+        academicSupports: ["scaffolding-guided", "remedial-reinforcement", "enrichment-extension", "multi-complexity"],
+        udlEngagement: ["student-choice", "flexible-grouping", "self-regulation"],
+        udlRepresentation: ["simplified-expanded", "visual-organizers", "vocabulary-examples"],
+        udlExpression: ["choice-board-demos", "equitable-rubric"],
+        complexityLevel: "multi-level",
+        pacingStyle: "flexible-chunked",
+        explanationDepth: "dual-simplified-expanded"
+      }
+    },
+    promptText: `Construct an inclusive 5-dimension differentiation blueprint (Content, Process, Product, Learning Environment, Assessment) for [GRADE_LEVEL] [SUBJECT] on [TOPIC].
+Ensure all learners work toward one common high-rigor standard while providing:
+1. Remedial/Reinforcement scaffolds + Grade-Level Core + Enrichment extensions
+2. Literal, predictable visual agendas, advance transition warnings, and quiet/solo or scripted-pair options
+3. Multi-modal Choice Board demonstrations evaluated on one concept-focused equitable rubric
+4. Before-and-After comparison showing how UDL improves access for every student.`
   }
 ];

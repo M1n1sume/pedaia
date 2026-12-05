@@ -36,7 +36,25 @@ export const QUESTION_TYPES = [
   'Problem-Based',
   'Open-Ended',
   'True or False',
-  'Essay'
+  'Essay',
+  'Matching / Visual Identification',
+  'Worked Step-by-Step'
+];
+
+export const WORDING_CLARITY_MODES = [
+  { id: 'Clear & Accessible Language', label: 'Clear & Accessible', desc: 'Concise, unambiguous stems with bold action verbs for all readers' },
+  { id: 'Literal & Step-by-Step', label: 'Literal & Step-by-Step', desc: 'Concrete phrasing free of idioms, numbered sub-steps, explicit expectations' },
+  { id: 'Dual: Simplified + Standard', label: 'Dual: Simplified + Academic', desc: 'Includes plain-language stem alongside grade-level academic wording' },
+  { id: 'Standard Academic', label: 'Standard Academic', desc: 'Conventional discipline phrasing and formal assessment stems' }
+];
+
+export const ALTERNATIVE_RESPONSE_FORMATS = [
+  'Written / Typed',
+  'Oral / Audio Explanation',
+  'Visual Diagram / Sketch',
+  'Selection / Matching',
+  'Worked Step-by-Step',
+  'Student Choice'
 ];
 
 export const DISTRACTOR_QUALITIES = [
@@ -76,6 +94,10 @@ export function getInitialQuestioningStudioState() {
       challenging: '30%'
     },
     distractorQuality: 'Diagnostic Misconception-Driven',
+    wordingClarity: 'Clear & Accessible Language',
+    alternativeResponseFormats: ['Written / Typed', 'Oral / Audio Explanation', 'Visual Diagram / Sketch'],
+    includeScaffoldingHints: true,
+    includeEnrichmentPrompts: true,
     includeAnswerKey: true,
     includeFollowUps: true,
     formatting: 'Organized by Cognitive Level',
@@ -271,7 +293,40 @@ export function renderQuestioningStudioView() {
               </div>
             </div>
 
-            <!-- Rigor Options (Answer Key & Probing Follow-ups) -->
+            <!-- Accessible Wording & Alternative Response Options (For All Learners) -->
+            <div class="p-3.5 rounded-xl bg-amber-50/40 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/50 space-y-3">
+              <div>
+                <label class="pedaia-label block text-slate-900 dark:text-white mb-1.5">Wording Clarity & Accessibility Mode</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="q-clarity-group">
+                  ${WORDING_CLARITY_MODES.map(m => {
+                    const isSelected = (currentState.wordingClarity || WORDING_CLARITY_MODES[0].id) === m.id;
+                    return `
+                      <button type="button" data-val="${m.id}" class="clarity-card p-2.5 text-left rounded-xl border transition-all cursor-pointer ${isSelected ? 'border-amber-600 bg-white dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 ring-1 ring-amber-500' : 'border-slate-200 dark:border-slate-750 bg-white/80 dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:border-amber-300'}">
+                        <div class="text-xs font-bold">${m.label}</div>
+                        <div class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${m.desc}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div>
+                <label class="pedaia-label block text-slate-900 dark:text-white mb-1.5">Allowed Alternative Response Formats</label>
+                <div class="flex flex-wrap gap-1.5" id="q-response-formats-group">
+                  ${ALTERNATIVE_RESPONSE_FORMATS.map(fmt => {
+                    const selectedList = Array.isArray(currentState.alternativeResponseFormats) ? currentState.alternativeResponseFormats : ['Written / Typed'];
+                    const isSelected = selectedList.includes(fmt);
+                    return `
+                      <button type="button" data-val="${fmt}" class="q-response-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${isSelected ? 'bg-amber-600 text-white border-amber-600 font-semibold' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'}">
+                        ${isSelected ? '✓ ' : '+ '}${fmt}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Rigor Options (Answer Key, Probing Follow-ups, Scaffolds & Enrichment) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
               <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-750 cursor-pointer">
                 <input type="checkbox" id="q-includeAnswerKey" class="rounded text-amber-600 focus:ring-amber-500" ${currentState.includeAnswerKey ? 'checked' : ''}>
@@ -286,6 +341,22 @@ export function renderQuestioningStudioView() {
                 <div>
                   <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 block">Probing Metacognitive Follow-ups</span>
                   <span class="text-[11px] text-slate-500 dark:text-slate-400">Scripted teacher follow-up questions</span>
+                </div>
+              </label>
+
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border border-teal-200/80 dark:border-teal-800/60 bg-teal-50/30 dark:bg-teal-950/20 cursor-pointer">
+                <input type="checkbox" id="q-includeScaffoldingHints" class="rounded text-teal-600 focus:ring-teal-500" ${currentState.includeScaffoldingHints !== false ? 'checked' : ''}>
+                <div>
+                  <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 block">Scaffolding Hints & Worked Example</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">Step-by-step starters and sentence frames</span>
+                </div>
+              </label>
+
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border border-indigo-200/80 dark:border-indigo-800/60 bg-indigo-50/30 dark:bg-indigo-950/20 cursor-pointer">
+                <input type="checkbox" id="q-includeEnrichmentPrompts" class="rounded text-indigo-600 focus:ring-indigo-500" ${currentState.includeEnrichmentPrompts !== false ? 'checked' : ''}>
+                <div>
+                  <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 block">Enrichment & Extension Prompts</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">Open-ended challenges for advanced mastery</span>
                 </div>
               </label>
             </div>
@@ -805,7 +876,46 @@ export function setupQuestioningStudioListeners(container, navigateToWorkspace, 
     });
   });
 
-  // Answer Key & Follow-up Toggles
+  // Wording Clarity Mode Cards
+  container.querySelectorAll('#q-clarity-group .clarity-card').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      currentState.wordingClarity = btn.getAttribute('data-val');
+      container.querySelectorAll('#q-clarity-group .clarity-card').forEach(b => {
+        const isCurrent = b === btn;
+        b.className = `clarity-card p-2.5 text-left rounded-xl border transition-all cursor-pointer ${
+          isCurrent
+            ? 'border-amber-600 bg-white dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 ring-1 ring-amber-500'
+            : 'border-slate-200 dark:border-slate-750 bg-white/80 dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:border-amber-300'
+        }`;
+      });
+      updatePromptDisplay();
+    });
+  });
+
+  // Alternative Response Formats Chips
+  container.querySelectorAll('#q-response-formats-group .q-response-chip').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const val = btn.getAttribute('data-val');
+      const list = Array.isArray(currentState.alternativeResponseFormats) ? currentState.alternativeResponseFormats : ['Written / Typed'];
+      if (list.includes(val)) {
+        currentState.alternativeResponseFormats = list.length > 1 ? list.filter(x => x !== val) : list;
+      } else {
+        currentState.alternativeResponseFormats = [...list, val];
+      }
+      const isSelected = currentState.alternativeResponseFormats.includes(val);
+      btn.textContent = `${isSelected ? '✓ ' : '+ '}${val}`;
+      btn.className = `q-response-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+        isSelected
+          ? 'bg-amber-600 text-white border-amber-600 font-semibold'
+          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
+      }`;
+      updatePromptDisplay();
+    });
+  });
+
+  // Answer Key, Follow-up, Scaffolding & Enrichment Toggles
   container.querySelector('#q-includeAnswerKey')?.addEventListener('change', (e) => {
     currentState.includeAnswerKey = e.target.checked;
     updatePromptDisplay();
@@ -813,6 +923,16 @@ export function setupQuestioningStudioListeners(container, navigateToWorkspace, 
 
   container.querySelector('#q-includeFollowUps')?.addEventListener('change', (e) => {
     currentState.includeFollowUps = e.target.checked;
+    updatePromptDisplay();
+  });
+
+  container.querySelector('#q-includeScaffoldingHints')?.addEventListener('change', (e) => {
+    currentState.includeScaffoldingHints = e.target.checked;
+    updatePromptDisplay();
+  });
+
+  container.querySelector('#q-includeEnrichmentPrompts')?.addEventListener('change', (e) => {
+    currentState.includeEnrichmentPrompts = e.target.checked;
     updatePromptDisplay();
   });
 

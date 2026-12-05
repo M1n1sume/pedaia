@@ -1,9 +1,13 @@
 // PEDAIA AI Output Workspace & Refinement Studio
 import { store } from '../state.js';
 import { aiService, REFINEMENT_PROMPTS } from '../aiService.js';
+import { buildAccessibilityUdlPrompt } from '../promptEngine.js';
+import { evaluateInclusiveQuality, speakTextAloud, stopSpeechAloud, isSpeechSupported } from '../inclusiveDesign.js';
 import { renderReviewBanner, openEducatorReviewModal } from './educatorReview.js';
 import {
   exportToPrintablePDF,
+  exportToAccessiblePrintablePDF,
+  exportToAccessibleStudentHtml,
   exportToDocx,
   exportToMarkdown,
   exportToPlainText,
@@ -266,6 +270,16 @@ export function renderOutputWorkspaceView() {
               <svg class="w-3 h-3 ml-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>
             <div id="ws-export-menu" class="hidden absolute right-0 mt-1 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-750 py-1.5 z-20">
+              <div class="px-3 py-1 text-[10px] font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider">Accessible Student Editions</div>
+              <button id="ws-export-a11y-html-btn" class="w-full text-left px-3 py-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 flex items-center gap-2">
+                <span>♿</span>
+                <span>Interactive Accessible Handout (.html)</span>
+              </button>
+              <button id="ws-export-a11y-pdf-btn" class="w-full text-left px-3 py-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 flex items-center gap-2">
+                <span>📖</span>
+                <span>Accessible Print / PDF Edition</span>
+              </button>
+              <div class="my-1 border-t border-slate-100 dark:border-slate-750"></div>
               <div class="px-3 py-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Document Formats</div>
               <button id="ws-export-pdf-btn" class="w-full text-left px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 flex items-center gap-2">
                 <svg class="w-3.5 h-3.5 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
@@ -397,7 +411,34 @@ export function renderOutputWorkspaceView() {
                 ${isEditMode ? 'Raw Markdown Editor' : 'Scholarly Curriculum Folio'}
               </span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${!isEditMode ? `
+                <select id="ws-reading-font" class="text-[11px] px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 outline-none" title="Accessible reading font">
+                  <option value="default" ${(store.getReadingPrefs?.().font || 'default') === 'default' ? 'selected' : ''}>Scholarly Font</option>
+                  <option value="lexend" ${store.getReadingPrefs?.().font === 'lexend' ? 'selected' : ''}>Lexend (Accessible)</option>
+                  <option value="atkinson" ${store.getReadingPrefs?.().font === 'atkinson' ? 'selected' : ''}>Atkinson Hyperlegible</option>
+                  <option value="sans" ${store.getReadingPrefs?.().font === 'sans' ? 'selected' : ''}>Clean Sans</option>
+                </select>
+                <select id="ws-reading-size" class="text-[11px] px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 outline-none" title="Reading font size">
+                  <option value="md" ${(store.getReadingPrefs?.().size || 'md') === 'md' ? 'selected' : ''}>M</option>
+                  <option value="lg" ${store.getReadingPrefs?.().size === 'lg' ? 'selected' : ''}>L</option>
+                  <option value="xl" ${store.getReadingPrefs?.().size === 'xl' ? 'selected' : ''}>XL</option>
+                </select>
+                <button type="button" id="ws-reading-spacing-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${store.getReadingPrefs?.().spacing === 'spacious' ? 'bg-teal-600 text-white border-teal-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}" title="Toggle wide line & letter spacing">
+                  ↔ Space
+                </button>
+                <button type="button" id="ws-reading-warm-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${store.getReadingPrefs?.().warmTint ? 'bg-amber-600 text-white border-amber-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}" title="Toggle low-glare warm tint">
+                  🌤️
+                </button>
+                ${isSpeechSupported() ? `
+                  <button type="button" id="ws-read-aloud-btn" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer" title="Read aloud with browser audio">
+                    🔊 Listen
+                  </button>
+                  <button type="button" id="ws-stop-aloud-btn" class="hidden px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white cursor-pointer">
+                    ⏹ Stop
+                  </button>
+                ` : ''}
+              ` : ''}
               ${isEditMode ? `
                 <button id="ws-save-manual-edits-btn" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors">
                   Save Edits
@@ -405,13 +446,20 @@ export function renderOutputWorkspaceView() {
               ` : `
                 <button id="ws-print-folio-btn" class="text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400 text-xs font-semibold flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-750 transition-colors">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                  <span>Print Folio</span>
+                  <span>Print</span>
                 </button>
               `}
             </div>
           </div>
 
-          <div class="p-6 sm:p-10 overflow-y-auto min-h-[500px]">
+          ${(() => {
+            const rp = store.getReadingPrefs ? store.getReadingPrefs() : { font: 'default', size: 'md', spacing: 'normal', warmTint: false };
+            const fontCls = rp.font === 'lexend' ? 'pedaia-reading-lexend' : rp.font === 'atkinson' ? 'pedaia-reading-atkinson' : rp.font === 'sans' ? 'pedaia-reading-sans' : '';
+            const spacingCls = rp.spacing === 'spacious' ? 'pedaia-reading-spacious' : '';
+            const warmCls = rp.warmTint ? 'pedaia-reading-warm' : '';
+            const sizeStyle = rp.size === 'xl' ? 'font-size: 1.18rem;' : rp.size === 'lg' ? 'font-size: 1.07rem;' : '';
+            return `
+          <div class="p-6 sm:p-10 overflow-y-auto min-h-[500px] ${!isEditMode ? `${fontCls} ${spacingCls} ${warmCls}` : ''}" style="${!isEditMode ? sizeStyle : ''}">
             ${isEditMode ? `
               <textarea id="ws-raw-output-editor" class="w-full min-h-[520px] font-mono text-xs p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none leading-relaxed text-slate-800 dark:text-slate-100">${escapeHtml(design.output || '')}</textarea>
             ` : `
@@ -422,7 +470,8 @@ export function renderOutputWorkspaceView() {
                 ${renderMarkdownToHtml(design.output || '')}
               </div>
             `}
-          </div>
+          </div>`;
+          })()}
 
         </div>
 
@@ -476,6 +525,12 @@ export function renderOutputWorkspaceView() {
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
                 <span>Apply Refinement</span>
+              </button>
+
+              <!-- Companion UDL & Accessibility Action Plan Generator (Connects buildAccessibilityUdlPrompt) -->
+              <button type="button" id="ws-generate-udl-plan-btn" class="w-full py-2 px-3 bg-teal-50 dark:bg-teal-950/50 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-800 rounded-lg font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer" title="Generate a companion Universal Design for Learning & Accessibility Action Plan for this topic">
+                <span>🌈</span>
+                <span>Generate Companion UDL Action Plan</span>
               </button>
 
               <!-- Metadata Details Summary -->
@@ -661,6 +716,138 @@ export function setupOutputWorkspaceListeners(container, navigateToWorkspace, sh
     });
     document?.addEventListener?.('click', () => exportMenu.classList.add('hidden'), { once: true });
   }
+
+  // Export Accessible Interactive Student Handout & Accessible PDF
+  container.querySelector('#ws-export-a11y-html-btn')?.addEventListener('click', () => {
+    exportToAccessibleStudentHtml(design);
+    showToast('♿ Interactive Accessible Student Handout (.html) downloaded!', 'success');
+  });
+
+  container.querySelector('#ws-export-a11y-pdf-btn')?.addEventListener('click', () => {
+    exportToAccessiblePrintablePDF(design);
+  });
+
+  // Live Accessible Reading & Read-Aloud Controls
+  container.querySelector('#ws-reading-font')?.addEventListener('change', (e) => {
+    if (store.setReadingPrefs) store.setReadingPrefs({ font: e.target.value });
+    container.innerHTML = renderOutputWorkspaceView();
+    setupOutputWorkspaceListeners(container, navigateToWorkspace, showToast, openSettings);
+  });
+
+  container.querySelector('#ws-reading-size')?.addEventListener('change', (e) => {
+    if (store.setReadingPrefs) store.setReadingPrefs({ size: e.target.value });
+    container.innerHTML = renderOutputWorkspaceView();
+    setupOutputWorkspaceListeners(container, navigateToWorkspace, showToast, openSettings);
+  });
+
+  container.querySelector('#ws-reading-spacing-btn')?.addEventListener('click', () => {
+    const cur = store.getReadingPrefs ? store.getReadingPrefs().spacing : 'normal';
+    if (store.setReadingPrefs) store.setReadingPrefs({ spacing: cur === 'spacious' ? 'normal' : 'spacious' });
+    container.innerHTML = renderOutputWorkspaceView();
+    setupOutputWorkspaceListeners(container, navigateToWorkspace, showToast, openSettings);
+  });
+
+  container.querySelector('#ws-reading-warm-btn')?.addEventListener('click', () => {
+    const cur = store.getReadingPrefs ? store.getReadingPrefs().warmTint : false;
+    if (store.setReadingPrefs) store.setReadingPrefs({ warmTint: !cur });
+    container.innerHTML = renderOutputWorkspaceView();
+    setupOutputWorkspaceListeners(container, navigateToWorkspace, showToast, openSettings);
+  });
+
+  container.querySelector('#ws-read-aloud-btn')?.addEventListener('click', () => {
+    const stopBtn = container.querySelector('#ws-stop-aloud-btn');
+    const started = speakTextAloud(design.output || design.title, {
+      onEnd: () => stopBtn?.classList.add('hidden'),
+      onError: (msg) => showToast(msg, 'warning')
+    });
+    if (started) {
+      stopBtn?.classList.remove('hidden');
+      showToast('🔊 Reading instructional design aloud...', 'info');
+    }
+  });
+
+  container.querySelector('#ws-stop-aloud-btn')?.addEventListener('click', () => {
+    stopSpeechAloud();
+    container.querySelector('#ws-stop-aloud-btn')?.classList.add('hidden');
+  });
+
+  // 1-Click Actionable Inclusive Improvement Buttons inside Quality Scorecard
+  container.querySelectorAll('.ws-quick-fix-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const key = btn.getAttribute('data-refinement-key');
+      if (!key || !REFINEMENT_PROMPTS[key]) return;
+      btn.disabled = true;
+      btn.textContent = 'Applying...';
+      try {
+        const result = await aiService.refineOutput({
+          currentOutput: design.output,
+          refinementType: key,
+          customInstruction: '',
+          contextSummary: `${design.subject} - ${design.topic}`
+        });
+        store.updateDesign(design.id, {
+          output: result.output,
+          refinementNote: REFINEMENT_PROMPTS[key].label
+        });
+        showToast(`Applied inclusive improvement: ${REFINEMENT_PROMPTS[key].label}`, 'success');
+        container.innerHTML = renderOutputWorkspaceView();
+        setupOutputWorkspaceListeners(container, navigateToWorkspace, showToast, openSettings);
+      } catch (err) {
+        showToast(err.message || 'Unable to apply fix.', 'error');
+        btn.disabled = false;
+      }
+    });
+  });
+
+  // Generate Companion UDL & Accessibility Action Plan (Connects dormant buildAccessibilityUdlPrompt)
+  container.querySelector('#ws-generate-udl-plan-btn')?.addEventListener('click', async () => {
+    const udlBtn = container.querySelector('#ws-generate-udl-plan-btn');
+    if (udlBtn) {
+      udlBtn.disabled = true;
+      udlBtn.innerHTML = '<span>⏳ Synthesizing UDL Action Plan...</span>';
+    }
+    try {
+      const udlPrompt = buildAccessibilityUdlPrompt({
+        subject: design.subject || 'General Education',
+        educationalLevel: design.educationalLevel || 'All Levels',
+        topic: design.topic || design.title,
+        learningBarriers: design.config?.learnerProfile || 'Varied reading levels, attention paces, and expression preferences',
+        accessibilityFocus: 'Universal Design for Learning (All Learners — with and without disabilities)',
+        lessonDraft: (design.output || '').slice(0, 1200)
+      });
+      const result = await aiService.generate({ prompt: udlPrompt });
+      const udlDesign = {
+        id: 'udl-' + Date.now(),
+        title: `UDL & Inclusive Action Plan: ${design.topic || design.title}`,
+        category: 'differentiation',
+        categoryLabel: 'UDL & Inclusive Action Plan',
+        subject: design.subject,
+        educationalLevel: design.educationalLevel,
+        gradeLevel: design.gradeLevel,
+        topic: design.topic || design.title,
+        competency: design.competency,
+        duration: design.duration,
+        modality: design.modality,
+        config: design.config ? JSON.parse(JSON.stringify(design.config)) : {},
+        output: result.output,
+        status: 'Output Generated',
+        reviewScore: 0,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      store.saveDesign(udlDesign);
+      setActiveWorkspaceDesignId(udlDesign.id);
+      showToast('🌈 Companion UDL & Inclusive Action Plan generated!', 'success');
+      container.innerHTML = renderOutputWorkspaceView();
+      setupOutputWorkspaceListeners(container, navigateToWorkspace, showToast, openSettings);
+    } catch (err) {
+      showToast(err.message || 'Failed to generate UDL Action Plan.', 'error');
+      if (udlBtn) {
+        udlBtn.disabled = false;
+        udlBtn.innerHTML = '<span>🌈</span><span>Generate Companion UDL Action Plan</span>';
+      }
+    }
+  });
 
   // Export PDF / Print
   const exportPdfBtn = container.querySelector('#ws-export-pdf-btn');
@@ -959,96 +1146,125 @@ function renderManuscriptMasthead(design) {
 }
 
 function renderPedagogicalScorecard(design) {
-  const text = (design.output || '').toLowerCase();
-  
-  // Cognitive depth analysis based on Bloom's action verbs & keywords
-  let locsScore = 20; // Remembering / Understanding
-  let mocsScore = 35; // Applying
-  let hocsScore = 45; // Analyzing / Evaluating / Creating
+  const analysis = evaluateInclusiveQuality(design);
 
-  if (text.includes('evaluate') || text.includes('critique') || text.includes('synthesize') || text.includes('formulate') || text.includes('create')) {
-    hocsScore = Math.min(55, hocsScore + 10);
-    locsScore = Math.max(15, 100 - hocsScore - mocsScore);
-  }
+  const scoreTone = analysis.overallScore >= 80
+    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+    : analysis.overallScore >= 55
+      ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+      : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800';
 
-  // UDL dimensions
-  const hasMultipleEngagement = text.includes('inquiry') || text.includes('group') || text.includes('collaborat') || text.includes('interactive') || text.includes('choice');
-  const hasMultipleRepresentation = text.includes('visual') || text.includes('diagram') || text.includes('video') || text.includes('graphic') || text.includes('scaffold') || text.includes('rubric');
-  const hasMultipleExpression = text.includes('rubric') || text.includes('presentation') || text.includes('artifact') || text.includes('product') || text.includes('assessment');
-
-  const alignmentScore = 98;
+  const statusPill = (st) => {
+    if (st === 'strong') return '<span class="text-emerald-600 dark:text-emerald-400 font-bold">✓ Strong</span>';
+    if (st === 'emerging') return '<span class="text-amber-600 dark:text-amber-400 font-bold">◐ Emerging</span>';
+    return '<span class="text-rose-600 dark:text-rose-400 font-bold">○ Missing</span>';
+  };
 
   return `
-    <div class="mb-8 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-indigo-50/70 via-slate-50 to-violet-50/50 dark:from-indigo-950/40 dark:via-slate-850 dark:to-violet-950/30 border border-indigo-100 dark:border-indigo-900/40 shadow-xs space-y-4">
+    <div class="mb-8 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-teal-50/60 via-slate-50 to-indigo-50/50 dark:from-teal-950/30 dark:via-slate-850 dark:to-indigo-950/30 border border-teal-200/70 dark:border-teal-900/50 shadow-xs space-y-4">
       
-      <!-- Scorecard Header -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-indigo-100/80 dark:border-indigo-900/40 gap-2">
+      <!-- Scorecard Header (Authentic Computed Evaluation — Zero Hardcoded Scores) -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-700/80 gap-2">
         <div class="flex items-center gap-2">
-          <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-2xs">
-            ✓
+          <span class="w-6 h-6 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold text-xs shadow-2xs">
+            🌈
           </span>
           <div>
-            <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Pedagogical Quality & Alignment Scorecard</h4>
-            <span class="text-[10px] text-slate-500 dark:text-slate-400">Automated curricular coherence and cognitive depth evaluation</span>
+            <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Inclusive & UDL Quality Analyzer (Live Text Audit)</h4>
+            <span class="text-[10px] text-slate-500 dark:text-slate-400">Computed directly from document content • ${analysis.wordCount} words • Avg ${analysis.avgSentenceWords} words/sentence • ${analysis.clarityStatus}</span>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            ${alignmentScore}% Standards Aligned
-          </span>
-          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
-            Rigor Level: Exemplary (L4)
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${scoreTone}">
+            <span>${analysis.overallScore}%</span>
+            <span>• ${analysis.readinessBand}</span>
           </span>
         </div>
       </div>
 
-      <!-- Cognitive Depth Distribution (Bloom's Taxonomy Spectrum) -->
+      <!-- Real Bloom's Cognitive Depth Distribution -->
       <div class="space-y-1.5">
-        <div class="flex items-center justify-between text-[11px]">
-          <span class="font-bold text-slate-700 dark:text-slate-200">Bloom's Cognitive Spectrum Distribution</span>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] gap-1">
+          <span class="font-bold text-slate-700 dark:text-slate-200">Detected Bloom's Action Verb Distribution (${analysis.bloom.totalHits} verbs detected)</span>
           <div class="flex items-center gap-3 text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-            <span>LOCS (Rem/Und): <strong class="text-indigo-600 dark:text-indigo-400">${locsScore}%</strong></span>
-            <span>MOCS (Apply): <strong class="text-violet-600 dark:text-violet-400">${mocsScore}%</strong></span>
-            <span>HOCS (Ana/Eval/Create): <strong class="text-teal-600 dark:text-teal-400">${hocsScore}%</strong></span>
+            <span>LOCS (Rem/Und): <strong class="text-indigo-600 dark:text-indigo-400">${analysis.bloom.locsPct}%</strong></span>
+            <span>MOCS (Apply): <strong class="text-violet-600 dark:text-violet-400">${analysis.bloom.mocsPct}%</strong></span>
+            <span>HOCS (Ana/Eval/Create): <strong class="text-teal-600 dark:text-teal-400">${analysis.bloom.hocsPct}%</strong></span>
           </div>
         </div>
 
-        <!-- Stacked Distribution Meter -->
         <div class="h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex shadow-inner">
-          <div style="width: ${locsScore}%;" class="bg-indigo-600 transition-all duration-500" title="Lower Order: Remembering & Understanding (${locsScore}%)"></div>
-          <div style="width: ${mocsScore}%;" class="bg-violet-600 transition-all duration-500" title="Middle Order: Applying (${mocsScore}%)"></div>
-          <div style="width: ${hocsScore}%;" class="bg-teal-500 transition-all duration-500" title="Higher Order: Analyzing, Evaluating & Creating (${hocsScore}%)"></div>
+          <div style="width: ${analysis.bloom.locsPct}%;" class="bg-indigo-600 transition-all duration-500" title="Lower Order: ${analysis.bloom.locsPct}%"></div>
+          <div style="width: ${analysis.bloom.mocsPct}%;" class="bg-violet-600 transition-all duration-500" title="Middle Order: ${analysis.bloom.mocsPct}%"></div>
+          <div style="width: ${analysis.bloom.hocsPct}%;" class="bg-teal-500 transition-all duration-500" title="Higher Order: ${analysis.bloom.hocsPct}%"></div>
         </div>
       </div>
 
-      <!-- UDL & Instructional Inclusivity Triple-Check -->
+      <!-- Multi-Evidence UDL Tri-Principle Evaluation -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-750 flex items-center gap-2">
-          <span class="text-xs ${hasMultipleEngagement ? 'text-emerald-500' : 'text-slate-400'}">✓</span>
-          <div class="truncate">
-            <span class="text-[10px] font-bold text-slate-700 dark:text-slate-200 block truncate">UDL: Multiple Engagement</span>
-            <span class="text-[9.5px] text-slate-400 block truncate">Active student participation</span>
+        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-750 space-y-1">
+          <div class="flex items-center justify-between text-[10.5px]">
+            <span class="font-bold text-slate-800 dark:text-slate-200">UDL: Engagement</span>
+            ${statusPill(analysis.udl.engagement.status)}
           </div>
+          <span class="text-[10px] text-slate-500 dark:text-slate-400 block">${analysis.udl.engagement.matched.length}/${analysis.udl.engagement.total} signals${analysis.udl.engagement.matched.length ? ': ' + analysis.udl.engagement.matched.slice(0, 2).join(', ') : ' — add choice or active hooks'}</span>
         </div>
 
-        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-750 flex items-center gap-2">
-          <span class="text-xs ${hasMultipleRepresentation ? 'text-emerald-500' : 'text-slate-400'}">✓</span>
-          <div class="truncate">
-            <span class="text-[10px] font-bold text-slate-700 dark:text-slate-200 block truncate">UDL: Multiple Representation</span>
-            <span class="text-[9.5px] text-slate-400 block truncate">Scaffolded multimedia modalities</span>
+        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-750 space-y-1">
+          <div class="flex items-center justify-between text-[10.5px]">
+            <span class="font-bold text-slate-800 dark:text-slate-200">UDL: Representation</span>
+            ${statusPill(analysis.udl.representation.status)}
           </div>
+          <span class="text-[10px] text-slate-500 dark:text-slate-400 block">${analysis.udl.representation.matched.length}/${analysis.udl.representation.total} signals${analysis.udl.representation.matched.length ? ': ' + analysis.udl.representation.matched.slice(0, 2).join(', ') : ' — add visuals, glossary, or audio cues'}</span>
         </div>
 
-        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-750 flex items-center gap-2">
-          <span class="text-xs ${hasMultipleExpression ? 'text-emerald-500' : 'text-slate-400'}">✓</span>
-          <div class="truncate">
-            <span class="text-[10px] font-bold text-slate-700 dark:text-slate-200 block truncate">UDL: Multiple Expression</span>
-            <span class="text-[9.5px] text-slate-400 block truncate">Authentic demonstrable rubrics</span>
+        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-750 space-y-1">
+          <div class="flex items-center justify-between text-[10.5px]">
+            <span class="font-bold text-slate-800 dark:text-slate-200">UDL: Action & Expression</span>
+            ${statusPill(analysis.udl.expression.status)}
           </div>
+          <span class="text-[10px] text-slate-500 dark:text-slate-400 block">${analysis.udl.expression.matched.length}/${analysis.udl.expression.total} signals${analysis.udl.expression.matched.length ? ': ' + analysis.udl.expression.matched.slice(0, 2).join(', ') : ' — add alternative response choices'}</span>
         </div>
       </div>
+
+      <!-- Selected Inclusive Requirements Verification (if Educator Selected Supports) -->
+      ${analysis.requirementChecks.length > 0 ? `
+        <div class="p-3 rounded-xl bg-white/90 dark:bg-slate-800/80 border border-teal-200/70 dark:border-teal-800/60 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-800 dark:text-slate-200">Selected Inclusive Requirements Verification</span>
+            <span class="text-[10.5px] font-mono font-bold text-teal-700 dark:text-teal-300">${analysis.reqVerifiedCount}/${analysis.requirementChecks.length} Detected in Output</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${analysis.requirementChecks.map(req => `
+              <span class="text-[10.5px] px-2 py-0.5 rounded-full font-semibold border ${req.verified ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'}">
+                ${req.verified ? '✓' : '⚠️'} ${escapeHtml(req.label)}
+              </span>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- Actionable Suggestions with 1-Click Fix Triggers -->
+      ${analysis.suggestions.length > 0 ? `
+        <div class="space-y-1.5 pt-1">
+          <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Actionable Suggestions to Strengthen Inclusivity</span>
+          <div class="space-y-1.5">
+            ${analysis.suggestions.map(s => `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 text-[11px]">
+                <span class="text-slate-700 dark:text-slate-300">💡 ${escapeHtml(s.text)}</span>
+                <button type="button" data-refinement-key="${s.refinementKey}" class="ws-quick-fix-btn shrink-0 px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[10.5px] font-bold transition-colors cursor-pointer">
+                  ${escapeHtml(s.actionLabel)} →
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : `
+        <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800 text-[11px] text-emerald-800 dark:text-emerald-200 font-medium">
+          ✓ Strong multi-modal UDL coverage, clear pacing cues, scaffolding, and enrichment pathways detected across this design!
+        </div>
+      `}
 
     </div>
   `;

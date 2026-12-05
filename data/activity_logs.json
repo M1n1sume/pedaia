@@ -1,5 +1,18 @@
 [
   {
+    "id": "act_1796505248839_286009",
+    "type": "WEBSITE_ACCESS",
+    "userId": null,
+    "username": "Guest Visitor",
+    "details": {
+      "path": "/",
+      "device": "Desktop Browser"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "node",
+    "timestamp": "2026-12-05T21:14:08.839Z"
+  },
+  {
     "id": "act_1794505123614_7d9512",
     "type": "EMAIL_SENT",
     "userId": "usr_1794505123456_6243d4",

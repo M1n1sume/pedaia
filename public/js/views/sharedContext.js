@@ -1,4 +1,5 @@
 // PEDAIA Shared Educator Context Components and Options
+import { renderInclusiveSupportsPanel, setupInclusiveSupportsListeners } from './inclusiveSupportsPanel.js';
 
 export const SUBJECT_OPTIONS = [
   'Science',
@@ -63,6 +64,13 @@ export const RESOURCE_OPTIONS = [
   'Mobile Devices',
   'Learning Management System',
   'Educational Videos',
+  'Graphic Organizers',
+  'Hands-On Manipulatives',
+  'Visual Timer',
+  'Audio / Text-to-Speech',
+  'Speech-to-Text / Typing',
+  'Reference / Formula Cards',
+  'Quiet / Flexible Seating',
   'None'
 ];
 
@@ -186,6 +194,9 @@ export function renderGlobalContextForm(state, prefix = 'ctx') {
         <input type="text" id="${prefix}-customResources" class="mt-2 w-full text-xs p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100 focus:border-indigo-500 outline-none" placeholder="Additional specific resources (e.g. 10 iPads, microscope sets, butcher paper)..." value="${escapeHtml(state.customResources || '')}">
       </div>
     </div>
+
+    <!-- Optional Reusable Inclusive Learning Supports & UDL Panel (For All Learners) -->
+    ${renderInclusiveSupportsPanel(state, prefix)}
   `;
 }
 
@@ -341,5 +352,8 @@ export function setupGlobalContextListeners(container, state, prefix, onStateCha
   bindText(`${prefix}-topic`, 'topic');
   bindText(`${prefix}-competency`, 'competency');
   bindText(`${prefix}-learnerProfile`, 'learnerProfile');
+
+  // Wire Reusable Inclusive Learning Supports & UDL Panel
+  setupInclusiveSupportsListeners(container, state, prefix, onStateChange);
 }
 

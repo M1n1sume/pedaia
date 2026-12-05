@@ -345,61 +345,68 @@ export function synthesizeCurriculumMap(prompt, provider = 'gemini', model = 'ge
 }
 
 // -------------------------------------------------------------
-// 5. ACCESSIBILITY & UDL PLAN SYNTHESIS
+// 5. ACCESSIBILITY & UDL PLAN SYNTHESIS (Dynamic & Subject-Independent for ALL Learners)
 // -------------------------------------------------------------
 export function synthesizeAccessibilityUdlPlan(prompt, provider = 'gemini', model = 'gemini-2.5-flash') {
-  const subject = extractField(prompt, /Subject:\s*(.+)/i, 'General Science');
-  const level = extractField(prompt, /Level:\s*(.+)/i, 'Junior High School');
-  const topic = extractField(prompt, /Topic:\s*(.+)/i, "Force, Motion, and Newton's Laws");
+  const subject = extractField(prompt, /(?:Subject \/ Discipline|Subject):\s*(.+)/i, 'General Studies');
+  const level = extractField(prompt, /(?:Educational Level|Level):\s*(.+)/i, 'All Grade Levels');
+  const topic = extractField(prompt, /(?:Unit \/ Topic|Topic \/ Central Concept|Topic):\s*(.+)/i, 'Core Instructional Concept');
+  const needs = extractField(prompt, /(?:Target Accessibility Focus|Additional Learning Needs Supported[^:]*|Learner Context):\s*(.+)/i, 'Diverse learners across varied preferences, paces, and support needs');
 
-  const output = `# Universal Design for Learning (UDL) & Accessibility Action Plan
-> **Inclusive Pedagogy Dossier** | ${subject} • ${level} • Topic: ${topic}
+  const output = `# Universal Design for Learning (UDL) & Inclusive Action Plan: ${topic}
+> **Inclusive Pedagogy Dossier** | ${subject} • ${level} • Focus: ${needs}
 
 ---
 
-## 1. Learning Barrier & Readability Audit
-- **Identified Cognitive Barriers**: High reading load in technical physics definitions; abstract mathematical relationships without physical representations.
-- **Sensory & Physical Considerations**: Need for tactile manipulative engagement; visual color-contrast accessibility for diagrams; text-to-speech audio options.
+## 1. Proactive Learning Barrier & Access Audit
+- **Cognitive & Executive Load:** Reduce multi-paragraph walls of text by breaking **${topic}** into 10–15 minute chunks with explicit step-by-step checklists, time estimates, and worked examples.
+- **Reading & Language Clarity:** Pair academic ${subject} vocabulary with plain-language definitions, everyday analogies, and pre-taught visual glossaries so learners at varied reading levels can enter immediately.
+- **Sensory, Physical & Participation Access:** Provide predictable visual agendas, advance 2-minute transition warnings, optional quiet/independent workspaces, captioned visuals, and flexible grouping (solo, pair, or team).
 
 ---
 
 ## 2. Principle 1: Multiple Means of Engagement (The "Why" of Learning)
-- **Authentic Choice**: Students choose between analyzing sports kinematics (soccer kicks, basketball free throws) or transportation safety (seatbelts and airbags).
-- **Self-Regulation & Goal Setting**: Provide an interactive milestone tracker where learners self-assess confidence before attempting multi-variable problems.
-- **Collaborative Structure**: Implement structured peer dyads with defined roles (Driver and Navigator) to reduce academic anxiety.
+- **Authentic Choice & Interest Hooks:** Invite students to explore **${topic}** through their choice of real-world context (daily life, community challenge, media/arts, or STEM data).
+- **Flexible Grouping & Autonomy:** Allow learners to collaborate in structured pairs/teams (with clear role cards) or work independently in a quiet station without stigma.
+- **Self-Regulation & Pacing Milestones:** Use a *Must-Do (Core) → Should-Do (Practice) → Aspire-To-Do (Enrichment)* tracker with brief 2-minute movement or mental reset cues between sprints.
 
 ---
 
 ## 3. Principle 2: Multiple Means of Representation (The "What" of Learning)
-- **Dual-Coding Architecture**: Every text definition of Newton's 2nd Law (F=ma) is accompanied by animated vector arrows and physical spring scale demonstrations.
-- **Vocabulary Scaffolding**: Provide a bilingual visual glossary with illustrated concept roots (e.g., *Inertia* paired with an image of a stationary boulder).
-- **Multi-Sensory Modeling**: Use weighted friction blocks and pull scales so students feel the resistance directly before writing mathematical equations.
+- **Dual-Coding (Visual + Text + Audio):** Pair every core explanation of **${topic}** with a labeled diagram, concept map, or physical demonstration plus a teacher think-aloud / audio read-aloud option.
+- **Dual-Depth Explanations (Simplified + Expanded):**
+  - *Plain-Language Core:* State the big idea of **${topic}** in 2–3 short, concrete sentences with bold key terms.
+  - *Expanded Academic Deep-Dive:* Connect formal ${subject} principles, edge cases, and interdisciplinary links for learners seeking deeper rigor.
+- **Concrete-to-Abstract Scaffolding:** Begin with tangible examples, manipulatives, or visual models before introducing abstract formulas or dense textual analysis.
 
 ---
 
 ## 4. Principle 3: Multiple Means of Action & Expression (The "How" of Learning)
-- **Flexible Demonstration Options**: Students demonstrate mastery through either:
-  - Option A: Traditional written problem-solving set.
-  - Option B: Video or audio demonstration of a Newton's Laws real-world demo with voiceover.
-  - Option C: Interactive PhET simulation screencast with recorded explanations.
-- **Executive Function Scaffolds**: Step-by-step checklist card breaking multi-step word problems into: *Given, Required, Equation, Substitution, Solution*.
+- **Multi-Modal Demonstration Choice Board (Same Core Standard):**
+  - **Option A (Written / Typed):** Structured Claim-Evidence-Reasoning response using optional sentence frames, word bank, or speech-to-text/typing.
+  - **Option B (Oral / Audio):** 90-second recorded voice note, partner teach-back, or verbal conference explaining **${topic}**.
+  - **Option C (Visual / Diagram):** Labeled concept map, step-by-step infographic, or illustrated comic/flowchart.
+  - **Option D (Hands-On / Practical):** Physical/digital model demonstration or worked step-by-step solution walkthrough.
+- **Equitable Rubric Alignment:** Score conceptual understanding, accuracy, and reasoning separately from handwriting neatness, spelling speed, or presentation modality.
 
 ---
 
-## 5. Classroom Accessibility Verification Checklist
-- [x] Font size minimum 14pt with high contrast (Slate-900 on White / Light on Dark)
-- [x] Alternative text descriptions provided for all graphs and free-body diagrams
-- [x] Text simplified into clear, chunked bullet points without superfluous idioms
-- [x] Assistive technology compatibility (screen reader friendly markup and keyboard operable)
+## 5. Classroom Readiness & Accessibility Verification Checklist
+- [ ] Readable sans-serif/accessible typography (14pt+ body, generous line spacing, low-glare background)
+- [ ] Clear numbered step-by-step student checklist with estimated minutes per task
+- [ ] Visual organizer, vocabulary glossary, and worked example included alongside core text
+- [ ] Both reinforcement/scaffolding supports and enrichment/extension challenges available for all paces
+- [ ] Flexible ways to participate and demonstrate mastery without categorizing or labeling students
 
 ---
-*Synthesized by PEDAIA Universal Design for Learning (UDL) Studio*`;
+*Synthesized by PEDAIA Universal Design for Learning (UDL) Engine*`;
 
   return {
     output,
     model,
     provider,
     finishReason: 'STOP',
+    builtInSynthesis: true,
     usage: { promptTokens: 310, completionTokens: 1380, totalTokens: 1690 }
   };
 }

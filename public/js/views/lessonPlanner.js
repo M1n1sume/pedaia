@@ -95,7 +95,11 @@ export const TEACHING_STRATEGIES = [
   'Problem-Solving',
   'Experiential Learning',
   'Gamification',
-  'Socratic Dialogue'
+  'Socratic Dialogue',
+  'Scaffolded Guided Practice',
+  'Visual & CRA Modeling',
+  'Station & Flexible Pacing',
+  'Enrichment & Extension'
 ];
 
 export const ASSESSMENT_TYPES = [
@@ -106,7 +110,10 @@ export const ASSESSMENT_TYPES = [
   'Performance-Based Rubric',
   'Peer Assessment',
   'Self-Reflection',
-  'Authentic Artifact'
+  'Authentic Artifact',
+  'Oral / Audio Check',
+  'Visual / Diagram Response',
+  'Choice-Board Demonstration'
 ];
 
 export const OUTPUT_FORMATS = [
@@ -133,6 +140,8 @@ export function getInitialLessonPlannerState() {
     resources: ['Whiteboard', 'Printed Materials', 'Projector'],
     customResources: '',
     objectiveFramework: "Bloom's Revised Taxonomy",
+    adaptableObjectivesMode: 'multi-level',
+    flexiblePacingCues: true,
     customObjectives: '',
     autoGenerateObjectives: true,
     instructionalModel: defaultModel,
@@ -284,7 +293,10 @@ export function renderLessonPlannerView() {
                     </span>
 
                     <div class="flex-1 space-y-1">
-                      <input type="text" class="phase-name-input w-full text-xs font-bold text-slate-800 dark:text-slate-100 bg-transparent border-0 border-b border-transparent focus:border-indigo-500 focus:outline-none p-0.5" value="${escapeHtml(phase.name || '')}" placeholder="Phase title...">
+                      <div class="flex items-center gap-2">
+                        <input type="text" class="phase-name-input flex-1 text-xs font-bold text-slate-800 dark:text-slate-100 bg-transparent border-0 border-b border-transparent focus:border-indigo-500 focus:outline-none p-0.5" value="${escapeHtml(phase.name || '')}" placeholder="Phase title...">
+                        <input type="text" class="phase-minutes-input w-16 text-[11px] font-mono text-center text-indigo-700 dark:text-indigo-300 bg-indigo-50/60 dark:bg-indigo-950/40 rounded-md border border-indigo-200/70 dark:border-indigo-800/60 focus:border-indigo-500 focus:outline-none py-0.5 px-1" value="${escapeHtml(phase.minutes || '')}" placeholder="e.g. 10m" title="Optional phase time allocation">
+                      </div>
                       <input type="text" class="phase-desc-input w-full text-[11px] text-slate-500 dark:text-slate-400 bg-transparent border-0 border-b border-transparent focus:border-indigo-500 focus:outline-none p-0.5" value="${escapeHtml(phase.desc || '')}" placeholder="Pedagogical focus & activities...">
                     </div>
 
@@ -302,6 +314,25 @@ export function renderLessonPlannerView() {
                     </div>
                   </div>
                 `).join('')}
+              </div>
+            </div>
+
+            <!-- Inclusive Pacing & Adaptable Learning Objectives -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-teal-50/40 dark:bg-teal-950/20 border border-teal-200/70 dark:border-teal-900/50">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input type="checkbox" id="lp-flexiblePacingCues" class="mt-0.5 rounded text-teal-600 focus:ring-teal-500" ${currentState.flexiblePacingCues !== false ? 'checked' : ''}>
+                <div>
+                  <span class="text-xs font-bold text-slate-900 dark:text-white block">Flexible Pacing & Transition Cues</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">Chunked focus blocks, transition warnings, movement/reset cues, and early-finisher options</span>
+                </div>
+              </label>
+              <div>
+                <label class="block text-xs font-bold text-slate-900 dark:text-white mb-1">Adaptable Learning Objectives</label>
+                <select id="lp-adaptableObjectivesMode" class="w-full text-xs p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100 outline-none focus:border-teal-500">
+                  <option value="multi-level" ${(currentState.adaptableObjectivesMode || 'multi-level') === 'multi-level' ? 'selected' : ''}>Multi-Level Pathways (Foundational • Core • Extended)</option>
+                  <option value="flexible-mastery" ${currentState.adaptableObjectivesMode === 'flexible-mastery' ? 'selected' : ''}>Universal Goal + Flexible Demonstration Criteria</option>
+                  <option value="single" ${currentState.adaptableObjectivesMode === 'single' ? 'selected' : ''}>Standard Unified Objectives</option>
+                </select>
               </div>
             </div>
 
@@ -864,6 +895,28 @@ export function setupLessonPlannerListeners(container, navigateToWorkspace, show
     });
   });
 
+  container.querySelectorAll('#lp-sequence-container .phase-minutes-input').forEach(input => {
+    input.addEventListener('input', (e) => {
+      const row = e.target.closest('[data-idx]');
+      const idx = parseInt(row.getAttribute('data-idx'), 10);
+      if (currentState.lessonSequence[idx]) {
+        currentState.lessonSequence[idx].minutes = e.target.value;
+        updatePromptDisplay();
+      }
+    });
+  });
+
+  // Inclusive Pacing & Adaptable Objectives Listeners
+  container.querySelector('#lp-flexiblePacingCues')?.addEventListener('change', (e) => {
+    currentState.flexiblePacingCues = e.target.checked;
+    updatePromptDisplay();
+  });
+
+  container.querySelector('#lp-adaptableObjectivesMode')?.addEventListener('change', (e) => {
+    currentState.adaptableObjectivesMode = e.target.value;
+    updatePromptDisplay();
+  });
+
   container.querySelectorAll('#lp-sequence-container .phase-up-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const idx = parseInt(btn.getAttribute('data-idx'), 10);
@@ -915,6 +968,7 @@ export function setupLessonPlannerListeners(container, navigateToWorkspace, show
         currentState.teachingStrategies = [...list, val];
       }
       const isSelected = (currentState.teachingStrategies || []).includes(val);
+      btn.textContent = `${isSelected ? '✓ ' : '+ '}${val}`;
       btn.className = `strategy-chip text-xs px-2.5 py-1 rounded-full border transition-all ${
         isSelected
           ? 'bg-indigo-600 text-white border-indigo-600 font-semibold'
@@ -936,6 +990,7 @@ export function setupLessonPlannerListeners(container, navigateToWorkspace, show
         currentState.assessmentTypes = [...list, val];
       }
       const isSelected = (currentState.assessmentTypes || []).includes(val);
+      btn.textContent = `${isSelected ? '✓ ' : '+ '}${val}`;
       btn.className = `assessment-chip text-xs px-2.5 py-1 rounded-full border transition-all ${
         isSelected
           ? 'bg-indigo-600 text-white border-indigo-600 font-semibold'
