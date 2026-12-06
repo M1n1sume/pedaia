@@ -1,7 +1,9 @@
 // Test HTTP server endpoint for M1n1sume login and change password
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { spawn } from 'child_process';
+import * as db from '../serverDb.js';
 
 const creds = fs.readFileSync(path.join(process.cwd(), 'scratch', 'm1n1sume_credentials.txt'), 'utf8');
 const passMatch = creds.match(/Password:\s*(\S+)/);
@@ -14,9 +16,19 @@ if (!randomPassword) {
 
 console.log('Testing with generated password:', randomPassword);
 
+const tmpDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pedaia-admin-login-test-'));
+process.env.PEDAIA_DATA_DIR = tmpDataDir;
+db.initDb();
+db.loginUser({
+  identifier: 'M1n1sume',
+  isFirstTimeAdmin: true,
+  masterPassword: randomPassword,
+  confirmMasterPassword: randomPassword
+});
+
 const PORT = 3899;
 const child = spawn(process.execPath, ['server.js'], {
-  env: { ...process.env, PORT: String(PORT) },
+  env: { ...process.env, PORT: String(PORT), PEDAIA_DATA_DIR: tmpDataDir },
   stdio: 'inherit'
 });
 
@@ -166,6 +178,8 @@ async function runTests() {
     console.log('======================================================\n');
   } finally {
     child.kill('SIGTERM');
+    delete process.env.PEDAIA_DATA_DIR;
+    fs.rmSync(tmpDataDir, { recursive: true, force: true });
     process.exit(0);
   }
 }
@@ -173,5 +187,7 @@ async function runTests() {
 runTests().catch(err => {
   console.error('Test error:', err);
   child.kill('SIGTERM');
+  delete process.env.PEDAIA_DATA_DIR;
+  fs.rmSync(tmpDataDir, { recursive: true, force: true });
   process.exit(1);
 });

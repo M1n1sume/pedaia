@@ -14,7 +14,7 @@ const views = [
   { name: 'dashboard.js', render: 'renderDashboardView', setup: 'setupDashboardListeners' },
   { name: 'differentiationStudio.js', render: 'renderDifferentiationStudioView', setup: 'setupDifferentiationStudioListeners' },
   { name: 'educatorProfile.js', render: 'renderEducatorProfileView', setup: 'setupEducatorProfileListeners' },
-  { name: 'educatorReview.js', render: 'renderEducatorReviewView', setup: 'setupEducatorReviewListeners' },
+  { name: 'educatorReview.js', func: 'openEducatorReviewModal', extras: ['renderReviewBanner'] },
   { name: 'extensionModal.js', func: 'openExtensionModal' },
   { name: 'lessonPlanner.js', render: 'renderLessonPlannerView', setup: 'setupLessonPlannerListeners' },
   { name: 'myDesigns.js', render: 'renderMyDesignsView', setup: 'setupMyDesignsListeners' },
@@ -26,12 +26,17 @@ const views = [
   { name: 'screenFitModal.js', func: 'openScreenFitModal' },
   { name: 'settings.js', render: 'renderSettingsView', setup: 'setupSettingsListeners' },
   { name: 'sharedContext.js', render: 'renderGlobalContextForm', setup: 'setupGlobalContextListeners' },
-  { name: 'sharedViewer.js', render: 'renderSharedViewerView' },
+  { name: 'sharedViewer.js', render: 'renderSharedView', setup: 'setupSharedViewListeners' },
   { name: 'shareLinkModal.js', func: 'openShareLinkModal' },
   { name: 'userAccountModal.js', func: 'openUserAccountModal' }
 ];
 
 let errors = [];
+
+const hasExport = (content, sym) =>
+  content.includes(`export function ${sym}`) ||
+  content.includes(`export async function ${sym}`) ||
+  content.includes(`export const ${sym}`);
 
 for (const v of views) {
   const filePath = path.join('public', 'js', 'views', v.name);
@@ -40,14 +45,21 @@ for (const v of views) {
     continue;
   }
   const content = fs.readFileSync(filePath, 'utf8');
-  if (v.render && !content.includes(`export function ${v.render}`) && !content.includes(`export const ${v.render}`)) {
+  if (v.render && !hasExport(content, v.render)) {
     errors.push(`${v.name} missing expected render export: ${v.render}`);
   }
-  if (v.setup && !content.includes(`export function ${v.setup}`) && !content.includes(`export const ${v.setup}`)) {
+  if (v.setup && !hasExport(content, v.setup)) {
     errors.push(`${v.name} missing expected setup export: ${v.setup}`);
   }
-  if (v.func && !content.includes(`export function ${v.func}`) && !content.includes(`export const ${v.func}`)) {
+  if (v.func && !hasExport(content, v.func)) {
     errors.push(`${v.name} missing expected modal/func export: ${v.func}`);
+  }
+  if (Array.isArray(v.extras)) {
+    for (const extra of v.extras) {
+      if (!hasExport(content, extra)) {
+        errors.push(`${v.name} missing expected export: ${extra}`);
+      }
+    }
   }
 }
 
@@ -55,4 +67,5 @@ if (errors.length === 0) {
   console.log(`✓ All ${views.length} view modules have proper exports!`);
 } else {
   console.error(`✗ View export issues:`, errors);
+  process.exit(1);
 }

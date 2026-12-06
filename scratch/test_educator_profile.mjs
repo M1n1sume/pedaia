@@ -24,6 +24,9 @@ global.document = {
     style: {}
   }
 };
+global.fetch = async () => {
+  throw new Error('Failed to fetch');
+};
 
 // 2. Dynamically import modules after globals are set
 const { 
@@ -162,16 +165,25 @@ assert.ok(!aiStatement.includes('Harvard') && !aiStatement.includes('Oxford'), '
 console.log('✓ Ethical AI statement generation verified: faithful to inputs, strictly <= 500 chars');
 
 // ----------------------------------------------------------------------------
-// TEST 6: View Mode vs Edit Mode Rendering (Section 1)
+// TEST 6: Auth Guard + View Mode vs Edit Mode Rendering (Section 1)
 // ----------------------------------------------------------------------------
-console.log('\n--- Test 6: View Mode vs Edit Mode Parity & HTML Rendering ---');
+console.log('\n--- Test 6: Auth Lock Guard + View Mode vs Edit Mode Parity ---');
+const lockedHtml = renderEducatorProfileView();
+assert.ok(lockedHtml.includes('Please log in or create an account'), 'Unauthenticated state must lock Educator Profile');
+
+await store.registerUser({
+  username: 'prof_view_mode_' + Date.now(),
+  password: 'TestPassword2026!',
+  initialName: 'Clara Santos'
+});
 const viewHtml = renderEducatorProfileView();
-assert.ok(viewHtml.includes('id="prof-enter-edit-btn"'), 'View mode must contain Edit Profile button');
+assert.ok(viewHtml.includes('id="prof-enter-edit-btn"'), 'Authenticated View mode must contain Edit Profile button');
 assert.ok(!viewHtml.includes('id="prof-save-profile-btn"'), 'View mode must NOT contain Save button');
 assert.ok(!viewHtml.includes('Verified Educator'), 'View mode must NOT contain unverified fake badges');
 assert.ok(viewHtml.includes('Portfolio Completion'), 'View mode must contain completion strip');
 assert.ok(viewHtml.includes('Instructional Designer Portfolio Statement'), 'View mode must contain statement section');
-console.log('✓ View Mode structure verified: clean presentation, zero fake verification badges');
+store.logoutUser();
+console.log('✓ Auth guard and View Mode structure verified: clean presentation, zero fake verification badges');
 
 console.log('\n========================================================');
 console.log('🎉 ALL EDUCATOR PROFILE REGRESSION TESTS PASSED (100%)!');

@@ -43,16 +43,22 @@ try {
     }
   }
 
-  // Check if built-in offline generator handles all studios
-  const requiredStudioTypes = [
-    'lesson-plan',
-    'activity-design',
-    'questioning-studio',
-    'differentiation-studio'
-  ];
-  for (const st of requiredStudioTypes) {
-    if (!serverCode.includes(st)) {
-      recordWarning('Server', `Built-in fallback generator may be missing specific handler for '${st}'`);
+  // Check if built-in offline generator handles all studios via pedagogicalEngine.js
+  if (!serverCode.includes('synthesizePedagogicalDocument')) {
+    recordError('Server', 'server.js missing synthesizePedagogicalDocument integration');
+  } else {
+    const engineCode = fs.readFileSync(path.join(rootDir, 'public', 'js', 'pedagogicalEngine.js'), 'utf8');
+    const requiredHandlers = [
+      'synthesizeLessonPlan',
+      'synthesizeActivityPlan',
+      'synthesizeQuestionMatrix',
+      'synthesizeDifferentiatedPlan',
+      'synthesizeAiDeliverable'
+    ];
+    for (const fn of requiredHandlers) {
+      if (!engineCode.includes(`function ${fn}`) && !engineCode.includes(`export function ${fn}`)) {
+        recordError('Server', `pedagogicalEngine.js missing handler '${fn}'`);
+      }
     }
   }
 } catch (err) {

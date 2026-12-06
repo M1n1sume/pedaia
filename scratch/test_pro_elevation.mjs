@@ -17,9 +17,15 @@ global.window = {
 const { store } = await import('../public/js/state.js');
 const { renderOutputWorkspaceView, setActiveWorkspaceDesignId } = await import('../public/js/views/outputWorkspace.js');
 
-const designs = store.getDesigns();
-assert(designs.length > 0, 'Must have sample designs');
-const sample = designs[0];
+const sample = store.saveDesign({
+  title: 'Photosynthesis 5E Inquiry',
+  subject: 'Biology',
+  level: 'Grade 9',
+  framework: '5E Inquiry Model',
+  topic: 'Cellular Energy & Photosynthesis',
+  output: '# Photosynthesis 5E Lesson Plan\n\n## Learning Objectives\nStudents analyze energy conversion.\n\n## Engage\nLight vs dark leaf inquiry.'
+});
+assert(sample && sample.id, 'Must create an instructional design to inspect workspace');
 
 // Test rendering output workspace with active design
 setActiveWorkspaceDesignId(sample.id);
@@ -31,12 +37,12 @@ assert(html.includes('Curricular Dossier'), 'Workspace must include Curricular D
 assert(html.includes('Faculty Designer'), 'Workspace must include Faculty Designer metadata');
 console.log('✓ Scholarly Manuscript Folio masthead verified');
 
-// Verify Pedagogical Quality & Alignment Scorecard is present
-assert(html.includes('Pedagogical Quality & Alignment Scorecard'), 'Workspace must render Quality Scorecard');
-assert(html.includes("Bloom's Cognitive Spectrum Distribution"), 'Scorecard must render Bloom spectrum meter');
-assert(html.includes('UDL: Multiple Engagement'), 'Scorecard must render UDL engagement check');
-assert(html.includes('Standards Aligned'), 'Scorecard must render standards alignment badge');
-console.log('✓ Live Pedagogical Quality & Alignment Scorecard verified');
+// Verify Inclusive & UDL Quality Analyzer (live computed scorecard) is present
+assert(html.includes('Inclusive & UDL Quality Analyzer (Live Text Audit)'), 'Workspace must render Inclusive & UDL Quality Analyzer');
+assert(html.includes("Detected Bloom's Action Verb Distribution"), "Analyzer must render Bloom's Action Verb Distribution meter");
+assert(html.includes('UDL: Engagement'), 'Analyzer must render UDL engagement check');
+assert(html.includes('UDL: Action & Expression'), 'Analyzer must render UDL expression check');
+console.log('✓ Live Inclusive & UDL Quality Analyzer verified');
 
 // Verify Focus Mode & Print Folio buttons are present
 assert(html.includes('ws-toggle-focus-btn'), 'Workspace must have Focus Mode button');

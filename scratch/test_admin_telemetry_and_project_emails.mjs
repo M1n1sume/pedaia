@@ -1,7 +1,12 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import * as db from '../serverDb.js';
+
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pedaia-telemetry-test-'));
+process.env.PEDAIA_DATA_DIR = tmpDir;
+db.initDb();
 
 console.log('🧪 Starting Admin-Only Activity Telemetry & Project Email Updates Test Suite...\n');
 
@@ -176,10 +181,9 @@ const myDesignsJs = fs.readFileSync(path.join(process.cwd(), 'public', 'js', 'vi
 assert(myDesignsJs.includes('data-email-id'), 'myDesigns.js cards must feature email action button');
 console.log('✓ Step 14: My Designs cards feature email update action button.');
 
-// Clean up test educator and test design
-db.deleteUserDesign(educatorUser.id, design.id);
-const allUsers = db.readJson('users.json', []);
-db.writeJson('users.json', allUsers.filter(u => u.id !== educatorUser.id));
+// Clean up isolated temp database directory
+delete process.env.PEDAIA_DATA_DIR;
+fs.rmSync(tmpDir, { recursive: true, force: true });
 
 console.log('\n========================================================================');
 console.log('🎉 ALL 14 ADMIN TELEMETRY & PROJECT EMAIL UPDATES TESTS PASSED (100%)!');

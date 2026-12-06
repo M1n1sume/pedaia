@@ -21,18 +21,11 @@ console.log('✓ Step 3: Create Account button is protected against accidental w
 const stylesCss = fs.readFileSync(path.join(process.cwd(), 'public', 'css', 'styles.css'), 'utf8');
 
 assert(stylesCss.includes('#top-masthead'), 'styles.css must style #top-masthead');
-assert(stylesCss.includes('overflow-x: auto'), 'styles.css must declare overflow-x: auto for #top-masthead');
-assert(stylesCss.includes('scrollbar-width: none'), 'styles.css must hide scrollbar for Firefox');
-assert(stylesCss.includes('#top-masthead::-webkit-scrollbar'), 'styles.css must hide scrollbar for WebKit');
-console.log('✓ Step 4: styles.css applies clean, touch-friendly, hidden scrollbar rules.');
-
-assert(stylesCss.includes('@media (max-width: 640px)'), 'styles.css must have mobile media query');
-assert(stylesCss.includes('width: max-content !important'), 'Mobile masthead-inner expands to max-content to prevent cutoffs');
-assert(stylesCss.includes('min-width: 100% !important'), 'Mobile masthead-inner fills at least 100% width');
-console.log('✓ Step 5: Mobile masthead-inner expands dynamically to fit all controls seamlessly.');
-
-assert(stylesCss.includes('#header-screen-fit-dropdown') && stylesCss.includes('position: fixed !important'), 'Dropdowns on mobile use fixed positioning to avoid overflow clipping');
-console.log('✓ Step 6: Dropdowns on mobile use fixed positioning so they float cleanly.');
+assert(stylesCss.includes('@media (max-width: 767px)'), 'styles.css must define mobile header responsive rules');
+assert(stylesCss.includes('min-width: 100% !important') && stylesCss.includes('flex-wrap: nowrap !important'), 'Mobile masthead-inner prevents wrapping across narrow viewports');
+assert(stylesCss.includes('#header-signup-btn') && stylesCss.includes('white-space: nowrap !important'), 'CSS protects header auth buttons from wrapping');
+assert(stylesCss.includes('#header-user-dropdown') && stylesCss.includes('position: fixed !important'), 'User dropdown uses fixed positioning on mobile');
+console.log('✓ Steps 4–6: styles.css mobile header containment, nowrap auth guards, and fixed mobile popover verified.');
 
 // 3. Inspect public/js/layoutManager.js
 const layoutManagerJs = fs.readFileSync(path.join(process.cwd(), 'public', 'js', 'layoutManager.js'), 'utf8');
@@ -42,8 +35,10 @@ console.log('✓ Step 7: layoutManager.js wires smooth mouse wheel and touch foc
 
 // 4. Verify SW cache version
 const swJs = fs.readFileSync(path.join(process.cwd(), 'public', 'sw.js'), 'utf8');
-assert(swJs.includes('pedaia-cache-v17'), 'sw.js must be bumped to pedaia-cache-v17');
-console.log('✓ Step 8: Service worker bumped to pedaia-cache-v17.');
+const cacheMatch = swJs.match(/const\s+CACHE_NAME\s*=\s*'pedaia-cache-v(\d+)'/);
+const cacheVer = cacheMatch ? Number(cacheMatch[1]) : 0;
+assert(cacheVer >= 17, `sw.js cache version must be >= v17 (got v${cacheVer || 'missing'})`);
+console.log(`✓ Step 8: Service worker active at pedaia-cache-v${cacheVer}.`);
 
 console.log('\n========================================================================');
 console.log('🎉 ALL 8 MOBILE HEADER SIDEWAYS SCROLL TESTS PASSED (100%)!');

@@ -67,7 +67,9 @@ assert(appJs.includes('openScreenFitModal'), 'app.js imports and wires up openSc
 
 // 6. Service Worker
 console.log('\n[6] Service Worker Cache Check:');
-assert(swJs.includes('pedaia-cache-v19'), 'Service worker cache updated to pedaia-cache-v19');
+const cacheMatch = swJs.match(/const\s+CACHE_NAME\s*=\s*'pedaia-cache-v(\d+)'/);
+const cacheVer = cacheMatch ? Number(cacheMatch[1]) : 0;
+assert(cacheVer >= 19, `Service worker cache version is up to date (v${cacheVer || 'missing'})`);
 
 if (errors > 0) {
   console.error(`\n❌ Total failures: ${errors}`);

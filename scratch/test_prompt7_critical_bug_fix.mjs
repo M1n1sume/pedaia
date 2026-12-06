@@ -41,7 +41,7 @@ const { renderDashboardView } = await import('../public/js/views/dashboard.js');
 console.log('1. Verify Instructional Design Studio Dashboard:');
 const dashHtml = renderDashboardView();
 assert.ok(dashHtml.includes('Create Purpose-Driven Instructional Designs'), 'Dashboard contains "Create Purpose-Driven Instructional Designs"');
-assert.ok(dashHtml.includes('Launch Instructional Studio:'), 'Dashboard contains "Launch Instructional Studio"');
+assert.ok(dashHtml.includes('Launch Instructional Studio'), 'Dashboard contains "Launch Instructional Studio"');
 console.log('  ✓ PASS: Original Instructional Design Studio Dashboard intact.');
 
 // Test 2 & 4 & 5: Clicking AI Output Studio opens the dedicated AI Output Studio dashboard.

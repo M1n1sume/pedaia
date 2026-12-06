@@ -6,7 +6,11 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DATA_DIR = path.join(__dirname, 'data');
+function getDataDir() {
+  return process.env.PEDAIA_DATA_DIR
+    ? path.resolve(process.env.PEDAIA_DATA_DIR)
+    : path.join(__dirname, 'data');
+}
 
 export const BLANK_EDUCATOR_PROFILE = Object.freeze({
   name: '',
@@ -21,14 +25,15 @@ export const BLANK_EDUCATOR_PROFILE = Object.freeze({
 });
 
 function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  const dataDir = getDataDir();
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
   }
 }
 
 function getFilePath(filename) {
   ensureDataDir();
-  return path.join(DATA_DIR, filename);
+  return path.join(getDataDir(), filename);
 }
 
 export function readJson(filename, defaultValue = null) {

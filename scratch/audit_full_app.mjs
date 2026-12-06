@@ -1,7 +1,21 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import * as db from '../serverDb.js';
+
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pedaia-audit-full-'));
+process.env.PEDAIA_DATA_DIR = tmpDir;
+try {
+db.initDb();
+const _creds = fs.readFileSync(path.join(process.cwd(), 'scratch', 'm1n1sume_credentials.txt'), 'utf8');
+const _adminPwd = _creds.match(/Password:\s*(\S+)/)[1];
+db.loginUser({
+  identifier: 'M1n1sume',
+  isFirstTimeAdmin: true,
+  masterPassword: _adminPwd,
+  confirmMasterPassword: _adminPwd
+});
 
 console.log('🔍 RUNNING COMPREHENSIVE APPLICATION HEALTH & ERROR AUDIT...\n');
 
@@ -61,14 +75,22 @@ if (issuesFound.length === 0) {
 console.log('\n--- Test 2: Database Integrity & Required JSON Files ---');
 const dataFiles = ['users.json', 'sessions.json', 'designs.json', 'outputs.json', 'profiles.json', 'activity_logs.json', 'email_notifications.json'];
 for (const f of dataFiles) {
-  const p = path.join(process.cwd(), 'data', f);
+  const p = path.join(tmpDir, f);
   if (!fs.existsSync(p)) {
-    issuesFound.push(`Data file missing: ${f}`);
+    issuesFound.push(`Isolated data file missing: ${f}`);
   } else {
     try {
       JSON.parse(fs.readFileSync(p, 'utf8'));
     } catch (e) {
-      issuesFound.push(`Data file ${f} is corrupted: ${e.message}`);
+      issuesFound.push(`Isolated data file ${f} is corrupted: ${e.message}`);
+    }
+  }
+  const liveP = path.join(process.cwd(), 'data', f);
+  if (fs.existsSync(liveP)) {
+    try {
+      JSON.parse(fs.readFileSync(liveP, 'utf8'));
+    } catch (e) {
+      issuesFound.push(`Live data file ${f} is corrupted: ${e.message}`);
     }
   }
 }
@@ -323,3 +345,7 @@ if (issuesFound.length === 0) {
   process.exit(1);
 }
 console.log('========================================================================\n');
+} finally {
+  delete process.env.PEDAIA_DATA_DIR;
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+}

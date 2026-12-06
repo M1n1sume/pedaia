@@ -1,6 +1,7 @@
 // Comprehensive Verification Suite for PEDAIA User Authentication & Personal Storage
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert';
 import * as db from '../serverDb.js';
@@ -42,15 +43,13 @@ function makeRequest(method, urlPath, headers = {}, body = null) {
 async function runTests() {
   console.log('--- STARTING PEDAIA AUTH & PERSONAL STORAGE TEST SUITE ---');
 
-  // Step 0: Ensure fresh data directory
-  fs.rmSync('./data', { recursive: true, force: true });
-  db.initDb();
+  // Step 0: Ensure isolated temporary data directory (never clobbers live ./data)
+  const tmpDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pedaia-auth-storage-'));
+  process.env.PEDAIA_DATA_DIR = tmpDataDir;
+  try {
+    db.initDb();
 
-  // Start temporary test server using server.js logic
-  const { default: serverApp } = await import('../server.js');
-  // Wait 500ms for server to bind if needed or spawn test instance
-  // Since server.js already listens on process.env.PORT, let's test directly or test db & endpoints
-  console.log('1. Testing Database & Server-Side Security Functions');
+    console.log('1. Testing Database & Server-Side Security Functions');
 
   // Test 1: M1n1sume is seeded and uninitialized
   const users = db.readJson('users.json', []);
@@ -242,14 +241,16 @@ async function runTests() {
   }, /Administrator privileges required/i, 'Non-admin users must not list directory');
   console.log('  ✓ Admin privileges verified and protected on server');
 
-  // Test 16: Check HTML structure in public/index.html
+  // Test 16: Check HTML structure in public/index.html & userAccountModal.js
   const indexHtml = fs.readFileSync('./public/index.html', 'utf8');
   assert.ok(indexHtml.includes('id="header-auth-buttons"'), 'Index HTML must include #header-auth-buttons');
   assert.ok(indexHtml.includes('id="header-login-btn"'), 'Index HTML must include #header-login-btn');
   assert.ok(indexHtml.includes('id="header-signup-btn"'), 'Index HTML must include #header-signup-btn');
   assert.ok(indexHtml.includes('id="header-user-menu-wrapper"'), 'Index HTML must include #header-user-menu-wrapper');
-  assert.ok(indexHtml.includes('id="menu-item-saved-designs"'), 'Index HTML must include #menu-item-saved-designs');
-  assert.ok(indexHtml.includes('id="menu-item-generated-outputs"'), 'Index HTML must include #menu-item-generated-outputs');
+  assert.ok(indexHtml.includes('id="header-user-btn"'), 'Index HTML must include #header-user-btn');
+  const accountModalJs = fs.readFileSync('./public/js/views/userAccountModal.js', 'utf8');
+  assert.ok(accountModalJs.includes('id="modal-menu-saved-designs"'), 'User Account modal must include #modal-menu-saved-designs');
+  assert.ok(accountModalJs.includes('id="modal-menu-generated-outputs"'), 'User Account modal must include #modal-menu-generated-outputs');
   assert.ok(!indexHtml.includes('Admin Setup'), 'Index HTML must NEVER contain "Admin Setup" UI');
   console.log('  ✓ public/index.html contains explicit top-right Log In & Create Account buttons without any Admin Setup label');
 
@@ -270,6 +271,10 @@ async function runTests() {
   console.log('\n========================================');
   console.log('🎉 ALL 18 TESTS PASSED SUCCESSFULLY! (100% VERIFIED)');
   console.log('========================================\n');
+  } finally {
+    delete process.env.PEDAIA_DATA_DIR;
+    fs.rmSync(tmpDataDir, { recursive: true, force: true });
+  }
 }
 
 runTests().catch(err => {

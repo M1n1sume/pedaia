@@ -1,6 +1,13 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import * as db from '../serverDb.js';
+
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pedaia-vis-test-'));
+process.env.PEDAIA_DATA_DIR = tmpDir;
+try {
+db.initDb();
 
 console.log('🧪 Starting Private or Public Project Option Test Suite...\n');
 
@@ -158,3 +165,7 @@ assert.ok(dashboardSrc.includes('Private'), 'dashboard.js must show Private badg
 console.log('✓ Step 15: Dashboard displays Public and Private badges');
 
 console.log('\n🎉 ALL 15 PRIVATE OR PUBLIC PROJECT OPTION TESTS PASSED SUCCESSFULLY!');
+} finally {
+  delete process.env.PEDAIA_DATA_DIR;
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+}

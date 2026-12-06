@@ -1,5 +1,6 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import * as db from '../serverDb.js';
 
@@ -11,6 +12,17 @@ const randomPassword = passMatch ? passMatch[1] : null;
 
 assert(randomPassword, 'Password must be present in credentials file.');
 console.log('✓ Found generated random password:', randomPassword);
+
+const tmpDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pedaia-db-admin-test-'));
+process.env.PEDAIA_DATA_DIR = tmpDataDir;
+try {
+  db.initDb();
+  db.loginUser({
+    identifier: 'M1n1sume',
+    isFirstTimeAdmin: true,
+    masterPassword: randomPassword,
+    confirmMasterPassword: randomPassword
+  });
 
 // 1. Verify M1n1sume login with random password
 const loginRes = db.loginUser({
@@ -106,3 +118,7 @@ console.log('✓ Step 10: Final login test succeeded. Generated password is acti
 console.log('\n=========================================');
 console.log('🎉 ALL 10 TESTS PASSED!');
 console.log('=========================================\n');
+} finally {
+  delete process.env.PEDAIA_DATA_DIR;
+  fs.rmSync(tmpDataDir, { recursive: true, force: true });
+}

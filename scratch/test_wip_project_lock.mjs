@@ -1,7 +1,14 @@
 import assert from 'node:assert';
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import * as db from '../serverDb.js';
+
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pedaia-wip-test-'));
+process.env.PEDAIA_DATA_DIR = tmpDir;
+try {
+db.initDb();
 
 console.log('🧪 Starting Work In Progress (WIP) Project Lock Tests...');
 
@@ -167,3 +174,7 @@ assert.ok(reviewSrc.includes('✓ Completed (Unlocked)'), 'educatorReview.js mus
 console.log('✓ Step 15: Educator Review modal guides users on stage locking');
 
 console.log('\n🎉 ALL 15 WIP PROJECT LOCK VERIFICATIONS PASSED SUCCESSFULLY!');
+} finally {
+  delete process.env.PEDAIA_DATA_DIR;
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+}

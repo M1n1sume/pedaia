@@ -3,6 +3,13 @@ import { store } from '../public/js/state.js';
 
 console.log('Testing User Account Modal...');
 
+const mockStorage = {};
+globalThis.localStorage = {
+  getItem: (k) => mockStorage[k] ?? null,
+  setItem: (k, v) => { mockStorage[k] = String(v); },
+  removeItem: (k) => { delete mockStorage[k]; }
+};
+
 // Mock DOM
 class MockElement {
   constructor(tagName = 'div') {

@@ -77,7 +77,9 @@ assert(appJs.includes("getElementById('mobile-rotating-header')?.addEventListene
 
 // 4. Service Worker Cache Verification
 console.log('\n[4] Service Worker Version:');
-assert(swJs.includes('pedaia-cache-v18'), 'Service worker cache updated to pedaia-cache-v18');
+const cacheMatch = swJs.match(/const\s+CACHE_NAME\s*=\s*'pedaia-cache-v(\d+)'/);
+const cacheVer = cacheMatch ? Number(cacheMatch[1]) : 0;
+assert(cacheVer >= 18, `Service worker cache version is up to date (v${cacheVer || 'missing'})`);
 
 if (errors > 0) {
   console.error(`\n❌ Total failures: ${errors}`);

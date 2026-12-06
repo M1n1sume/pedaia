@@ -12,6 +12,9 @@ global.window = {
   matchMedia: () => ({ matches: false, addEventListener: () => {} }),
   dispatchEvent: () => {}
 };
+global.fetch = async () => {
+  throw new Error('Failed to fetch');
+};
 
 const { store, BLANK_EDUCATOR_PROFILE } = await import('../public/js/state.js');
 
@@ -31,9 +34,9 @@ console.log('✓ Admin M1n1sume correctly seeded without hardcoded password');
 console.log('\n--- Test 2: M1n1sume Requires First-Time Admin Password Setup ---');
 const loginAttempt1 = await store.loginUser({ username: 'M1n1sume', password: 'any' });
 assert.strictEqual(loginAttempt1.success, false);
-assert.strictEqual(loginAttempt1.requiresAdminSetup, true);
+assert.strictEqual(loginAttempt1.requiresMasterPasswordSetup, true);
 assert.ok(loginAttempt1.message.includes('master'));
-console.log('✓ First-time login prompt properly flags requiresAdminSetup');
+console.log('✓ First-time login prompt properly flags requiresMasterPasswordSetup');
 
 // 3. Admin M1n1sume Sets Master Password
 console.log('\n--- Test 3: M1n1sume Master Password Setup ---');
@@ -76,9 +79,12 @@ assert.strictEqual(regRes.user.username, 'prof_clara');
 assert.strictEqual(regRes.user.role, 'educator');
 assert.strictEqual(store.isAdmin(), false, 'Standard educator must not be admin');
 
-// Check profile details are separated from auth username
+// Check profile starts blank and remains separated from auth username
+const blankProfile = store.getEducatorProfile(regRes.user.id);
+assert.strictEqual(blankProfile.name, '', 'Newly registered user must start with a blank profile');
+store.saveEducatorProfile({ name: 'Prof. Clara Oswald' }, regRes.user.id);
 const claraProfile = store.getEducatorProfile(regRes.user.id);
-assert.strictEqual(claraProfile.name, 'Prof. Clara Oswald', 'Profile name set correctly');
+assert.strictEqual(claraProfile.name, 'Prof. Clara Oswald', 'Profile name saves cleanly');
 assert.notStrictEqual(claraProfile.name, regRes.user.username, 'Profile name is distinct from username');
 assert.strictEqual(claraProfile.institution, '', 'Unset profile fields remain blank');
 console.log('✓ User registration verified with distinct credentials and separated educator profile');

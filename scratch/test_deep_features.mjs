@@ -1,5 +1,6 @@
 import assert from 'assert';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 
 console.log('🧪 RUNNING DEEP FEATURE & ERROR DETECTION SUITE...\n');
@@ -271,6 +272,8 @@ try {
 console.log('\n--- Test 5: Server Database Integrity & Operations ---');
 import * as db from '../serverDb.js';
 
+const tmpDbDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pedaia-deep-test-'));
+process.env.PEDAIA_DATA_DIR = tmpDbDir;
 try {
   // Ensure DB initialized
   db.initDb();
@@ -305,6 +308,9 @@ try {
 } catch (e) {
   console.error('  ❌ Error in Server DB:', e.message);
   failedTests.push(`Server DB: ${e.message}`);
+} finally {
+  delete process.env.PEDAIA_DATA_DIR;
+  fs.rmSync(tmpDbDir, { recursive: true, force: true });
 }
 
 // -------------------------------------------------------------

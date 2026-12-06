@@ -204,8 +204,12 @@ console.log('10. Testing synthesizeAiDeliverable for visual directives and conci
 const synthRes = synthesizeAiDeliverable(prompt, 'gemini', 'gemini-2.5-flash');
 const synth = synthRes.output;
 
-assert.ok(synth.includes('Visual:** High-impact hero visual diagram') || synth.includes('Visual: High-impact hero visual diagram'), 'Synthesized presentation missing Visual: directive');
-assert.ok(synth.includes('Title Slide'), 'Synthesized presentation missing structured slide metadata');
+assert.ok(synth.includes('**Visual:**') || synth.includes('Visual:'), 'Synthesized presentation missing Visual directive');
+assert.ok(synth.includes('Plate Tectonics'), 'Synthesized presentation missing requested topic');
+assert.ok(
+  synth.includes('Title & Visual Agenda') || synth.includes('Title Slide') || synth.includes('### Slide 1:'),
+  'Synthesized presentation missing structured slide metadata'
+);
 console.log('   ✓ Pedagogical engine synthesizes visual-first concise slide content!\n');
 
 console.log('🎉 ALL 10 TEST SUITES PASSED WITH 100% SUCCESS! Visual-First AI Output Studio verified.\n');

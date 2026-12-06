@@ -62,11 +62,11 @@ async function runTests() {
   assert.strictEqual(rootAttrs['data-resolved-layout'], 'left');
   console.log('  ✓ Left-fit mode successfully sets data-resolved-layout="left"');
 
-  // Test 3: Apply Auto Mode on Laptop
+  // Test 3: Apply Auto Mode (symmetrically balanced default)
   applyLayoutMode(LAYOUT_MODES.AUTO, 100);
   assert.strictEqual(rootAttrs['data-layout-mode'], 'auto');
-  assert.strictEqual(rootAttrs['data-resolved-layout'], 'left', 'Auto on laptop should resolve to left-anchored layout');
-  console.log('  ✓ Smart Auto-fit automatically anchors layout to the left for seamless button visibility');
+  assert.strictEqual(rootAttrs['data-resolved-layout'], 'auto', 'Auto mode should resolve cleanly to balanced auto-fit');
+  console.log('  ✓ Smart Auto-fit resolves cleanly to balanced layout mode');
 
   // Test 4: Apply UI Scale
   applyLayoutMode(LAYOUT_MODES.LEFT, 90);
@@ -85,17 +85,17 @@ async function runTests() {
   const indexHtml = fs.readFileSync('public/index.html', 'utf8');
   assert(indexHtml.includes('masthead-inner w-full'), 'Masthead inner must be full-width');
   assert(!indexHtml.includes('<header id="top-masthead" class="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#1E293B]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-700/80 transition-colors shadow-2xs overflow-x-clip">\n    \n    <div class="w-full max-w-7xl mx-auto'), 'Masthead must not be bottlenecked by max-w-7xl mx-auto');
-  assert(indexHtml.includes('ml-auto'), 'Right actions must have ml-auto to pin to the right edge');
-  assert(indexHtml.includes('id="header-screen-fit-btn"'), 'Header must contain Screen Fit dropdown trigger');
-  assert(indexHtml.includes('id="header-screen-fit-dropdown"'), 'Header must contain Screen Fit popover menu');
+  assert(indexHtml.includes('justify-between'), 'Masthead distributes brand, centered studios, and utility dock cleanly');
+  assert(indexHtml.includes('id="header-screen-fit-btn"'), 'Header must contain Screen Fit trigger');
+  assert(!indexHtml.includes('id="header-screen-fit-dropdown"'), 'Screen Fit uses modal instead of inline header dropdown');
   assert(indexHtml.includes('<main id="main-content" class="flex-1 w-full px-3 sm:px-6 lg:px-8 py-6 sm:py-8 transition-all">'), 'Main content must not have hardcoded max-w-7xl mx-auto');
-  console.log('  ✓ public/index.html guarantees full-width header and left-anchored main canvas');
+  console.log('  ✓ public/index.html guarantees full-width header and responsive main canvas');
 
   // Test 7: Verify styles.css
   const stylesCss = fs.readFileSync('public/css/styles.css', 'utf8');
   assert(stylesCss.includes('html[data-resolved-layout="left"] #main-content'), 'styles.css must style left layout mode');
-  assert(stylesCss.includes('max-width: 1720px'), 'styles.css must allow wide workspace up to 1720px');
-  console.log('  ✓ public/css/styles.css implements left-anchored expansive workspace styles');
+  assert(stylesCss.includes('max-width: 1480px'), 'styles.css must configure spacious left-fit workspace width');
+  console.log('  ✓ public/css/styles.css implements Screen Fit layout styles');
 
   console.log('========================================');
   console.log('🎉 ALL 7 LAYOUT & SCREEN FIT TESTS PASSED!');
