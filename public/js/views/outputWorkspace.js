@@ -27,6 +27,7 @@ import { openUniversalImportModal } from '../importUtils.js';
 import { openAiSwitcherModal } from './aiSwitcherModal.js';
 import { openPublishLmsModal } from './publishLmsModal.js';
 import { openShareLinkModal } from './shareLinkModal.js';
+import { preloadDesignIntoOutputStudio } from './aiOutputStudio.js';
 
 let activeDesignId = null;
 let isEditMode = false;
@@ -49,7 +50,8 @@ function renderLockedWipView(design) {
       </div>
 
       <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${isPrivateLock ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30'} mb-3">
-        <span>🔒 ${isPrivateLock ? 'Private Project' : 'Project Locked'}</span>
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+        <span>${isPrivateLock ? 'Private Project' : 'Project Locked'}</span>
         <span>•</span>
         <span>${isPrivateLock ? 'Author Access Only' : `Work In Progress Stage (${escapeHtml(design.status || 'Draft')})`}</span>
       </div>
@@ -74,7 +76,7 @@ function renderLockedWipView(design) {
         </div>
         <div class="flex justify-between pb-1.5 border-b border-slate-200 dark:border-slate-700">
           <span class="font-semibold text-slate-500 dark:text-slate-400">Visibility:</span>
-          <span class="font-bold text-slate-700 dark:text-slate-300">🔒 Private (Restricted)</span>
+          <span class="font-bold text-slate-700 dark:text-slate-300">Private (Restricted)</span>
         </div>
         <div class="flex justify-between">
           <span class="font-semibold text-slate-500 dark:text-slate-400">Access Policy:</span>
@@ -182,25 +184,27 @@ export function renderOutputWorkspaceView() {
                 <span>Completed</span>
               </span>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1">
-                <svg class="w-3 h-3 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>🌐 Public • Unlocked for Others</span>
+                <svg class="w-3 h-3 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Public • Unlocked for Others</span>
               </span>
             ` : `
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
-                <svg class="w-3 h-3 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                <svg class="w-3 h-3 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                 <span>Completed</span>
               </span>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/30 flex items-center gap-1">
-                <svg class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span>🔒 Private Project • Only You</span>
+                <svg class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <span>Private Project • Only You</span>
               </span>
             `) : `
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
-                <svg class="w-3 h-3 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <svg class="w-3 h-3 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                 <span>${escapeHtml(design.status || 'Draft')} • WIP Locked</span>
               </span>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${design.visibility === 'public' || design.isPublic ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30' : 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/30'} flex items-center gap-1">
-                ${design.visibility === 'public' || design.isPublic ? '🌐 Public (Once Completed)' : '🔒 Private'}
+                ${design.visibility === 'public' || design.isPublic
+                  ? '<svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Public (Once Completed)</span>'
+                  : '<svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg><span>Private</span>'}
               </span>
             `}
           </div>
@@ -244,6 +248,14 @@ export function renderOutputWorkspaceView() {
             <span>Copy</span>
           </button>
 
+          <!-- Create Material in AI Output Studio Button -->
+          <button id="ws-create-material-btn" class="px-3 py-1.5 text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white rounded-lg shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer" title="Convert this instructional design into slides, worksheets, posters, or tests in AI Output Studio">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+            </svg>
+            <span>Create Material</span>
+          </button>
+
           <!-- Share Direct Link Button -->
           <button id="ws-share-link-btn" class="px-3 py-1.5 text-xs font-bold bg-violet-50 dark:bg-violet-950/50 hover:bg-violet-100 dark:hover:bg-violet-900/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs" title="Share direct link to this instructional design">
             <svg class="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -253,7 +265,7 @@ export function renderOutputWorkspaceView() {
           </button>
 
           <!-- Publish to LMS / Digital Classroom Button -->
-          <button id="ws-publish-lms-btn" class="px-3 py-1.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-2xs transition-colors flex items-center gap-1.5">
+          <button id="ws-publish-lms-btn" class="px-3 py-1.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer">
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
             </svg>
@@ -271,12 +283,12 @@ export function renderOutputWorkspaceView() {
             </button>
             <div id="ws-export-menu" class="hidden absolute right-0 mt-1 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-750 py-1.5 z-20">
               <div class="px-3 py-1 text-[10px] font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider">Accessible Student Editions</div>
-              <button id="ws-export-a11y-html-btn" class="w-full text-left px-3 py-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 flex items-center gap-2">
-                <span>♿</span>
+              <button id="ws-export-a11y-html-btn" class="w-full text-left px-3 py-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 flex items-center gap-2 cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm-6.5 5.25h13m-9.5 0l1 9.75m4-9.75l1 9.75m-5-5h4" /></svg>
                 <span>Interactive Accessible Handout (.html)</span>
               </button>
-              <button id="ws-export-a11y-pdf-btn" class="w-full text-left px-3 py-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 flex items-center gap-2">
-                <span>📖</span>
+              <button id="ws-export-a11y-pdf-btn" class="w-full text-left px-3 py-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 flex items-center gap-2 cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                 <span>Accessible Print / PDF Edition</span>
               </button>
               <div class="my-1 border-t border-slate-100 dark:border-slate-750"></div>
@@ -362,32 +374,32 @@ export function renderOutputWorkspaceView() {
 
           <!-- Lock / Unlock Project Status Control (Author/Admin) -->
           ${isAuthor ? (design.status === 'Completed' ? `
-            <button id="ws-mark-wip-btn" class="px-3 py-1.5 text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg transition-colors flex items-center gap-1.5" title="Revert project to Work In Progress (locks access from other users)">
-              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-              <span>🔒 Revert to WIP (Lock)</span>
+            <button id="ws-mark-wip-btn" class="px-3 py-1.5 text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer" title="Revert project to Work In Progress (locks access from other users)">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              <span>Revert to WIP (Lock)</span>
             </button>
           ` : `
-            <button id="ws-mark-completed-btn" class="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-2xs transition-colors flex items-center gap-1.5" title="Mark this design as Completed (unlocks access for other educators)">
-              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-              <span>✓ Mark Completed (Unlock)</span>
+            <button id="ws-mark-completed-btn" class="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer" title="Mark this design as Completed (unlocks access for other educators)">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>Mark Completed (Unlock)</span>
             </button>
           `) : ''}
 
           <!-- Private or Public Project Option Toggle (Author/Admin) -->
           ${isAuthor ? `
-            <button id="ws-toggle-visibility-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 ${design.visibility === 'public' || design.isPublic ? 'bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'}" title="${design.visibility === 'public' || design.isPublic ? 'Project is Public. Click to switch to Private.' : 'Project is Private. Click to switch to Public.'}">
+            <button id="ws-toggle-visibility-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 cursor-pointer ${design.visibility === 'public' || design.isPublic ? 'bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'}" title="${design.visibility === 'public' || design.isPublic ? 'Project is Public. Click to switch to Private.' : 'Project is Private. Click to switch to Public.'}">
               ${design.visibility === 'public' || design.isPublic ? `
-                <svg class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>🌐 Public</span>
+                <svg class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Public</span>
               ` : `
-                <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span>🔒 Private</span>
+                <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <span>Private</span>
               `}
             </button>
 
             <!-- Project Email Updates Notification Button -->
             <button id="ws-email-updates-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg border bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/80 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer" title="Manage Project Email Updates & Send Instant Summary">
-              <span>📧</span>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
               <span>Email Updates</span>
             </button>
           ` : ''}
@@ -404,7 +416,7 @@ export function renderOutputWorkspaceView() {
         <!-- Generated Content Document Canvas -->
         <div class="${isFocusMode ? 'lg:col-span-12 max-w-4xl mx-auto w-full' : 'lg:col-span-8'} bg-white dark:bg-slate-850 rounded-2xl border border-slate-200/80 dark:border-slate-750 shadow-sm overflow-hidden flex flex-col transition-all">
           
-          <div class="p-4 bg-slate-50/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+          <div class="p-4 bg-slate-50/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 dark:bg-indigo-400"></span>
               <span class="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
@@ -425,17 +437,20 @@ export function renderOutputWorkspaceView() {
                   <option value="xl" ${store.getReadingPrefs?.().size === 'xl' ? 'selected' : ''}>XL</option>
                 </select>
                 <button type="button" id="ws-reading-spacing-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${store.getReadingPrefs?.().spacing === 'spacious' ? 'bg-teal-600 text-white border-teal-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}" title="Toggle wide line & letter spacing">
-                  ↔ Space
+                  Wide Space
                 </button>
-                <button type="button" id="ws-reading-warm-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${store.getReadingPrefs?.().warmTint ? 'bg-amber-600 text-white border-amber-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}" title="Toggle low-glare warm tint">
-                  🌤️
+                <button type="button" id="ws-reading-warm-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1 ${store.getReadingPrefs?.().warmTint ? 'bg-amber-600 text-white border-amber-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}" title="Toggle low-glare warm tint">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                  <span>Warm</span>
                 </button>
                 ${isSpeechSupported() ? `
-                  <button type="button" id="ws-read-aloud-btn" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer" title="Read aloud with browser audio">
-                    🔊 Listen
+                  <button type="button" id="ws-read-aloud-btn" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer inline-flex items-center gap-1" title="Read aloud with browser audio">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                    <span>Listen</span>
                   </button>
-                  <button type="button" id="ws-stop-aloud-btn" class="hidden px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white cursor-pointer">
-                    ⏹ Stop
+                  <button type="button" id="ws-stop-aloud-btn" class="hidden px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer inline-flex items-center gap-1">
+                    <svg class="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+                    <span>Stop</span>
                   </button>
                 ` : ''}
               ` : ''}
@@ -686,6 +701,22 @@ export function setupOutputWorkspaceListeners(container, navigateToWorkspace, sh
       }
     });
   }
+
+  // Create Material directly in AI Output Studio
+  container.querySelector('#ws-create-material-btn')?.addEventListener('click', () => {
+    const catKey = (design.categoryKey || design.category || '').toLowerCase();
+    let opts = { categoryId: 'presentation', typeId: 'lesson-slides', purpose: 'Classroom Slides & Student Materials' };
+    if (catKey.includes('activity')) {
+      opts = { categoryId: 'worksheet', typeId: 'las', purpose: 'Student Learning Activity Sheet (LAS)' };
+    } else if (catKey.includes('question') || catKey.includes('assessment')) {
+      opts = { categoryId: 'assessment', typeId: 'test-paper', purpose: 'Printable Assessment Paper & Answer Key' };
+    } else if (catKey.includes('diff')) {
+      opts = { categoryId: 'worksheet', typeId: 'choice-board-worksheet', purpose: 'Differentiated Choice-Board Student Handout' };
+    }
+    preloadDesignIntoOutputStudio(design, opts);
+    showToast(`Preloaded "${design.title}" into AI Output Studio!`, 'success');
+    navigateToWorkspace('ai-output-studio');
+  });
 
   // Share Direct Link
   container.querySelector('#ws-share-link-btn')?.addEventListener('click', () => {

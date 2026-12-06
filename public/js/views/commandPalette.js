@@ -9,6 +9,7 @@ import { openExtensionModal } from './extensionModal.js';
 import { openScreenFitModal } from './screenFitModal.js';
 import { openUserAccountModal } from './userAccountModal.js';
 import { openUserManualModal } from './userManualModal.js';
+import { applyTemplateToStudio } from './promptLibrary.js';
 
 let isOpen = false;
 let selectedIndex = 0;
@@ -119,16 +120,15 @@ function getAvailableCommands() {
     action: () => safeNavigate('workspace', d.id)
   }));
 
-  // Dynamic Prompt Templates
+  // Dynamic Prompt Templates (loads directly into the template's studio)
   const templateCommands = templates.map(t => ({
     id: `template-${t.id}`,
     category: 'Pedagogical Prompt Templates',
     icon: '🔖',
-    title: t.name || 'Prompt Template',
+    title: t.title || t.name || 'Prompt Template',
     subtitle: `${t.categoryLabel || t.category || 'Framework'} • ${t.description || 'Instructional Blueprint'}`,
     action: () => {
-      safeNavigate('prompt-library');
-      if (toastCallback) toastCallback(`Loaded ${t.name}`, 'info');
+      applyTemplateToStudio(t, safeNavigate, toastCallback);
     }
   }));
 

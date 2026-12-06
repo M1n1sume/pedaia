@@ -2871,10 +2871,17 @@ export function setupAiOutputStudioListeners(container, navigateTo, showToast) {
       });
     });
 
-    // Search Input Filter
+    // Search Input Filter (preserves focus and caret position across re-render)
     container.querySelector('#category-search-input')?.addEventListener('input', (e) => {
+      const selStart = e.target.selectionStart ?? e.target.value.length;
+      const selEnd = e.target.selectionEnd ?? e.target.value.length;
       activeStudioState.searchQuery = e.target.value;
       refreshView(container, navigateTo, showToast);
+      const nextInput = container.querySelector('#category-search-input');
+      if (nextInput) {
+        nextInput.focus();
+        try { nextInput.setSelectionRange(selStart, selEnd); } catch (_) {}
+      }
     });
 
     // Import from Design Dropdown

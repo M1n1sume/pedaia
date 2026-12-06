@@ -113,15 +113,15 @@ export function renderMyDesignsView() {
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button id="designs-import-file-btn" class="px-3.5 py-2 pedaia-label bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-colors flex items-center gap-1.5" title="Import content from PDF, Word, Markdown, or JSON">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="designs-import-file-btn" class="px-3.5 py-2 pedaia-label bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer" title="Import content from PDF, Word, Markdown, or JSON">
             <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
             <span>Import Document</span>
           </button>
           
-          <button id="designs-new-plan-btn" class="px-4 py-2 pedaia-label bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition-colors flex items-center gap-1.5">
+          <button id="designs-new-plan-btn" class="px-4 py-2 pedaia-label bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
@@ -239,12 +239,12 @@ export function renderMyDesignsView() {
             ${allDesigns.length === 0 ? 'Start creating your first curriculum plan or activity in any instructional studio.' : 'Try clearing your search terms or status filters.'}
           </p>
           ${allDesigns.length === 0 ? `
-            <button data-action="nav" data-dest="lesson-planning" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition-colors inline-flex items-center gap-1.5">
+            <button data-action="nav" data-dest="lesson-planning" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer">
               <span>Create Lesson Plan</span>
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
           ` : `
-            <button id="clear-filters-btn" class="px-3.5 py-1.5 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 rounded-lg hover:bg-indigo-100 transition-colors">
+            <button id="clear-filters-btn" class="px-3.5 py-1.5 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 rounded-lg hover:bg-indigo-100 transition-colors cursor-pointer">
               Reset Filters
             </button>
           `}
@@ -521,16 +521,30 @@ export function setupMyDesignsListeners(container, navigateToWorkspace, showToas
     });
   });
 
-  // Create new plan
+  // Create new plan & empty-state navigation buttons
   container.querySelector('#designs-new-plan-btn')?.addEventListener('click', () => {
     navigateToWorkspace('lesson-planning');
   });
 
-  // Search input
+  container.querySelectorAll('[data-action="nav"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const dest = btn.getAttribute('data-dest') || 'lesson-planning';
+      navigateToWorkspace(dest);
+    });
+  });
+
+  // Search input (preserves focus and caret position across re-render)
   container.querySelector('#designs-search-input')?.addEventListener('input', (e) => {
+    const selStart = e.target.selectionStart ?? e.target.value.length;
+    const selEnd = e.target.selectionEnd ?? e.target.value.length;
     currentSearchTerm = e.target.value;
     container.innerHTML = renderMyDesignsView();
     setupMyDesignsListeners(container, navigateToWorkspace, showToast);
+    const nextInput = container.querySelector('#designs-search-input');
+    if (nextInput) {
+      nextInput.focus();
+      try { nextInput.setSelectionRange(selStart, selEnd); } catch (_) {}
+    }
   });
 
   // Category filter
@@ -577,6 +591,7 @@ export function setupMyDesignsListeners(container, navigateToWorkspace, showToas
     selectedSubjectFilter = 'all';
     selectedLevelFilter = 'all';
     selectedStatusFilter = 'all';
+    selectedVisibilityFilter = 'all';
     container.innerHTML = renderMyDesignsView();
     setupMyDesignsListeners(container, navigateToWorkspace, showToast);
   });

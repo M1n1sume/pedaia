@@ -11,18 +11,39 @@ import { searchWebImages, extractImagesFromWebsiteUrl, isSafePublicHttpUrl } fro
 // Initialize server database
 db.initDb();
 
-function parseJsonBody(req) {
+const MAX_JSON_BODY_BYTES = 5 * 1024 * 1024; // 5 MB safety limit
+
+function parseJsonBody(req, maxBytes = MAX_JSON_BODY_BYTES) {
   return new Promise((resolve, reject) => {
-    let bodyStr = '';
-    req.on('data', chunk => { bodyStr += chunk; });
+    const chunks = [];
+    let totalBytes = 0;
+    let aborted = false;
+
+    req.on('data', chunk => {
+      if (aborted) return;
+      totalBytes += chunk.length;
+      if (totalBytes > maxBytes) {
+        aborted = true;
+        const err = new Error('Request payload exceeds the 5 MB safety limit.');
+        err.statusCode = 413;
+        reject(err);
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
     req.on('end', () => {
+      if (aborted) return;
       try {
+        const bodyStr = Buffer.concat(chunks).toString('utf8');
         resolve(bodyStr ? JSON.parse(bodyStr) : {});
       } catch (err) {
         reject(err);
       }
     });
-    req.on('error', reject);
+    req.on('error', (err) => {
+      if (!aborted) reject(err);
+    });
   });
 }
 
@@ -915,17 +936,32 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Static File Serving
-  let safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');
-  if (safePath === '/' || safePath === '\\') {
-    safePath = '/index.html';
+  // Static File Serving with Strict Containment Guard
+  let decodedPath = pathname;
+  try {
+    decodedPath = decodeURIComponent(pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain' });
+    res.end('400 Bad Request');
+    return;
   }
 
-  let filePath = path.join(PUBLIC_DIR, safePath);
+  let safePath = path.normalize(decodedPath).replace(/^(\.\.[\/\\])+/, '').replace(/^[\/\\]+/, '');
+  if (!safePath) {
+    safePath = 'index.html';
+  }
+
+  const resolvedPublicDir = path.resolve(PUBLIC_DIR);
+  let filePath = path.resolve(resolvedPublicDir, safePath);
+  if (filePath !== resolvedPublicDir && !filePath.startsWith(resolvedPublicDir + path.sep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain' });
+    res.end('403 Forbidden');
+    return;
+  }
 
   // If path doesn't exist, try serving index.html for SPA routing
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    filePath = path.join(PUBLIC_DIR, 'index.html');
+    filePath = path.join(resolvedPublicDir, 'index.html');
   }
 
   if (!fs.existsSync(filePath)) {
