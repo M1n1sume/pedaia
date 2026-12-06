@@ -14,12 +14,14 @@ console.log('--- Test 1: Static Assets & HTML Audit ---');
 const indexHtmlPath = path.join(process.cwd(), 'public', 'index.html');
 const indexHtml = fs.readFileSync(indexHtmlPath, 'utf8');
 
+const stripQueryAndHash = (rel) => rel.split(/[?#]/)[0].replace(/^\.\//, '').replace(/^\//, '');
+
 // Check script src
 const scriptMatches = [...indexHtml.matchAll(/<script\s+[^>]*src=["']([^"']+)["']/gi)];
 for (const m of scriptMatches) {
   const rel = m[1];
   if (rel.startsWith('http://') || rel.startsWith('https://')) continue;
-  const full = path.join(process.cwd(), 'public', rel.replace(/^\.\//, ''));
+  const full = path.join(process.cwd(), 'public', stripQueryAndHash(rel));
   if (!fs.existsSync(full)) {
     issuesFound.push(`Missing script file referenced in index.html: ${rel}`);
   }
@@ -30,7 +32,7 @@ const linkMatches = [...indexHtml.matchAll(/<link\s+[^>]*href=["']([^"']+)["']/g
 for (const m of linkMatches) {
   const rel = m[1];
   if (rel.startsWith('http://') || rel.startsWith('https://')) continue;
-  const full = path.join(process.cwd(), 'public', rel.replace(/^\.\//, ''));
+  const full = path.join(process.cwd(), 'public', stripQueryAndHash(rel));
   if (!fs.existsSync(full)) {
     issuesFound.push(`Missing stylesheet or asset link in index.html: ${rel}`);
   }
@@ -41,7 +43,7 @@ const imgMatches = [...indexHtml.matchAll(/<img\s+[^>]*src=["']([^"']+)["']/gi)]
 for (const m of imgMatches) {
   const rel = m[1];
   if (rel.startsWith('data:') || rel.startsWith('http://') || rel.startsWith('https://')) continue;
-  const full = path.join(process.cwd(), 'public', rel.replace(/^\.\//, ''));
+  const full = path.join(process.cwd(), 'public', stripQueryAndHash(rel));
   if (!fs.existsSync(full)) {
     issuesFound.push(`Missing image asset referenced in index.html: ${rel}`);
   }

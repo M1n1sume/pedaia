@@ -35,37 +35,44 @@ const { renderOutputWorkspaceView, setupOutputWorkspaceListeners } = await impor
 const { renderMyDesignsView, setupMyDesignsListeners } = await import('../public/js/views/myDesigns.js');
 const { renderPromptLibraryView, setupPromptLibraryListeners } = await import('../public/js/views/promptLibrary.js');
 const { renderSettingsView, setupSettingsListeners } = await import('../public/js/views/settings.js');
+const { renderAiOutputStudioView, setupAiOutputStudioListeners } = await import('../public/js/views/aiOutputStudio.js');
+
+function createMockElement(tagName = 'div') {
+  const el = {
+    tagName: tagName.toUpperCase(),
+    innerHTML: '',
+    textContent: '',
+    value: '',
+    checked: false,
+    disabled: false,
+    style: {},
+    dataset: {},
+    classList: { add: () => {}, remove: () => {}, toggle: () => {}, contains: () => false },
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    setAttribute: () => {},
+    getAttribute: () => '',
+    appendChild: (c) => c,
+    removeChild: (c) => c,
+    replaceWith: () => {},
+    remove: () => {},
+    closest: () => null,
+    focus: () => {},
+    setSelectionRange: () => {},
+    querySelector: () => createMockElement(),
+    querySelectorAll: () => [createMockElement()],
+    get firstElementChild() { return createMockElement(); }
+  };
+  return el;
+}
+
+global.document.createElement = (tag) => createMockElement(tag);
 
 // Mock container helper
 function createMockContainer(html) {
-  return {
-    innerHTML: html,
-    querySelector: (sel) => {
-      // Return a dummy element with safe chaining
-      return {
-        addEventListener: () => {},
-        classList: { add: () => {}, remove: () => {}, toggle: () => {}, contains: () => false },
-        setAttribute: () => {},
-        getAttribute: () => '',
-        style: {},
-        value: '',
-        checked: false,
-        disabled: false
-      };
-    },
-    querySelectorAll: (sel) => {
-      return [{
-        addEventListener: () => {},
-        classList: { add: () => {}, remove: () => {}, toggle: () => {}, contains: () => false },
-        setAttribute: () => {},
-        getAttribute: () => '',
-        style: {},
-        value: '',
-        checked: false,
-        disabled: false
-      }];
-    }
-  };
+  const container = createMockElement('div');
+  container.innerHTML = html;
+  return container;
 }
 
 const noop = () => {};
@@ -124,4 +131,10 @@ assert(setHtml.length > 100);
 setupSettingsListeners(createMockContainer(setHtml), noop);
 console.log('✓ Settings view & listeners verified');
 
-console.log('🎉 ALL 9 VIEWS AND LISTENERS EXECUTED FLAWLESSLY WITH ZERO RUNTIME ERRORS!');
+// 10. AI Output Studio
+const outStudioHtml = renderAiOutputStudioView();
+assert(outStudioHtml.length > 100);
+setupAiOutputStudioListeners(createMockContainer(outStudioHtml), noop, noop);
+console.log('✓ AI Output Studio view & listeners verified');
+
+console.log('🎉 ALL 10 VIEWS AND LISTENERS EXECUTED FLAWLESSLY WITH ZERO RUNTIME ERRORS!');

@@ -3,12 +3,78 @@
     "id": "usr_admin_m1n1sume",
     "username": "M1n1sume",
     "email": "admin@pedaia.internal",
-    "passwordHash": "3886f5eabb8c4aff80e8ed3007e6c51283241f53a6e250a7cadc390c4018c34476738efc90c759251c074edbdbe52ca9c10173604f4a85ac32a9b9b911cb3d78",
+    "passwordHash": "67151f831aa7d04b287478fa5ea12df5569bc74a6230861f80fdbe6851e63cc6097559e48db13b7c5184ac38a9cc7c6389185a99a6ad83bdc2143ac298d26528",
     "role": "admin",
     "createdAt": "2026-11-06T22:59:09.330Z",
-    "updatedAt": "2026-11-06T23:07:20.260Z",
+    "updatedAt": "2026-12-06T03:30:01.026Z",
     "isInitialized": true,
-    "salt": "76acdae74f45ca56bd8eb1f49c3477a5",
-    "lastLogin": "2026-11-12T17:38:43.374Z"
+    "salt": "57993ba2868cfc4590344eecaaedfd0e",
+    "lastLogin": "2026-12-06T03:36:06.810Z"
+  },
+  {
+    "id": "usr_1796527694572_e382ea",
+    "username": "educator_alice",
+    "email": "alice@school.edu",
+    "role": "educator",
+    "passwordHash": "d6d70c974cef52296fe18c24e59a90039c05d694008f1b828b56b12085ec45831ab350f81e77ad083db9bb2c453659473d3c3115944e55f0b78193c193b42266",
+    "salt": "937fc6767ffc67bf55bf602487f15ba6",
+    "isInitialized": true,
+    "createdAt": "2026-12-06T03:28:14.572Z",
+    "lastLogin": "2026-12-06T03:28:14.572Z"
+  },
+  {
+    "id": "usr_1796527694645_d45dcb",
+    "username": "educator_bob",
+    "email": "bob@school.edu",
+    "role": "educator",
+    "passwordHash": "bff59d850e4a5942715d53b1fe2fd78babee6a1986d888ca6ab640158f326e39bc2bdc4faeb02ca69c00c5c59e53a62bf02eb5d768e636e7606780353b5c4a7a",
+    "salt": "93d8335ec1cf21e319baae8314370f5e",
+    "isInitialized": true,
+    "createdAt": "2026-12-06T03:28:14.645Z",
+    "lastLogin": "2026-12-06T03:28:14.645Z"
+  },
+  {
+    "id": "usr_1796527801267_8a0944",
+    "username": "author_1796527801216",
+    "email": "author_1796527801216@example.com",
+    "role": "educator",
+    "passwordHash": "fbe7136f23254d0973f330ffe31b307afc43ec15f1e7c0f2afda59c0453d2bc9c933bed9acaa91b1a46721876ca029863e0ba966af9453eeda86d46f9c27b690",
+    "salt": "b738cd532f15965bcef81e9a243512ea",
+    "isInitialized": true,
+    "createdAt": "2026-12-06T03:30:01.267Z",
+    "lastLogin": "2026-12-06T03:30:01.267Z"
+  },
+  {
+    "id": "usr_1796527801326_24f364",
+    "username": "viewer_1796527801216",
+    "email": "viewer_1796527801216@example.com",
+    "role": "educator",
+    "passwordHash": "05b3b0a729dc2e47c0bb02966d19fba00de946b3c29c191d5af803fe38a98944e98ed3c28b2c3b25e0bfbb0b3617623a26f3725cd95d1cdb51b8c95fb4f498ba",
+    "salt": "88f98a6f4f1d5ec3d99ca6c1152dfc3a",
+    "isInitialized": true,
+    "createdAt": "2026-12-06T03:30:01.326Z",
+    "lastLogin": "2026-12-06T03:30:01.326Z"
+  },
+  {
+    "id": "usr_1796527801602_7ccc41",
+    "username": "author_vis_1796527801552",
+    "email": "author_vis_1796527801552@example.com",
+    "role": "educator",
+    "passwordHash": "8b3dad35ad1a7aeb48bb3a194821c6900d37575766f4b7203963ec3b35dcbb3a7ac96434f7f61a2e4d9eecc59d53a37818fff2d02eaeb2bd62cd2ab09d3a1c03",
+    "salt": "6840cd8817a7578b857125f7ada9bffd",
+    "isInitialized": true,
+    "createdAt": "2026-12-06T03:30:01.602Z",
+    "lastLogin": "2026-12-06T03:30:01.602Z"
+  },
+  {
+    "id": "usr_1796527801661_877772",
+    "username": "viewer_vis_1796527801552",
+    "email": "viewer_vis_1796527801552@example.com",
+    "role": "educator",
+    "passwordHash": "0ddb3d4c99e2b5183954790aead46982ec6ea55e9fae5259be8d3f56e35a3643ff993d921e7d388effe0cb7324145a87aaa7ac81e9cf406fad61a65521c6d580",
+    "salt": "b3ca1f2217895e23f34c857348f7df01",
+    "isInitialized": true,
+    "createdAt": "2026-12-06T03:30:01.661Z",
+    "lastLogin": "2026-12-06T03:30:01.661Z"
   }
 ]

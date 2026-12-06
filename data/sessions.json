@@ -460,5 +460,152 @@
     "email": "viewer_1794505123466@example.com",
     "role": "educator",
     "createdAt": "2026-11-12T17:38:43.516Z"
+  },
+  "sess_f661af1295323ca8302b7c4b3d122de7e1a2498cc01a35d736fe475b3bbaa078": {
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "email": "admin@pedaia.internal",
+    "role": "admin",
+    "createdAt": "2026-12-06T03:25:25.457Z"
+  },
+  "sess_d14520575f6bd3e11fe007417eb49d4941d5e72a7343748550741282f138d612": {
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "email": "admin@pedaia.internal",
+    "role": "admin",
+    "createdAt": "2026-12-06T03:25:25.529Z"
+  },
+  "sess_4d702447c3183135b31b1c2736e36184430765eea0a2e6881dcd4dbb2cd36d6c": {
+    "userId": "usr_1796527525615_31e823",
+    "username": "temp_author_1796527525564",
+    "email": "author_1796527525564@example.com",
+    "role": "educator",
+    "createdAt": "2026-12-06T03:25:25.615Z"
+  },
+  "sess_8240ffa70e33af8a23722301d7caddb887359ce975ee3cf4ba381e5741d85589": {
+    "userId": "usr_1796527525679_ace3ac",
+    "username": "temp_viewer_1796527525623",
+    "email": "viewer_1796527525623@example.com",
+    "role": "educator",
+    "createdAt": "2026-12-06T03:25:25.679Z"
+  },
+  "sess_7849ccee0159035187432deb0704cc49847ecc3241183b73050d913fde9a8916": {
+    "userId": "usr_1796527694572_e382ea",
+    "username": "educator_alice",
+    "email": "alice@school.edu",
+    "role": "educator",
+    "createdAt": "2026-12-06T03:28:14.572Z"
+  },
+  "sess_2e4b706c186e21d3a6207630a6179f0d4708895c1ec5719fd6793f2dfd7fcb09": {
+    "userId": "usr_1796527694645_d45dcb",
+    "username": "educator_bob",
+    "email": "bob@school.edu",
+    "role": "educator",
+    "createdAt": "2026-12-06T03:28:14.645Z"
+  },
+  "sess_c4036886ad635d733024106a6d05f91ba0781ff6ae8dac2b87c494717e9d1061": {
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "email": "admin@pedaia.internal",
+    "role": "admin",
+    "createdAt": "2026-12-06T03:30:00.566Z"
+  },
+  "sess_e60fb872502d866600ac3e7387f2199c0b4573343706a61fc679da9893324d05": {
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "email": "admin@pedaia.internal",
+    "role": "admin",
+    "createdAt": "2026-12-06T03:30:00.911Z"
+  },
+  "sess_cccfe693d8245f033e678af6162cdd6d5b152f11be4f38d8a7cba91f047654c9": {
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "email": "admin@pedaia.internal",
+    "role": "admin",
+    "createdAt": "2026-12-06T03:30:01.083Z"
+  },
+  "sess_df12e0f77bae86015ef9e3a402ed84c19c80a2f29bc4a68e6c08d94cbc3ac9a3": {
+    "userId": "usr_1796527801267_8a0944",
+    "username": "author_1796527801216",
+    "email": "author_1796527801216@example.com",
+    "role": "educator",
+    "createdAt": "2026-12-06T03:30:01.267Z"
+  },
+  "sess_ca0759b9a55cb9c5122bad3a7865686c689a6cf74bcc3724d0796ee9c7a42f89": {
+    "userId": "usr_1796527801326_24f364",
+    "username": "viewer_1796527801216",
+    "email": "viewer_1796527801216@example.com",
+    "role": "educator",
+    "createdAt": "2026-12-06T03:30:01.326Z"
+  },
+  "sess_f9c67e649a8e616c3c845e8385e46f2fb91c792e3c30a5c23c91ea90a94a19f2": {
+    "userId": "usr_1796527801602_7ccc41",
+    "username": "author_vis_1796527801552",
+    "email": "author_vis_1796527801552@example.com",
+    "role": "educator",
+    "createdAt": "2026-12-06T03:30:01.602Z"
+  },
+  "sess_1295b1681a020c4cd7cd33f5052be0bc8382b690df438c455e13a0a8243b2bba": {
+    "userId": "usr_1796527801661_877772",
+    "username": "viewer_vis_1796527801552",
+    "email": "viewer_vis_1796527801552@example.com",
+    "role": "educator",
+    "createdAt": "2026-12-06T03:30:01.661Z"
+  },
+  "sess_6377577d51a80f61363b63afe90b00a5403cfc4d4f4c62c25f1a4b6750a9054f": {
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "email": "admin@pedaia.internal",
+    "role": "admin",
+    "createdAt": "2026-12-06T03:35:50.525Z"
+  },
+  "sess_95a3b02b0521b41d5d9740532cd7c38f2f49a42998d28f44c1ade755f1278f5b": {
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "email": "admin@pedaia.internal",
+    "role": "admin",
+    "createdAt": "2026-12-06T03:35:50.590Z"
+  },
+  "sess_3d4bef99fce14fec078f6d55d2deb5e018bbc69ed4b704f6fc7deaca77af9da5": {
+    "userId": "usr_1796528150683_b4a04a",
+    "username": "temp_author_1796528150627",
+    "email": "author_1796528150627@example.com",
+    "role": "educator",
+    "createdAt": "2026-12-06T03:35:50.683Z"
+  },
+  "sess_508c65a968d750b54c0f7b69ff5c544dbd7ea0b87d50a92c01214b3534010f2e": {
+    "userId": "usr_1796528150742_1529ae",
+    "username": "temp_viewer_1796528150691",
+    "email": "viewer_1796528150691@example.com",
+    "role": "educator",
+    "createdAt": "2026-12-06T03:35:50.742Z"
+  },
+  "sess_45571122dae371cb412e09aab79f07e0a7ac8f127c948f562345c851330a6afd": {
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "email": "admin@pedaia.internal",
+    "role": "admin",
+    "createdAt": "2026-12-06T03:36:06.748Z"
+  },
+  "sess_18df549c6aaac70e4f567618c6507c4d139181f87dac381709f5963129af5aec": {
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "email": "admin@pedaia.internal",
+    "role": "admin",
+    "createdAt": "2026-12-06T03:36:06.810Z"
+  },
+  "sess_eff3a52f44df153235e3cf70cc6ee686aa259c9d3033a8fd6385bc4f3124d5ed": {
+    "userId": "usr_1796528166901_8bdf79",
+    "username": "temp_author_1796528166844",
+    "email": "author_1796528166844@example.com",
+    "role": "educator",
+    "createdAt": "2026-12-06T03:36:06.901Z"
+  },
+  "sess_677c8fc72be2af2d9fc5611fe599740f2317f8838fcf8aa55a4cfc65864224eb": {
+    "userId": "usr_1796528166961_a4b7a0",
+    "username": "temp_viewer_1796528166909",
+    "email": "viewer_1796528166909@example.com",
+    "role": "educator",
+    "createdAt": "2026-12-06T03:36:06.961Z"
   }
 }

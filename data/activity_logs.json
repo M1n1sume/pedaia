@@ -1,5 +1,694 @@
 [
   {
+    "id": "act_1796528167064_c45421",
+    "type": "EMAIL_SENT",
+    "userId": "usr_1796528166901_8bdf79",
+    "username": "temp_author_1796528166844",
+    "details": {
+      "recipient": "author_1796528166844@example.com",
+      "designId": "des-1796528167025-3f5e92",
+      "designTitle": "Open Curriculum",
+      "eventType": "OUTPUT_GENERATED",
+      "subject": "[PEDAIA] ✨ New AI Educational Output Ready for \"Open Curriculum\""
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:36:07.064Z"
+  },
+  {
+    "id": "act_1796528167045_8ae913",
+    "type": "EMAIL_SENT",
+    "userId": "usr_1796528166901_8bdf79",
+    "username": "temp_author_1796528166844",
+    "details": {
+      "recipient": "author_1796528166844@example.com",
+      "designId": "des-1796528167025-3f5e92",
+      "designTitle": "Open Curriculum",
+      "eventType": "STAGE_COMPLETED",
+      "subject": "[PEDAIA] 🎉 Milestone Reached: \"Open Curriculum\" is Completed!"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:36:07.045Z"
+  },
+  {
+    "id": "act_1796528167031_e5c5e7",
+    "type": "OUTPUT_CREATED",
+    "userId": "usr_1796528166901_8bdf79",
+    "username": "temp_author_1796528166844",
+    "details": {
+      "designId": "des-1796528167025-3f5e92",
+      "title": "Open Curriculum",
+      "stage": "Completed",
+      "visibility": "public"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:36:07.031Z"
+  },
+  {
+    "id": "act_1796528167019_329fda",
+    "type": "EMAIL_SENT",
+    "userId": "usr_1796528166901_8bdf79",
+    "username": "temp_author_1796528166844",
+    "details": {
+      "recipient": "author_1796528166844@example.com",
+      "designId": "des-1796528166984-2eae8a",
+      "designTitle": "Confidential Exam",
+      "eventType": "STAGE_COMPLETED",
+      "subject": "[PEDAIA] 🎉 Milestone Reached: \"Confidential Exam\" is Completed!"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:36:07.019Z"
+  },
+  {
+    "id": "act_1796528166989_3225cb",
+    "type": "OUTPUT_CREATED",
+    "userId": "usr_1796528166901_8bdf79",
+    "username": "temp_author_1796528166844",
+    "details": {
+      "designId": "des-1796528166984-2eae8a",
+      "title": "Confidential Exam",
+      "stage": "Completed",
+      "visibility": "private"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:36:06.989Z"
+  },
+  {
+    "id": "act_1796528166976_902632",
+    "type": "OUTPUT_CREATED",
+    "userId": "usr_1796528166901_8bdf79",
+    "username": "temp_author_1796528166844",
+    "details": {
+      "designId": "des-1796528166971-03a432",
+      "title": "WIP Physics Lab",
+      "stage": "Draft",
+      "visibility": "public"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:36:06.976Z"
+  },
+  {
+    "id": "act_1796528166834_8eae3e",
+    "type": "USER_LOGIN",
+    "userId": null,
+    "username": "M1n1sume",
+    "details": {
+      "status": "SUCCESS"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:36:06.834Z"
+  },
+  {
+    "id": "act_1796528166824_1a171d",
+    "type": "WEBSITE_ACCESS",
+    "userId": null,
+    "username": "Guest Visitor",
+    "details": {
+      "path": "/"
+    },
+    "ip": "10.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:36:06.824Z"
+  },
+  {
+    "id": "act_1796528166813_5b0c12",
+    "type": "USER_LOGIN",
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "details": {
+      "status": "SUCCESS",
+      "role": "admin"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:36:06.813Z"
+  },
+  {
+    "id": "act_1796528166752_8dd690",
+    "type": "USER_LOGIN",
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "details": {
+      "status": "SUCCESS",
+      "role": "admin"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:36:06.752Z"
+  },
+  {
+    "id": "act_1796528150840_073a10",
+    "type": "EMAIL_SENT",
+    "userId": "usr_1796528150683_b4a04a",
+    "username": "temp_author_1796528150627",
+    "details": {
+      "recipient": "author_1796528150627@example.com",
+      "designId": "des-1796528150803-f33101",
+      "designTitle": "Open Curriculum",
+      "eventType": "OUTPUT_GENERATED",
+      "subject": "[PEDAIA] ✨ New AI Educational Output Ready for \"Open Curriculum\""
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:35:50.840Z"
+  },
+  {
+    "id": "act_1796528150822_4d8092",
+    "type": "EMAIL_SENT",
+    "userId": "usr_1796528150683_b4a04a",
+    "username": "temp_author_1796528150627",
+    "details": {
+      "recipient": "author_1796528150627@example.com",
+      "designId": "des-1796528150803-f33101",
+      "designTitle": "Open Curriculum",
+      "eventType": "STAGE_COMPLETED",
+      "subject": "[PEDAIA] 🎉 Milestone Reached: \"Open Curriculum\" is Completed!"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:35:50.822Z"
+  },
+  {
+    "id": "act_1796528150808_8820f7",
+    "type": "OUTPUT_CREATED",
+    "userId": "usr_1796528150683_b4a04a",
+    "username": "temp_author_1796528150627",
+    "details": {
+      "designId": "des-1796528150803-f33101",
+      "title": "Open Curriculum",
+      "stage": "Completed",
+      "visibility": "public"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:35:50.808Z"
+  },
+  {
+    "id": "act_1796528150796_901837",
+    "type": "EMAIL_SENT",
+    "userId": "usr_1796528150683_b4a04a",
+    "username": "temp_author_1796528150627",
+    "details": {
+      "recipient": "author_1796528150627@example.com",
+      "designId": "des-1796528150764-11f181",
+      "designTitle": "Confidential Exam",
+      "eventType": "STAGE_COMPLETED",
+      "subject": "[PEDAIA] 🎉 Milestone Reached: \"Confidential Exam\" is Completed!"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:35:50.796Z"
+  },
+  {
+    "id": "act_1796528150769_4c1f68",
+    "type": "OUTPUT_CREATED",
+    "userId": "usr_1796528150683_b4a04a",
+    "username": "temp_author_1796528150627",
+    "details": {
+      "designId": "des-1796528150764-11f181",
+      "title": "Confidential Exam",
+      "stage": "Completed",
+      "visibility": "private"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:35:50.769Z"
+  },
+  {
+    "id": "act_1796528150756_aa9fc9",
+    "type": "OUTPUT_CREATED",
+    "userId": "usr_1796528150683_b4a04a",
+    "username": "temp_author_1796528150627",
+    "details": {
+      "designId": "des-1796528150752-55070f",
+      "title": "WIP Physics Lab",
+      "stage": "Draft",
+      "visibility": "public"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:35:50.757Z"
+  },
+  {
+    "id": "act_1796528150615_60baba",
+    "type": "USER_LOGIN",
+    "userId": null,
+    "username": "M1n1sume",
+    "details": {
+      "status": "SUCCESS"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:35:50.615Z"
+  },
+  {
+    "id": "act_1796528150605_0c4c7a",
+    "type": "WEBSITE_ACCESS",
+    "userId": null,
+    "username": "Guest Visitor",
+    "details": {
+      "path": "/"
+    },
+    "ip": "10.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:35:50.605Z"
+  },
+  {
+    "id": "act_1796528150594_b85a6c",
+    "type": "USER_LOGIN",
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "details": {
+      "status": "SUCCESS",
+      "role": "admin"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:35:50.594Z"
+  },
+  {
+    "id": "act_1796528150529_6c8424",
+    "type": "USER_LOGIN",
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "details": {
+      "status": "SUCCESS",
+      "role": "admin"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:35:50.529Z"
+  },
+  {
+    "id": "act_1796527824299_74ed98",
+    "type": "WEBSITE_ACCESS",
+    "userId": null,
+    "username": "Guest Visitor",
+    "details": {
+      "path": "/",
+      "device": "Desktop Browser"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.7977.167 Safari/537.36 Antigravity/2.38.0",
+    "timestamp": "2026-12-06T03:30:24.299Z"
+  },
+  {
+    "id": "act_1796527801733_c3d2b9",
+    "type": "PROJECT_SAVED",
+    "userId": "usr_1796527801602_7ccc41",
+    "username": "author_vis_1796527801552",
+    "details": {
+      "designId": "des-1796527801672-cac447",
+      "title": "Instructional Design",
+      "stage": "Draft",
+      "visibility": "private"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:01.733Z"
+  },
+  {
+    "id": "act_1796527801720_3348f6",
+    "type": "PROJECT_SAVED",
+    "userId": "usr_1796527801602_7ccc41",
+    "username": "author_vis_1796527801552",
+    "details": {
+      "designId": "des-1796527801672-cac447",
+      "title": "Instructional Design",
+      "stage": "Draft",
+      "visibility": "public"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:01.720Z"
+  },
+  {
+    "id": "act_1796527801703_0a92eb",
+    "type": "EMAIL_SENT",
+    "userId": "usr_1796527801602_7ccc41",
+    "username": "author_vis_1796527801552",
+    "details": {
+      "recipient": "author_vis_1796527801552@example.com",
+      "designId": "des-1796527801672-cac447",
+      "designTitle": "Advanced Thermodynamics & Entropy",
+      "eventType": "STAGE_COMPLETED",
+      "subject": "[PEDAIA] 🎉 Milestone Reached: \"Advanced Thermodynamics & Entropy\" is Completed!"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:01.703Z"
+  },
+  {
+    "id": "act_1796527801677_7f86ee",
+    "type": "OUTPUT_CREATED",
+    "userId": "usr_1796527801602_7ccc41",
+    "username": "author_vis_1796527801552",
+    "details": {
+      "designId": "des-1796527801672-cac447",
+      "title": "Advanced Thermodynamics & Entropy",
+      "stage": "Completed",
+      "visibility": "private"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:01.677Z"
+  },
+  {
+    "id": "act_1796527801425_60f26c",
+    "type": "PROJECT_SAVED",
+    "userId": "usr_1796527801267_8a0944",
+    "username": "author_1796527801216",
+    "details": {
+      "designId": "des-1796527801336-6554eb",
+      "title": "Instructional Design",
+      "stage": "Draft",
+      "visibility": "private"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:01.425Z"
+  },
+  {
+    "id": "act_1796527801414_3d495e",
+    "type": "EMAIL_SENT",
+    "userId": "usr_1796527801267_8a0944",
+    "username": "author_1796527801216",
+    "details": {
+      "recipient": "author_1796527801216@example.com",
+      "designId": "des-1796527801336-6554eb",
+      "designTitle": "Photosynthesis & Cellular Energetics",
+      "eventType": "STAGE_COMPLETED",
+      "subject": "[PEDAIA] 🎉 Milestone Reached: \"Photosynthesis & Cellular Energetics\" is Completed!"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:01.415Z"
+  },
+  {
+    "id": "act_1796527801387_5a29ad",
+    "type": "PROJECT_SAVED",
+    "userId": "usr_1796527801267_8a0944",
+    "username": "author_1796527801216",
+    "details": {
+      "designId": "des-1796527801336-6554eb",
+      "title": "Instructional Design",
+      "stage": "Completed",
+      "visibility": "public"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:01.387Z"
+  },
+  {
+    "id": "act_1796527801375_8bb38f",
+    "type": "PROJECT_SAVED",
+    "userId": "usr_1796527801267_8a0944",
+    "username": "author_1796527801216",
+    "details": {
+      "designId": "des-1796527801336-6554eb",
+      "title": "Instructional Design",
+      "stage": "Reviewed",
+      "visibility": "private"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:01.375Z"
+  },
+  {
+    "id": "act_1796527801365_042196",
+    "type": "PROJECT_SAVED",
+    "userId": "usr_1796527801267_8a0944",
+    "username": "author_1796527801216",
+    "details": {
+      "designId": "des-1796527801336-6554eb",
+      "title": "Instructional Design",
+      "stage": "Output Generated",
+      "visibility": "private"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:01.365Z"
+  },
+  {
+    "id": "act_1796527801355_130661",
+    "type": "PROJECT_SAVED",
+    "userId": "usr_1796527801267_8a0944",
+    "username": "author_1796527801216",
+    "details": {
+      "designId": "des-1796527801336-6554eb",
+      "title": "Instructional Design",
+      "stage": "Prompt Saved",
+      "visibility": "private"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:01.356Z"
+  },
+  {
+    "id": "act_1796527801341_cec041",
+    "type": "OUTPUT_CREATED",
+    "userId": "usr_1796527801267_8a0944",
+    "username": "author_1796527801216",
+    "details": {
+      "designId": "des-1796527801336-6554eb",
+      "title": "Photosynthesis & Cellular Energetics",
+      "stage": "Draft",
+      "visibility": "private"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:01.341Z"
+  },
+  {
+    "id": "act_1796527801086_e67efc",
+    "type": "USER_LOGIN",
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "details": {
+      "status": "SUCCESS",
+      "role": "admin"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:01.086Z"
+  },
+  {
+    "id": "act_1796527800916_f35c61",
+    "type": "USER_LOGIN",
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "details": {
+      "status": "SUCCESS",
+      "role": "admin"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:00.916Z"
+  },
+  {
+    "id": "act_1796527800858_1d8faa",
+    "type": "USER_LOGIN",
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "details": {
+      "status": "FAILED",
+      "reason": "Incorrect password"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:00.858Z"
+  },
+  {
+    "id": "act_1796527800637_0d9227",
+    "type": "USER_LOGIN",
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "details": {
+      "status": "FAILED",
+      "reason": "Incorrect password"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:00.637Z"
+  },
+  {
+    "id": "act_1796527800570_bda430",
+    "type": "USER_LOGIN",
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "details": {
+      "status": "SUCCESS",
+      "role": "admin"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:30:00.570Z"
+  },
+  {
+    "id": "act_1796527694589_375ce0",
+    "type": "OUTPUT_CREATED",
+    "userId": "usr_1796527694572_e382ea",
+    "username": "educator_alice",
+    "details": {
+      "designId": "des-1796527694585-df2e33",
+      "title": "Alice Design 1",
+      "stage": "Draft",
+      "visibility": "private"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:28:14.589Z"
+  },
+  {
+    "id": "act_1796527525769_a4fadf",
+    "type": "EMAIL_SENT",
+    "userId": "usr_1796527525615_31e823",
+    "username": "temp_author_1796527525564",
+    "details": {
+      "recipient": "author_1796527525564@example.com",
+      "designId": "des-1796527525736-6fb0d1",
+      "designTitle": "Open Curriculum",
+      "eventType": "OUTPUT_GENERATED",
+      "subject": "[PEDAIA] ✨ New AI Educational Output Ready for \"Open Curriculum\""
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:25:25.769Z"
+  },
+  {
+    "id": "act_1796527525754_aa1ba9",
+    "type": "EMAIL_SENT",
+    "userId": "usr_1796527525615_31e823",
+    "username": "temp_author_1796527525564",
+    "details": {
+      "recipient": "author_1796527525564@example.com",
+      "designId": "des-1796527525736-6fb0d1",
+      "designTitle": "Open Curriculum",
+      "eventType": "STAGE_COMPLETED",
+      "subject": "[PEDAIA] 🎉 Milestone Reached: \"Open Curriculum\" is Completed!"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:25:25.754Z"
+  },
+  {
+    "id": "act_1796527525742_784792",
+    "type": "OUTPUT_CREATED",
+    "userId": "usr_1796527525615_31e823",
+    "username": "temp_author_1796527525564",
+    "details": {
+      "designId": "des-1796527525736-6fb0d1",
+      "title": "Open Curriculum",
+      "stage": "Completed",
+      "visibility": "public"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:25:25.742Z"
+  },
+  {
+    "id": "act_1796527525730_aeb970",
+    "type": "EMAIL_SENT",
+    "userId": "usr_1796527525615_31e823",
+    "username": "temp_author_1796527525564",
+    "details": {
+      "recipient": "author_1796527525564@example.com",
+      "designId": "des-1796527525701-8ef46b",
+      "designTitle": "Confidential Exam",
+      "eventType": "STAGE_COMPLETED",
+      "subject": "[PEDAIA] 🎉 Milestone Reached: \"Confidential Exam\" is Completed!"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:25:25.730Z"
+  },
+  {
+    "id": "act_1796527525705_f53171",
+    "type": "OUTPUT_CREATED",
+    "userId": "usr_1796527525615_31e823",
+    "username": "temp_author_1796527525564",
+    "details": {
+      "designId": "des-1796527525701-8ef46b",
+      "title": "Confidential Exam",
+      "stage": "Completed",
+      "visibility": "private"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:25:25.705Z"
+  },
+  {
+    "id": "act_1796527525693_4f1958",
+    "type": "OUTPUT_CREATED",
+    "userId": "usr_1796527525615_31e823",
+    "username": "temp_author_1796527525564",
+    "details": {
+      "designId": "des-1796527525689-4d8e3e",
+      "title": "WIP Physics Lab",
+      "stage": "Draft",
+      "visibility": "public"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:25:25.693Z"
+  },
+  {
+    "id": "act_1796527525553_9c8e89",
+    "type": "USER_LOGIN",
+    "userId": null,
+    "username": "M1n1sume",
+    "details": {
+      "status": "SUCCESS"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:25:25.553Z"
+  },
+  {
+    "id": "act_1796527525543_c86288",
+    "type": "WEBSITE_ACCESS",
+    "userId": null,
+    "username": "Guest Visitor",
+    "details": {
+      "path": "/"
+    },
+    "ip": "10.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:25:25.543Z"
+  },
+  {
+    "id": "act_1796527525532_08260b",
+    "type": "USER_LOGIN",
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "details": {
+      "status": "SUCCESS",
+      "role": "admin"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:25:25.532Z"
+  },
+  {
+    "id": "act_1796527525460_8331a9",
+    "type": "USER_LOGIN",
+    "userId": "usr_admin_m1n1sume",
+    "username": "M1n1sume",
+    "details": {
+      "status": "SUCCESS",
+      "role": "admin"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "",
+    "timestamp": "2026-12-06T03:25:25.461Z"
+  },
+  {
     "id": "act_1796522456230_ab4479",
     "type": "WEBSITE_ACCESS",
     "userId": null,

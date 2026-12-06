@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "title": "Alice Design 1",
+    "output": "Content",
+    "id": "des-1796527694585-df2e33",
+    "userId": "usr_1796527694572_e382ea",
+    "visibility": "private",
+    "isPublic": false,
+    "createdAt": "2026-12-06T03:28:14.585Z",
+    "updatedAt": "2026-12-06T03:28:14.585Z",
+    "versionHistory": [
+      {
+        "timestamp": "2026-12-06T03:28:14.585Z",
+        "output": "Content",
+        "note": "Initial generation"
+      }
+    ]
+  }
+]

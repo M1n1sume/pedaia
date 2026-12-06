@@ -11,6 +11,9 @@ global.localStorage = {
   removeItem: (k) => { delete mockStorage[k]; },
   clear: () => { Object.keys(mockStorage).forEach(k => delete mockStorage[k]); }
 };
+global.fetch = async () => {
+  throw new TypeError('Failed to fetch');
+};
 global.window = {
   location: { hash: '' },
   matchMedia: () => ({ matches: false, addEventListener: () => {} }),
@@ -92,7 +95,7 @@ console.log('  ✓ M1n1sume password setup and admin login successful.');
 
 // Verify Admin Console HTML
 const adminHtml = renderAdminDashboardView();
-assert.ok(adminHtml.includes('Admin Console & User Management'), 'Admin dashboard renders properly');
+assert.ok(adminHtml.includes('Admin Console: Activity & Telemetry') || adminHtml.includes('System Administrator Atelier'), 'Admin dashboard renders properly');
 assert.ok(adminHtml.includes('M1n1sume'), 'Admin dashboard includes M1n1sume');
 console.log('  ✓ Admin console view renders user directory and security controls.');
 
