@@ -19,6 +19,12 @@ import {
 } from '../webImageClient.js';
 import { openWebImagePickerModal } from './webImagePickerModal.js';
 
+export function formatInlineMarkdown(text) {
+  if (!text) return '';
+  const cleaned = String(text).replace(/^\s*\*\*\s+(?!\*)/, '');
+  return escapeHtml(cleaned).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+
 export function formatBulletWithBold(text) {
   if (!text) return '';
   if (text.includes('**') || text.includes('<strong>')) {
@@ -218,6 +224,80 @@ export function resolveDesignTheme(options = {}) {
     }
   };
 
+  // Resolve real density and editorial visual-style tokens so every teacher selection visibly shapes output layout
+  const densitySpecs = {
+    spacious: {
+      slidePad: 'p-6 sm:p-8',
+      posterPad: 'p-8 sm:p-12',
+      sheetPad: 'p-8 sm:p-12',
+      bodyLeading: 'leading-loose',
+      listGap: 'space-y-3',
+      sectionGap: 'space-y-7'
+    },
+    dense: {
+      slidePad: 'p-4 sm:p-5',
+      posterPad: 'p-5 sm:p-7',
+      sheetPad: 'p-5 sm:p-7',
+      bodyLeading: 'leading-snug',
+      listGap: 'space-y-1.5',
+      sectionGap: 'space-y-4'
+    },
+    balanced: {
+      slidePad: 'p-5 sm:p-7',
+      posterPad: 'p-7 sm:p-10',
+      sheetPad: 'p-7 sm:p-10',
+      bodyLeading: 'leading-relaxed',
+      listGap: 'space-y-2.5',
+      sectionGap: 'space-y-6'
+    }
+  };
+
+  const styleSpecs = {
+    'minimalist-swiss': {
+      outerRadius: 'rounded-sm',
+      innerRadius: 'rounded-xs',
+      shadow: 'shadow-sm',
+      headerRule: 'border-b-2',
+      cardChrome: 'border-t-2 border-x-0 border-b-0',
+      surfaceTexture: ''
+    },
+    'editorial-journal': {
+      outerRadius: 'rounded-lg',
+      innerRadius: 'rounded-md',
+      shadow: 'shadow-md',
+      headerRule: 'border-b-2 border-double',
+      cardChrome: 'border-t-2 border-x-0 border-b-0',
+      surfaceTexture: ''
+    },
+    'technical-blueprint': {
+      outerRadius: 'rounded-md',
+      innerRadius: 'rounded-sm',
+      shadow: 'shadow-md',
+      headerRule: 'border-b',
+      cardChrome: 'border',
+      surfaceTexture: 'background-image: linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px); background-size: 24px 24px;'
+    },
+    'illustrated-card': {
+      outerRadius: 'rounded-2xl',
+      innerRadius: 'rounded-xl',
+      shadow: 'shadow-xl',
+      headerRule: 'border-b',
+      cardChrome: 'border',
+      surfaceTexture: ''
+    },
+    'modern-flat': {
+      outerRadius: 'rounded-xl',
+      innerRadius: 'rounded-lg',
+      shadow: 'shadow-lg',
+      headerRule: 'border-b',
+      cardChrome: 'border',
+      surfaceTexture: ''
+    }
+  };
+
+  const densitySpec = densitySpecs[density] || densitySpecs.balanced;
+  const styleSpec = styleSpecs[visualStyle] || styleSpecs['modern-flat'];
+
   if (theme === 'custom') {
     let isDark = customBg === 'dark-slate';
     let bg = '#0F172A';
@@ -257,8 +337,8 @@ export function resolveDesignTheme(options = {}) {
     }
 
     const grad = isDark
-      ? `linear-gradient(135deg, ${customPrimary}33 0%, ${bg} 60%, ${customSecondary}22 100%)`
-      : `linear-gradient(135deg, ${bg} 0%, #FFFFFF 100%)`;
+      ? `linear-gradient(155deg, ${bg} 0%, ${cardBg} 100%)`
+      : `linear-gradient(180deg, ${bg} 0%, #FFFFFF 100%)`;
 
     return {
       name: 'Custom Palette',
@@ -276,7 +356,9 @@ export function resolveDesignTheme(options = {}) {
       isDark,
       fontFamily,
       density,
-      visualStyle
+      visualStyle,
+      densitySpec,
+      styleSpec
     };
   }
 
@@ -285,7 +367,9 @@ export function resolveDesignTheme(options = {}) {
     ...p,
     fontFamily,
     density,
-    visualStyle
+    visualStyle,
+    densitySpec,
+    styleSpec
   };
 }
 
@@ -1340,19 +1424,19 @@ function renderActiveOutputWorkspace(output) {
     <div class="bg-white dark:bg-slate-850 rounded-2xl border border-slate-200/90 dark:border-slate-750 shadow-md overflow-hidden transition-all">
       
       <!-- Workspace Top Toolbar -->
-      <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl">${output.icon || '📄'}</span>
-          <div>
-            <div class="flex items-center gap-2">
-              <h3 class="text-base font-bold font-scholarly text-slate-900 dark:text-white" id="workspace-output-title">
+      <div class="px-5 sm:px-6 py-4 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-2xl shrink-0">${output.icon || '📄'}</span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-base font-bold font-scholarly text-slate-900 dark:text-white leading-snug" id="workspace-output-title">
                 ${escapeHtml(output.title)}
               </h3>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-md leading-normal whitespace-nowrap shrink-0 bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
                 ${escapeHtml(output.typeLabel || output.category)}
               </span>
             </div>
-            <p class="text-[11.5px] text-slate-500 dark:text-slate-400">
+            <p class="text-[11.5px] text-slate-500 dark:text-slate-400 mt-0.5">
               ${escapeHtml(output.subject || 'General')} • ${escapeHtml(output.gradeLevel || output.educationalLevel || '')} • Ready to Edit & Export
             </p>
           </div>
@@ -1572,7 +1656,7 @@ function renderSlideWorkspace(output) {
                 <span class="px-1.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${escapeHtml(s.slideType || 'Content')}</span>
               </div>
               <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate" style="font-family: ${theme.fontFamily};">${escapeHtml(s.title || `Slide ${idx + 1}`)}</h4>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml((s.bullets && s.bullets[0]) || 'No bullets')}</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(((s.bullets && s.bullets[0]) || (idx === 0 ? 'Title & Overview' : 'Slide Content')).replace(/\*\*/g, ''))}</p>
             </div>
           `).join('')}
         </div>
@@ -1581,99 +1665,120 @@ function renderSlideWorkspace(output) {
       <!-- Slide Preview Canvas (6 cols) -->
       <div class="lg:col-span-6 flex flex-col justify-between">
         
-        <!-- Live Slide Canvas with Theme, Two-Column Visual Architecture & Generated Image -->
-        <div class="aspect-video w-full rounded-2xl p-5 sm:p-7 flex flex-col justify-between shadow-2xl relative overflow-hidden border"
-             style="background: ${theme.gradient}; border-color: ${theme.primary}55; color: ${theme.textColor}; font-family: ${theme.fontFamily};">
+        <!-- Editorial Slide Canvas (Role-Aware Title vs Content Architecture, Zero Redundant Slop) -->
+        ${(() => {
+          const isTitleSlide = currentIdx === 0;
+          const ds = theme.densitySpec || { slidePad: 'p-5 sm:p-7', bodyLeading: 'leading-relaxed', listGap: 'space-y-2.5' };
+          const ss = theme.styleSpec || { outerRadius: 'rounded-xl', innerRadius: 'rounded-lg', shadow: 'shadow-lg', headerRule: 'border-b', surfaceTexture: '' };
+          const slideNumPadded = String(currentIdx + 1).padStart(2, '0');
+          const totalPadded = String(slides.length).padStart(2, '0');
+          const slideBullets = (activeSlide.bullets || []).slice(0, 3);
+          const surfaceBg = theme.isDark ? theme.bgDark : theme.bgLight;
+          const subtleRule = theme.isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.12)';
+          const fallbackSvg = activeSlide.visualSvg || generateEducationalVisual({
+            topic: output.topic || activeSlide.title,
+            subject: output.subject,
+            slideType: activeSlide.slideType,
+            slideIndex: currentIdx,
+            theme
+          });
+          const visualHtml = activeSlide.customImage
+            ? renderWebImageWithFallback({
+                src: activeSlide.customImage,
+                alt: activeSlide.visualCaption || activeSlide.title || 'Slide Picture',
+                fallbackSvg
+              })
+            : fallbackSvg;
+          const sourceLabel = activeSlide.customImage
+            ? (activeSlide.imageSourceDomain || getSafeDomainLabel(activeSlide.customImage))
+            : `Fig. ${currentIdx + 1}`;
+          return `
+        <div class="w-full min-h-[345px] sm:min-h-[370px] ${ss.outerRadius} ${ds.slidePad} flex flex-col justify-between ${ss.shadow} relative overflow-hidden border"
+             style="background-color: ${surfaceBg}; background-image: ${theme.gradient}; ${ss.surfaceTexture} border-color: ${subtleRule}; color: ${theme.textColor}; font-family: ${theme.fontFamily};">
           
-          <!-- Top Slide Header -->
-          <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: ${theme.primary}33;">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider font-bold"
-                    style="background: ${theme.secondary}22; color: ${theme.secondaryText}; border: 1px solid ${theme.secondary}55;">
-                ${escapeHtml(output.subject || 'PEDAIA')} • ${escapeHtml(activeSlide.slideType || 'Content')}
+          <!-- Restrained Top Editorial Accent Strip -->
+          <div class="absolute top-0 left-0 right-0 h-1" style="background: linear-gradient(90deg, ${theme.primary}, ${theme.secondary});"></div>
+
+          <!-- Top Slide Eyebrow Bar -->
+          <div class="flex items-center justify-between pb-2.5 ${ss.headerRule}" style="border-color: ${subtleRule};">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[10px] font-mono uppercase tracking-[0.14em] font-bold truncate" style="color: ${theme.secondaryText};">
+                ${escapeHtml(output.subject || 'Instructional Deck')}
               </span>
-              <span class="text-xs font-semibold" style="color: ${theme.mutedTextColor};">
-                ${escapeHtml(output.gradeLevel || output.educationalLevel || '')}
+              <span class="opacity-40 text-[10px]" style="color: ${theme.mutedTextColor};">/</span>
+              <span class="text-[10px] font-medium truncate" style="color: ${theme.mutedTextColor};">
+                ${escapeHtml(activeSlide.slideType || (isTitleSlide ? 'Overview' : 'Concept'))}${output.gradeLevel ? ` • ${escapeHtml(output.gradeLevel)}` : ''}
               </span>
             </div>
-            <div class="text-xs font-mono px-2.5 py-0.5 rounded-full"
-                 style="background: ${theme.primary}33; color: ${theme.accentText}; border: 1px solid ${theme.primary}66;">
-              ${currentIdx + 1} / ${slides.length}
-            </div>
+            <span class="text-[10.5px] font-mono font-semibold tracking-wider shrink-0" style="color: ${theme.accentText};">
+              ${slideNumPadded} / ${totalPadded}
+            </span>
           </div>
 
-          <!-- Slide Content: 2-Column Split (Left: Concise Bullets, Right: Generated Visual Picture) -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 my-auto items-center">
+          <!-- Role-Aware Slide Body (Editorial Title Hero on Slide 1 vs Structured Dual-Coded Split on Content Slides) -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 my-auto items-center py-2">
             
-            <!-- Left Column: Concise, High-Impact Text (6 cols) -->
-            <div class="md:col-span-6 space-y-3">
-              <h2 class="text-lg sm:text-xl font-bold leading-tight tracking-tight"
-                  style="color: ${theme.textColor}; font-family: ${theme.fontFamily};">
-                ${escapeHtml(activeSlide.title || 'Slide Title')}
-              </h2>
-
-              <ul class="space-y-2">
-                ${(activeSlide.bullets || []).slice(0, 3).map(b => `
-                  <li class="flex items-start gap-2 text-xs sm:text-[13px] leading-relaxed" style="color: ${theme.mutedTextColor};">
-                    <span class="text-sm leading-none font-bold shrink-0 mt-0.5" style="color: ${theme.secondary};">▸</span>
-                    <span>${formatBulletWithBold(escapeHtml(b))}</span>
-                  </li>
-                `).join('')}
-              </ul>
-
-              <!-- Concise Takeaway Pill -->
-              <div class="pt-1.5">
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10.5px] font-semibold"
-                     style="background: ${theme.cardDark}; border: 1px solid ${theme.primary}44; color: ${theme.accentText};">
-                  <span>💡</span>
-                  <span class="truncate max-w-[220px]">Insight: ${escapeHtml(activeSlide.bullets?.[0] || activeSlide.title)}</span>
+            <!-- Text Column -->
+            <div class="${isTitleSlide ? 'md:col-span-7' : 'md:col-span-6'} ${ds.listGap} min-w-0">
+              ${isTitleSlide ? `
+                <div class="w-10 h-0.5 rounded-full" style="background: ${theme.secondary};"></div>
+                <h2 class="text-xl sm:text-2xl font-bold leading-tight tracking-tight"
+                    style="color: ${theme.textColor}; font-family: ${theme.fontFamily};">
+                  ${escapeHtml(activeSlide.title || 'Slide Title')}
+                </h2>
+                ${slideBullets.length > 0 ? `
+                  <div class="space-y-1.5 pt-1 border-l-2 pl-3" style="border-color: ${theme.secondary}88;">
+                    ${slideBullets.slice(0, 2).map(b => `
+                      <p class="text-xs sm:text-[13px] ${ds.bodyLeading}" style="color: ${theme.mutedTextColor};">
+                        ${formatBulletWithBold(escapeHtml(b))}
+                      </p>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              ` : `
+                <div class="border-l-[3px] pl-3" style="border-color: ${theme.secondary};">
+                  <h2 class="text-base sm:text-lg font-bold leading-snug tracking-tight"
+                      style="color: ${theme.textColor}; font-family: ${theme.fontFamily};">
+                    ${escapeHtml(activeSlide.title || 'Slide Title')}
+                  </h2>
                 </div>
-              </div>
+
+                <ul class="${ds.listGap} pt-1">
+                  ${slideBullets.map((b, bIdx) => `
+                    <li class="flex items-start gap-2.5 text-xs sm:text-[13px] ${ds.bodyLeading}" style="color: ${theme.mutedTextColor};">
+                      <span class="text-[10px] font-mono font-bold shrink-0 mt-1 opacity-90" style="color: ${theme.secondaryText};">0${bIdx + 1}</span>
+                      <span class="min-w-0">${formatBulletWithBold(escapeHtml(b))}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              `}
             </div>
 
-            <!-- Right Column: Generated Visual / Picture / Diagram (6 cols) -->
-            <div class="md:col-span-6 flex flex-col items-center justify-center">
-              <div class="w-full aspect-[5/3] rounded-xl overflow-hidden shadow-md border relative group"
-                   style="border-color: ${theme.primary}44; background: ${theme.bgDark};">
-                
-                ${(() => {
-                  const fallbackSvg = activeSlide.visualSvg || generateEducationalVisual({
-                    topic: output.topic || activeSlide.title,
-                    subject: output.subject,
-                    slideType: activeSlide.slideType,
-                    slideIndex: currentIdx,
-                    theme
-                  });
-                  return activeSlide.customImage
-                    ? renderWebImageWithFallback({
-                        src: activeSlide.customImage,
-                        alt: activeSlide.visualCaption || activeSlide.title || 'Slide Picture',
-                        fallbackSvg
-                      })
-                    : fallbackSvg;
-                })()}
-
-                <!-- Visual Badge Overlay -->
-                <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded text-[8.5px] font-mono font-bold bg-black/65 text-white backdrop-blur-xs flex items-center gap-1 max-w-[85%] truncate">
-                  <span>${activeSlide.customImage ? '🌐' : '✨'}</span>
-                  <span class="truncate">${escapeHtml(activeSlide.customImage ? (activeSlide.imageSourceDomain || getSafeDomainLabel(activeSlide.customImage)) : 'Generated Visual')}</span>
+            <!-- Visual / Picture / Diagram Column -->
+            <div class="${isTitleSlide ? 'md:col-span-5' : 'md:col-span-6'} flex flex-col items-center justify-center min-w-0">
+              <div class="w-full aspect-[5/3] ${ss.innerRadius} overflow-hidden shadow-sm border relative group"
+                   style="border-color: ${subtleRule}; background: ${theme.bgDark};">
+                ${visualHtml}
+                <div class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded text-[8.5px] font-mono font-semibold bg-slate-950/75 text-slate-100 backdrop-blur-xs max-w-[85%] truncate">
+                  ${escapeHtml(sourceLabel)}
                 </div>
               </div>
-              <span class="text-[9.5px] mt-1.5 font-medium text-center truncate max-w-full" style="color: ${theme.mutedTextColor};">
+              <span class="text-[10px] mt-1.5 font-medium text-center truncate max-w-full opacity-85" style="color: ${theme.mutedTextColor};">
                 ${escapeHtml(activeSlide.visualCaption || getVisualCaption(output.topic || activeSlide.title, activeSlide.slideType, currentIdx + 1))}
               </span>
             </div>
 
           </div>
 
-          <!-- Bottom Slide Footer -->
-          <div class="pt-2.5 border-t flex items-center justify-between text-[10px]"
-               style="border-color: ${theme.primary}33; color: ${theme.mutedTextColor};">
-            <span style="color: ${theme.accentText}; font-weight: 600;">Theme: ${escapeHtml(theme.name)}</span>
-            <span>${escapeHtml(output.topic || '')}</span>
+          <!-- Clean Classroom-Ready Slide Footer (Zero Internal Theme Metadata) -->
+          <div class="pt-2 border-t flex items-center justify-between text-[10px] gap-3"
+               style="border-color: ${subtleRule}; color: ${theme.mutedTextColor};">
+            <span class="font-semibold truncate" style="color: ${theme.accentText};">${escapeHtml(output.topic || output.title || '')}</span>
+            <span class="shrink-0 opacity-80">${escapeHtml(output.educationalLevel || 'Instructional Material')}</span>
           </div>
 
-        </div>
+        </div>`;
+        })()}
 
         <!-- Carousel & Visual Toolbar Controls -->
         <div class="space-y-2.5 pt-4">
@@ -1751,30 +1856,42 @@ function renderSlideWorkspace(output) {
 function renderPosterWorkspace(output) {
   const theme = resolveDesignTheme(output.designOptions || activeStudioState.designOptions);
   const p = output.posterData || parsePosterData(output.output, output);
+  const ds = theme.densitySpec || { posterPad: 'p-7 sm:p-10', bodyLeading: 'leading-relaxed', sectionGap: 'space-y-6' };
+  const ss = theme.styleSpec || { outerRadius: 'rounded-xl', innerRadius: 'rounded-lg', shadow: 'shadow-lg', headerRule: 'border-b', cardChrome: 'border', surfaceTexture: '' };
+  const subtleRule = theme.isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.14)';
+  const cardSurface = theme.isDark ? `${theme.cardDark}dd` : theme.cardLight;
+  const surfaceBg = theme.isDark ? theme.bgDark : theme.bgLight;
 
   return `
-    <div class="max-w-3xl mx-auto rounded-2xl p-8 sm:p-12 shadow-2xl border relative overflow-hidden"
-         style="background: ${theme.gradient}; border-color: ${theme.primary}66; color: ${theme.textColor}; font-family: ${theme.fontFamily};">
+    <div class="max-w-3xl mx-auto ${ss.outerRadius} ${ds.posterPad} ${ss.shadow} border relative overflow-hidden ${ds.sectionGap}"
+         style="background-color: ${surfaceBg}; background-image: ${theme.gradient}; ${ss.surfaceTexture} border-color: ${subtleRule}; color: ${theme.textColor}; font-family: ${theme.fontFamily};">
       
-      <!-- Top Scholarly Header -->
-      <div class="text-center pb-5 border-b" style="border-color: ${theme.primary}44;">
-        <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold tracking-widest mb-2"
-              style="background: ${theme.secondary}22; color: ${theme.secondaryText}; border: 1px solid ${theme.secondary}55;">
-          ${escapeHtml(output.subject || 'INSTRUCTIONAL RESOURCE')} • ${escapeHtml(output.gradeLevel || output.educationalLevel || 'ALL LEVELS')} POSTER
-        </span>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-snug"
+      <!-- Top Editorial Accent Rule -->
+      <div class="absolute top-0 left-0 right-0 h-1.5" style="background: linear-gradient(90deg, ${theme.primary}, ${theme.secondary});"></div>
+
+      <!-- Editorial Publication Masthead -->
+      <div class="pb-5 ${ss.headerRule} flex flex-col gap-2" style="border-color: ${subtleRule};">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono uppercase tracking-[0.14em] font-bold">
+          <span style="color: ${theme.secondaryText};">
+            ${escapeHtml(output.subject || 'Instructional Reference')}
+          </span>
+          <span class="opacity-80" style="color: ${theme.mutedTextColor};">
+            ${escapeHtml(output.gradeLevel || output.educationalLevel || 'Classroom Poster')}
+          </span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-tight"
             style="color: ${theme.textColor}; font-family: ${theme.fontFamily};">
           ${escapeHtml(p.headline)}
         </h1>
-        <p class="text-xs sm:text-sm mt-2 max-w-xl mx-auto" style="color: ${theme.mutedTextColor};">
-          ${escapeHtml(p.subtitle)}
+        <p class="text-xs sm:text-sm max-w-2xl ${ds.bodyLeading}" style="color: ${theme.mutedTextColor};">
+          ${formatInlineMarkdown(p.subtitle)}
         </p>
       </div>
 
       <!-- Prominent Hero Infographic Visual Banner -->
-      <div class="my-6 rounded-2xl overflow-hidden border shadow-lg relative group"
-           style="background: ${theme.bgDark}; border-color: ${theme.primary}55;">
-        <div class="w-full h-44 sm:h-52 relative">
+      <div class="${ss.innerRadius} overflow-hidden border shadow-sm relative group"
+           style="background: ${theme.bgDark}; border-color: ${subtleRule};">
+        <div class="w-full h-44 sm:h-56 relative">
           ${(() => {
             const heroFallbackSvg = p.heroVisualSvg || generateEducationalVisual({
               topic: output.topic || p.headline,
@@ -1795,44 +1912,42 @@ function renderPosterWorkspace(output) {
           })()}
         </div>
         <div class="px-4 py-2 border-t flex flex-wrap items-center justify-between gap-2 text-[11px]"
-             style="background: ${theme.cardDark}; border-color: ${theme.primary}33; color: ${theme.mutedTextColor};">
-          <span class="font-semibold text-white flex items-center gap-1.5 min-w-0 truncate">
-            <span style="color: ${theme.secondary};">${p.heroImageUrl ? '🌐' : '📊'}</span>
+             style="background: ${theme.isDark ? theme.cardDark : '#F8FAFC'}; border-color: ${subtleRule}; color: ${theme.isDark ? theme.mutedTextColor : '#475569'};">
+          <span class="font-medium flex items-center gap-1.5 min-w-0 truncate" style="color: ${theme.isDark ? theme.textColor : '#0F172A'};">
+            <span class="font-mono text-[10px] uppercase tracking-wider font-bold shrink-0" style="color: ${theme.secondary};">Fig. 1</span>
             <span class="truncate">${escapeHtml(p.heroImageAttribution || getVisualCaption(output.topic || p.headline, 'infographic', 1))}</span>
           </span>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="poster-pick-hero-image-btn" class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer transition-colors" title="Choose picture from Google or any website">
-              🌐 Change Picture
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="poster-pick-hero-image-btn" class="px-2.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer transition-colors" title="Choose picture from Google or any website">
+              Change Picture
             </button>
-            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold"
-                  style="background: ${theme.secondary}22; color: ${theme.secondaryText}; border: 1px solid ${theme.secondary}44;">
-              ${escapeHtml(p.heroImageUrl ? (p.heroImageDomain || getSafeDomainLabel(p.heroImageUrl)) : 'SYSTEM MODEL')}
+            <span class="text-[9.5px] font-mono font-semibold opacity-80">
+              ${escapeHtml(p.heroImageUrl ? (p.heroImageDomain || getSafeDomainLabel(p.heroImageUrl)) : 'Concept Model')}
             </span>
           </div>
         </div>
       </div>
 
-      <!-- Main Infographic 3-Card Grid with Pillar Diagrams / Web Photos -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
+      <!-- Main Infographic 3-Column Editorial Pillars -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         ${p.cards.map((c, i) => `
-          <div class="p-4 rounded-xl border flex flex-col justify-between"
-               style="background: ${theme.cardDark}cc; border-color: ${theme.primary}44;">
+          <div class="p-4 ${ss.innerRadius} ${ss.cardChrome} flex flex-col justify-between"
+               style="background: ${cardSurface}; border-color: ${subtleRule}; border-top: 2px solid ${i === 1 ? theme.secondary : theme.primary};">
             <div>
               <div class="flex items-center justify-between mb-2.5">
-                <span class="w-6 h-6 rounded-lg font-mono font-bold text-xs flex items-center justify-center"
-                      style="background: ${theme.primary}33; color: ${theme.accentText}; border: 1px solid ${theme.primary}66;">
+                <span class="font-mono font-bold text-sm tracking-tight" style="color: ${i === 1 ? theme.secondaryText : theme.accentText};">
                   0${i+1}
                 </span>
                 <button type="button" data-poster-card-img-idx="${i}" class="poster-card-img-btn text-[10px] font-semibold px-2 py-0.5 rounded cursor-pointer hover:opacity-90 transition-opacity"
-                        style="background: ${theme.secondary}22; color: ${theme.secondaryText}; border: 1px solid ${theme.secondary}44;"
+                        style="background: ${theme.secondary}18; color: ${theme.secondaryText}; border: 1px solid ${theme.secondary}44;"
                         title="Pick Google / Web Image for Pillar ${i+1}">
-                  🌐 Image
+                  Swap Image
                 </button>
               </div>
 
               <!-- Pillar Mini-Visual Diagram or Web Photo -->
-              <div class="w-full h-24 rounded-lg overflow-hidden mb-2.5 border relative"
-                   style="background: ${theme.bgDark}; border-color: ${theme.primary}33;">
+              <div class="w-full h-24 ${ss.innerRadius} overflow-hidden mb-3 border relative"
+                   style="background: ${theme.bgDark}; border-color: ${subtleRule};">
                 ${(() => {
                   const cardFallbackSvg = c.visualSvg || generateEducationalVisual({
                     topic: c.title || output.topic,
@@ -1853,41 +1968,40 @@ function renderPosterWorkspace(output) {
                 })()}
               </div>
 
-              <h3 class="text-sm font-bold mb-1.5" style="color: ${theme.textColor}; font-family: ${theme.fontFamily};">${escapeHtml(c.title)}</h3>
-              <p class="text-xs leading-relaxed" style="color: ${theme.mutedTextColor};">${escapeHtml(c.desc)}</p>
+              <h3 class="text-sm font-bold mb-1.5 leading-snug" style="color: ${theme.textColor}; font-family: ${theme.fontFamily};">${escapeHtml(c.title)}</h3>
+              <p class="text-xs ${ds.bodyLeading}" style="color: ${theme.mutedTextColor};">${formatInlineMarkdown(c.desc)}</p>
             </div>
           </div>
         `).join('')}
       </div>
 
-      <!-- Empirical Statistics & Equation Bar -->
-      <div class="p-4 rounded-xl border text-center mb-8"
-           style="background: ${theme.secondary}15; border-color: ${theme.secondary}44;">
-        <span class="text-[10px] font-mono uppercase tracking-wider font-bold block mb-1"
-              style="color: ${theme.secondaryText};">
-          Governing Principle & Core Formula
-        </span>
-        <div class="text-sm sm:text-base font-mono font-bold tracking-wide" style="color: ${theme.textColor};">
-          ${escapeHtml((p.statistics && p.statistics[0]) || `${output.topic}: Fundamental Law`)}
+      <!-- Editorial Synthesis Band: Governing Principle & Classroom Takeaway -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 pt-2 border-t" style="border-color: ${subtleRule};">
+        <div class="md:col-span-5 pl-3.5 border-l-[3px]" style="border-color: ${theme.secondary};">
+          <span class="text-[10px] font-mono uppercase tracking-[0.14em] font-bold block mb-1"
+                style="color: ${theme.secondaryText};">
+            Governing Principle
+          </span>
+          <div class="text-xs sm:text-sm font-mono font-bold leading-snug" style="color: ${theme.textColor};">
+            ${escapeHtml((p.statistics && p.statistics[0]) || `${output.topic}: Core Principle`)}
+          </div>
+        </div>
+        <div class="md:col-span-7 pl-3.5 border-l-[3px]" style="border-color: ${theme.primary};">
+          <span class="text-[10px] font-mono uppercase tracking-[0.14em] font-bold block mb-1"
+                style="color: ${theme.accentText};">
+            Key Instructional Takeaway
+          </span>
+          <p class="text-xs ${ds.bodyLeading}" style="color: ${theme.mutedTextColor};">
+            ${formatInlineMarkdown(p.takeaways)}
+          </p>
         </div>
       </div>
 
-      <!-- Bottom Classroom Takeaway -->
-      <div class="p-4 rounded-xl border text-center"
-           style="background: ${theme.cardDark}cc; border-color: ${theme.primary}44;">
-        <span class="text-[10px] font-mono uppercase tracking-wider font-bold block mb-1"
-              style="color: ${theme.accentText};">
-          Key Instructional Takeaway
-        </span>
-        <p class="text-xs max-w-2xl mx-auto leading-relaxed" style="color: ${theme.mutedTextColor};">
-          ${escapeHtml(p.takeaways)}
-        </p>
-      </div>
-
-      <div class="pt-6 mt-8 border-t flex items-center justify-between text-[10px]"
-           style="border-color: ${theme.primary}33; color: ${theme.mutedTextColor};">
-        <span>Theme: ${escapeHtml(theme.name)}</span>
-        <span>${escapeHtml(output.topic || '')}</span>
+      <!-- Clean Classroom-Ready Footer -->
+      <div class="pt-4 border-t flex items-center justify-between text-[10px] gap-3"
+           style="border-color: ${subtleRule}; color: ${theme.mutedTextColor};">
+        <span class="font-semibold">${escapeHtml(output.subject || 'Academic Poster')}${output.gradeLevel ? ` • ${escapeHtml(output.gradeLevel)}` : ''}</span>
+        <span class="truncate opacity-85">${escapeHtml(output.topic || '')}</span>
       </div>
 
     </div>
@@ -1900,60 +2014,74 @@ function renderPosterWorkspace(output) {
 function renderWorksheetWorkspace(output) {
   const isAnswerKey = activeStudioState.activeTab === 'editor';
   const theme = resolveDesignTheme(output.designOptions || activeStudioState.designOptions);
+  const ds = theme.densitySpec || { sheetPad: 'p-7 sm:p-10', bodyLeading: 'leading-relaxed', sectionGap: 'space-y-6' };
+  const ss = theme.styleSpec || { outerRadius: 'rounded-xl', innerRadius: 'rounded-lg', headerRule: 'border-b-2' };
 
   return `
     <div class="space-y-4">
       
       <!-- Sub-tabs: Student Edition vs Teacher Answer Key -->
       <div class="flex items-center justify-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
-        <button id="worksheet-student-tab" class="px-4 py-2 rounded-xl text-xs font-bold transition-all ${!isAnswerKey ? 'text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}"
+        <button id="worksheet-student-tab" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${!isAnswerKey ? 'text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-750'}"
                 style="${!isAnswerKey ? `background: ${theme.primary};` : ''}">
-          📄 Student Worksheet Edition
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Student Worksheet Edition</span>
         </button>
-        <button id="worksheet-teacher-tab" class="px-4 py-2 rounded-xl text-xs font-bold transition-all ${isAnswerKey ? 'text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}"
+        <button id="worksheet-teacher-tab" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${isAnswerKey ? 'text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-750'}"
                 style="${isAnswerKey ? `background: ${theme.primary};` : ''}">
-          🔑 Teacher Key & Rubric Edition
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+          <span>Teacher Key & Rubric Edition</span>
         </button>
       </div>
 
-      <!-- Formatted Paper Canvas -->
-      <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-750 p-8 sm:p-12 rounded-2xl shadow-sm text-slate-900 dark:text-slate-100 space-y-6"
+      <!-- Formatted Publication-Grade Paper Canvas -->
+      <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-750 ${ds.sheetPad} ${ss.outerRadius} shadow-sm text-slate-900 dark:text-slate-100 ${ds.sectionGap}"
            style="font-family: ${theme.fontFamily};">
         
         <!-- Worksheet Header Block -->
         <div class="pb-4" style="border-bottom: 2px solid ${theme.primary};">
-          <div class="flex justify-between items-start mb-3">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider" style="color: ${theme.primary};">
-                ${escapeHtml(output.subject || 'General')} • ${escapeHtml(output.gradeLevel || output.educationalLevel || '')}
+          <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
+            <div class="min-w-0">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-[0.12em]" style="color: ${theme.primary};">
+                ${escapeHtml(output.subject || 'General')}${output.gradeLevel || output.educationalLevel ? ` • ${escapeHtml(output.gradeLevel || output.educationalLevel)}` : ''}
               </span>
-              <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white" style="font-family: ${theme.fontFamily};">
+              <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug mt-0.5" style="font-family: ${theme.fontFamily};">
                 ${escapeHtml(output.title)}
               </h1>
             </div>
             ${isAnswerKey ? `
-              <span class="px-2.5 py-1 rounded-md font-mono text-xs font-bold border"
-                    style="background: ${theme.secondary}22; color: ${theme.secondary}; border-color: ${theme.secondary}66;">
+              <span class="px-2.5 py-1 rounded font-mono text-[10.5px] font-bold tracking-wider border shrink-0"
+                    style="background: ${theme.secondary}18; color: ${theme.secondary}; border-color: ${theme.secondary}55;">
                 TEACHER KEY
               </span>
             ` : ''}
           </div>
 
-          <!-- Student Name / Date / Section Fillable Header -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 pt-3 text-xs border-t border-slate-200 dark:border-slate-800">
-            <div><strong>Student:</strong> ____________________</div>
-            <div><strong>Date:</strong> _______________</div>
-            <div><strong>Score:</strong> ______ / 30</div>
+          <!-- Typeset Fillable Student / Date / Score Header (Clean Horizontal Rules, Zero Awkward Wrapping) -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-3 text-xs border-t border-slate-200 dark:border-slate-800">
+            <div class="sm:col-span-6 flex items-baseline gap-2">
+              <strong class="shrink-0 text-slate-700 dark:text-slate-300">Student:</strong>
+              <span class="flex-1 border-b border-slate-400/80 dark:border-slate-600 h-3.5"></span>
+            </div>
+            <div class="sm:col-span-3 flex items-baseline gap-2">
+              <strong class="shrink-0 text-slate-700 dark:text-slate-300">Date:</strong>
+              <span class="flex-1 border-b border-slate-400/80 dark:border-slate-600 h-3.5"></span>
+            </div>
+            <div class="sm:col-span-3 flex items-baseline gap-1.5">
+              <strong class="shrink-0 text-slate-700 dark:text-slate-300">Score:</strong>
+              <span class="flex-1 border-b border-slate-400/80 dark:border-slate-600 h-3.5"></span>
+              <span class="shrink-0 font-mono text-slate-500 dark:text-slate-400">/ 30</span>
+            </div>
           </div>
         </div>
 
         <!-- Educational Visual Stimulus Section (Figure 1 & Figure 2 Analysis Diagrams / Web Photos) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl border bg-slate-50 dark:bg-slate-850/60"
-             style="border-color: ${theme.primary}33;">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 ${ss.innerRadius} border bg-slate-50/80 dark:bg-slate-850/60"
+             style="border-color: ${theme.primary}2e;">
           <!-- Figure 1 -->
           <div class="space-y-1.5 text-center">
-            <div class="w-full h-36 rounded-lg overflow-hidden border shadow-2xs relative"
-                 style="background: ${theme.bgDark}; border-color: ${theme.primary}44;">
+            <div class="w-full h-36 ${ss.innerRadius} overflow-hidden border shadow-2xs relative"
+                 style="background: ${theme.bgDark}; border-color: ${theme.primary}3d;">
               ${(() => {
                 const fig1Svg = generateEducationalVisual({
                   topic: output.topic || output.title,
@@ -1973,22 +2101,22 @@ function renderWorksheetWorkspace(output) {
                     })
                   : fig1Svg;
               })()}
-              <button type="button" data-worksheet-fig-idx="0" class="worksheet-fig-img-btn absolute top-1.5 right-1.5 px-2 py-0.5 rounded bg-black/65 hover:bg-indigo-600 text-white text-[9.5px] font-semibold backdrop-blur-xs cursor-pointer transition-colors" title="Choose picture from Google or any website">
-                🌐 Image
+              <button type="button" data-worksheet-fig-idx="0" class="worksheet-fig-img-btn absolute top-1.5 right-1.5 px-2 py-0.5 rounded bg-slate-950/75 hover:bg-indigo-600 text-white text-[9.5px] font-semibold backdrop-blur-xs cursor-pointer transition-colors" title="Choose picture from Google or any website">
+                Swap Image
               </button>
             </div>
-            <span class="text-[10px] font-bold block" style="color: ${theme.primary};">
+            <span class="text-[10.5px] font-bold block" style="color: ${theme.primary};">
               Figure 1: ${escapeHtml(output.worksheetImages?.[0]?.title || `${output.topic || 'System'} Structural Model`)}
             </span>
-            <span class="text-[9px] text-slate-500 dark:text-slate-400 block">
+            <span class="text-[9.5px] text-slate-500 dark:text-slate-400 block">
               ${escapeHtml(output.worksheetImages?.[0]?.attribution || 'Reference for Part I & Part II Analytical Questions')}
             </span>
           </div>
 
           <!-- Figure 2 -->
           <div class="space-y-1.5 text-center">
-            <div class="w-full h-36 rounded-lg overflow-hidden border shadow-2xs relative"
-                 style="background: ${theme.bgDark}; border-color: ${theme.secondary}44;">
+            <div class="w-full h-36 ${ss.innerRadius} overflow-hidden border shadow-2xs relative"
+                 style="background: ${theme.bgDark}; border-color: ${theme.secondary}3d;">
               ${(() => {
                 const fig2Svg = generateEducationalVisual({
                   topic: output.topic || output.title,
@@ -2008,35 +2136,36 @@ function renderWorksheetWorkspace(output) {
                     })
                   : fig2Svg;
               })()}
-              <button type="button" data-worksheet-fig-idx="1" class="worksheet-fig-img-btn absolute top-1.5 right-1.5 px-2 py-0.5 rounded bg-black/65 hover:bg-indigo-600 text-white text-[9.5px] font-semibold backdrop-blur-xs cursor-pointer transition-colors" title="Choose picture from Google or any website">
-                🌐 Image
+              <button type="button" data-worksheet-fig-idx="1" class="worksheet-fig-img-btn absolute top-1.5 right-1.5 px-2 py-0.5 rounded bg-slate-950/75 hover:bg-indigo-600 text-white text-[9.5px] font-semibold backdrop-blur-xs cursor-pointer transition-colors" title="Choose picture from Google or any website">
+                Swap Image
               </button>
             </div>
-            <span class="text-[10px] font-bold block" style="color: ${theme.secondary};">
+            <span class="text-[10.5px] font-bold block" style="color: ${theme.secondary};">
               Figure 2: ${escapeHtml(output.worksheetImages?.[1]?.title || 'Empirical Mechanism & System Dynamics')}
             </span>
-            <span class="text-[9px] text-slate-500 dark:text-slate-400 block">
+            <span class="text-[9.5px] text-slate-500 dark:text-slate-400 block">
               ${escapeHtml(output.worksheetImages?.[1]?.attribution || 'Reference for Critical Thinking & Problem Solving')}
             </span>
           </div>
         </div>
 
         <!-- Rendered Document Prose -->
-        <div class="prose-academic text-xs sm:text-sm leading-relaxed space-y-4">
+        <div class="prose-academic text-xs sm:text-sm ${ds.bodyLeading} space-y-4">
           ${isAnswerKey && output.answerKeyOutput ? `
-            <div class="p-3 rounded-xl border text-xs font-medium mb-4"
-                 style="background: ${theme.secondary}15; border-color: ${theme.secondary}55; color: ${theme.secondary};">
-              📌 Teacher Notice: Model solutions and scoring rationales for ${escapeHtml(output.topic || 'the topic')} are rendered below.
+            <div class="pl-3.5 py-2 pr-3 ${ss.innerRadius} border-l-[3px] text-xs font-medium mb-4"
+                 style="background: ${theme.secondary}12; border-color: ${theme.secondary}; color: ${theme.secondary};">
+              <strong>Teacher Answer Key:</strong> Model solutions, grading criteria, and common misconceptions for ${escapeHtml(output.topic || 'this unit')} are provided below.
             </div>
             ${renderMarkdownToHtml(output.answerKeyOutput)}
           ` : `
-            ${renderMarkdownToHtml(output.studentOutput || output.output || '')}
+            ${renderMarkdownToHtml((output.studentOutput || output.output || '').replace(/^\s*(?:\*\*)?(?:Student\s+Name|Name)\s*:?\s*(?:\*\*)?\s*:?\s*_{3,}.*$/gim, ''))}
           `}
         </div>
 
-        <div class="pt-6 border-t border-slate-200 dark:border-slate-800 flex justify-between text-[11px] text-slate-400">
-          <span>PEDAIA Instructional Materials Studio</span>
-          <span>Theme: ${escapeHtml(theme.name)} • Verified Alignment</span>
+        <!-- Clean Print-Ready Handout Footer (Zero Theme Metadata Leakage) -->
+        <div class="pt-5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <span>${escapeHtml(output.subject || 'Instructional Material')}${output.gradeLevel || output.educationalLevel ? ` • ${escapeHtml(output.gradeLevel || output.educationalLevel)}` : ''}</span>
+          <span>${isAnswerKey ? 'Teacher Key & Rubric Edition' : 'Student Learning Handout'}</span>
         </div>
 
       </div>
@@ -3653,19 +3782,49 @@ function refreshView(container, navigateTo, showToast) {
 export function parsePresentationSlides(rawText, formData) {
   const slides = [];
   const lines = (rawText || '').split('\n');
+  const hasExplicitSlideHeadings = /^#{2,3}\s*Slide\s+\d+/im.test(rawText || '') || /^Slide\s+\d+[:\s-]/im.test(rawText || '');
   let currentSlide = null;
 
   for (const line of lines) {
     const trimmed = line.trim();
-    if (trimmed.startsWith('# ') || trimmed.startsWith('## ') || trimmed.toLowerCase().startsWith('slide ') || trimmed.startsWith('### Slide') || /^###\s*Slide/i.test(trimmed)) {
+    const isExplicitSlideHeading = /^#{1,3}\s*Slide\s+\d+/i.test(trimmed) || /^Slide\s+\d+[:\s-]/i.test(trimmed);
+    const isFallbackHeading = !hasExplicitSlideHeadings && (trimmed.startsWith('# ') || trimmed.startsWith('## '));
+
+    if (isExplicitSlideHeading || isFallbackHeading) {
       if (currentSlide) slides.push(currentSlide);
       currentSlide = {
-        title: trimmed.replace(/^[#\s]+/, '').replace(/^Slide \d+[:\s-]*/i, ''),
-        slideType: 'Content',
+        title: trimmed.replace(/^[#\s]+/, '').replace(/^Slide \d+[:\s-]*/i, '').trim(),
+        slideType: slides.length === 0 ? 'Title' : 'Content',
         bullets: [],
         speakerNotes: 'Facilitator Guidance: Frame the concept clearly and encourage active learner participation.'
       };
     } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ') || /^\d+\.\s/.test(trimmed)) {
+      const cleanedBullet = trimmed.replace(/^[-*\d.]+\s*/, '').trim();
+      const plainMeta = cleanedBullet.replace(/^\*\*/, '').replace(/\*\*:/, ':');
+
+      // Route structured slide metadata to its proper field instead of leaking into visible student bullets
+      if (/^(?:slide\s+)?type\s*:/i.test(plainMeta)) {
+        if (currentSlide) {
+          currentSlide.slideType = plainMeta.replace(/^(?:slide\s+)?type\s*:\s*/i, '').replace(/\*\*/g, '').trim() || currentSlide.slideType;
+        }
+        continue;
+      }
+      if (/^(?:visual(?:\s*&\s*layout\s*directive)?|image)\s*:/i.test(plainMeta)) {
+        if (currentSlide) {
+          currentSlide.visualCaption = plainMeta.replace(/^(?:visual(?:\s*&\s*layout\s*directive)?|image)\s*:\s*/i, '').replace(/\*\*/g, '').trim();
+        }
+        continue;
+      }
+      if (/^(?:speaker\s+notes?(?:\s*&\s*narration)?|notes?)\s*:/i.test(plainMeta)) {
+        if (currentSlide) {
+          currentSlide.speakerNotes = plainMeta.replace(/^(?:speaker\s+notes?(?:\s*&\s*narration)?|notes?)\s*:\s*/i, '').replace(/\*\*/g, '').trim();
+        }
+        continue;
+      }
+      if (/^(?:estimated\s+timing|timing)\s*:/i.test(plainMeta)) {
+        continue;
+      }
+
       if (!currentSlide) {
         currentSlide = {
           title: `${formData?.topic || 'Curriculum Concept'}: Introduction`,
@@ -3674,14 +3833,14 @@ export function parsePresentationSlides(rawText, formData) {
           speakerNotes: 'Introduce the core topic and connect to prior learning schema.'
         };
       }
-      currentSlide.bullets.push(trimmed.replace(/^[-*\d.]+\s*/, ''));
-    } else if (trimmed.toLowerCase().startsWith('speaker note:') || trimmed.toLowerCase().startsWith('notes:') || trimmed.toLowerCase().startsWith('**notes:**')) {
+      currentSlide.bullets.push(cleanedBullet);
+    } else if (/^(?:\*\*)?(?:speaker\s+notes?(?:\s*&\s*narration)?|notes?)(?:\*\*)?\s*:/i.test(trimmed)) {
       if (currentSlide) {
-        currentSlide.speakerNotes = trimmed.replace(/^(\*\*notes:\*\*|notes:|speaker note:)\s*/i, '');
+        currentSlide.speakerNotes = trimmed.replace(/^(?:\*\*)?(?:speaker\s+notes?(?:\s*&\s*narration)?|notes?)(?:\*\*)?\s*:\s*/i, '').replace(/^\*\*\s*/, '').trim();
       }
-    } else if (trimmed.toLowerCase().startsWith('visual:') || trimmed.toLowerCase().startsWith('**visual:**') || trimmed.toLowerCase().startsWith('image:')) {
+    } else if (/^(?:\*\*)?(?:visual|image)(?:\*\*)?\s*:/i.test(trimmed)) {
       if (currentSlide) {
-        currentSlide.visualCaption = trimmed.replace(/^(\*\*visual:\*\*|visual:|\*\*image:\*\*|image:)\s*/i, '');
+        currentSlide.visualCaption = trimmed.replace(/^(?:\*\*)?(?:visual|image)(?:\*\*)?\s*:\s*/i, '').replace(/^\*\*\s*/, '').trim();
       }
     }
   }

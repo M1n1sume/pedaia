@@ -1,5 +1,83 @@
 [
   {
+    "id": "act_1796515116372_990b9f",
+    "type": "WEBSITE_ACCESS",
+    "userId": null,
+    "username": "Guest Visitor",
+    "details": {
+      "path": "/",
+      "device": "Desktop Browser"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.7977.167 Safari/537.36 Antigravity/2.38.0",
+    "timestamp": "2026-12-05T23:58:36.372Z"
+  },
+  {
+    "id": "act_1796514649606_e61f34",
+    "type": "WEBSITE_ACCESS",
+    "userId": null,
+    "username": "Guest Visitor",
+    "details": {
+      "path": "/",
+      "device": "Desktop Browser"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.7977.167 Safari/537.36 Antigravity/2.38.0",
+    "timestamp": "2026-12-05T23:50:49.606Z"
+  },
+  {
+    "id": "act_1796514273669_7cab54",
+    "type": "WEBSITE_ACCESS",
+    "userId": null,
+    "username": "Guest Visitor",
+    "details": {
+      "path": "/",
+      "device": "Desktop Browser"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.7977.167 Safari/537.36 Antigravity/2.38.0",
+    "timestamp": "2026-12-05T23:44:33.669Z"
+  },
+  {
+    "id": "act_1796514043011_faa79a",
+    "type": "WEBSITE_ACCESS",
+    "userId": null,
+    "username": "Guest Visitor",
+    "details": {
+      "path": "/",
+      "device": "Desktop Browser"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.7977.167 Safari/537.36 Antigravity/2.38.0",
+    "timestamp": "2026-12-05T23:40:43.011Z"
+  },
+  {
+    "id": "act_1796509957157_2669db",
+    "type": "WEBSITE_ACCESS",
+    "userId": null,
+    "username": "Guest Visitor",
+    "details": {
+      "path": "/",
+      "device": "Desktop Browser"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.7977.167 Safari/537.36 Antigravity/2.38.0",
+    "timestamp": "2026-12-05T22:32:37.157Z"
+  },
+  {
+    "id": "act_1796509269839_44d7fd",
+    "type": "WEBSITE_ACCESS",
+    "userId": null,
+    "username": "Guest Visitor",
+    "details": {
+      "path": "/",
+      "device": "Desktop Browser"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.7977.167 Safari/537.36 Antigravity/2.38.0",
+    "timestamp": "2026-12-05T22:21:09.839Z"
+  },
+  {
     "id": "act_1796508515343_7f3063",
     "type": "WEBSITE_ACCESS",
     "userId": null,

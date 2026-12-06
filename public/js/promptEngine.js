@@ -503,8 +503,10 @@ Each slide must include:
 ${includeSpeakerNotes ? `- **Speaker Notes & Narration**: (Comprehensive word-for-word teacher script, discussion prompts, and transition cues)` : ''}
 - **Estimated Timing**: (Minutes allocated for this slide)
 
-[OUTPUT REQUIREMENTS]
-Ensure the slide sequence follows an authentic pedagogical arc. Every slide must contain editable text and actionable speaker notes.
+[OUTPUT REQUIREMENTS & EDITORIAL CRAFT]
+- Follow an authentic pedagogical arc where every slide earns its place with editable text and actionable speaker notes.
+- Anti-Slop Discipline: Keep slide headlines crisp (max 8 words) and body copy concise (2–3 concrete bullets, max 14 words each). Never use generic AI hype phrases ("delve into", "unlock the power", "revolutionize", "in today's ever-evolving world") or repeat a bullet inside a redundant takeaway box.
+- Vary slide layout directives intentionally (Title Masthead -> Objectives -> Visual Mechanism -> Case Study -> Active Check -> Synthesis) and specify concrete subject-accurate visuals instead of vague placeholders.
 ${additionalRequirements ? `\n[ADDITIONAL CONSTRAINTS]\n${additionalRequirements}` : ''}`.trim();
 }
 
@@ -1026,7 +1028,14 @@ ${typeId === 'visual-schedule-cards' ? `- Special Focus (Visual Lesson Schedule 
 - Typography & Hierarchy: ${typography}
 - Layout Spacing & Density: ${density}
 - Container & Visual Element Style: ${visualStyle}${visualDirectives}
-- Aesthetic Directive: Ensure all visual layouts, color accents, slide cards, callouts, tables, and graphic elements strictly reflect these design specifications.`;
+- Aesthetic Directive: Ensure all visual layouts, color accents, slide cards, callouts, tables, and graphic elements strictly reflect these design specifications.
+
+[EDITORIAL & ANTI-SLOP VISUAL CRAFT STANDARDS]
+- Publication-Grade Voice: Write direct, concrete, domain-accurate instructional prose. Never use cliché AI filler phrases ("delve into", "unlock", "revolutionize", "tapestry", "in today's fast-paced world").
+- Zero Redundancy & Low Cognitive Clutter: Every headline, bullet, caption, and callout must contribute distinct instructional meaning—never echo the first bullet inside a separate summary pill or repeat headers verbatim.
+- Typographic Restraint & Scannability: Keep headlines punchy (max 8–10 words), slide bullets tight (2–3 bullets, max 14 words each), bold only key domain terminology (not entire sentences), and avoid decorative emoji clutter inside formal student handouts, headings, or rubrics.
+- Purposeful Composition & Visuals: Vary structure to fit each section's role (Title anchor, visual model, guided step sequence, comparative breakdown, active check) and specify concrete, subject-accurate diagrams, photographs, or worked models—never vague placeholders like "relevant image".
+- Calm Inclusive Readability: Preserve clear visual hierarchy, high-contrast legibility, generous breathing room, and clean student-ready formatting with zero internal theme/prompt metadata printed in learner-facing text.`;
 
   return `[ROLE & PEDAGOGICAL PERSONA]
 You are PEDAIA's Master Educational Deliverable Architect. Synthesize a complete, publication-ready ${typeLabel} designed for immediate instructional use.

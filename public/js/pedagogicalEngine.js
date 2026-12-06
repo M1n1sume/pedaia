@@ -1049,7 +1049,6 @@ Self-Check: Does my answer match the visual model and make real-world sense?
 
     output = `# ${topic} — ${isChecklistGuide ? 'Structured Step-by-Step Student Guide & Checklist' : isChoiceBoard ? 'Differentiated & Choice-Board Activity Sheet' : isDualGuide ? 'Dual-Level Study Guide (Simplified + Expanded)' : 'Inclusive Student Learning Activity Sheet (LAS)'}
 
-**Student Name:** ____________________________________ **Date:** ____________________  
 **Subject:** ${subject} | **Grade Level:** ${level} ${grade} | **Flexible Pacing Target:** 30–40 mins  
 **Curriculum Competency:** ${competency}
 
