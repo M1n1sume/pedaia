@@ -356,12 +356,12 @@ function updateApiStatusIndicator() {
     text.className = 'hidden sm:inline text-sky-700 dark:text-sky-300 font-semibold text-xs leading-none max-w-[96px] truncate';
     if (btn) btn.title = `${badgeName} Ready (Local AI Engine) • Click to Switch AI`;
   } else if (status.hasCustomKey) {
-    dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0';
+    dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
     text.textContent = badgeName;
     text.className = 'hidden sm:inline text-emerald-700 dark:text-emerald-300 font-semibold text-xs leading-none max-w-[96px] truncate';
     if (btn) btn.title = `${badgeName} Ready (Custom API Key) • Click to Switch AI`;
   } else {
-    dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0';
+    dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
     text.textContent = badgeName;
     text.className = 'hidden sm:inline text-emerald-700 dark:text-emerald-300 font-semibold text-xs leading-none max-w-[96px] truncate';
     if (btn) btn.title = `${badgeName} Ready (Built-in Gateway) • Click to Switch AI`;

@@ -1,5 +1,18 @@
 [
   {
+    "id": "act_1796516464071_dbc07d",
+    "type": "WEBSITE_ACCESS",
+    "userId": null,
+    "username": "Guest Visitor",
+    "details": {
+      "path": "/",
+      "device": "Desktop Browser"
+    },
+    "ip": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.7977.167 Safari/537.36 Antigravity/2.38.0",
+    "timestamp": "2026-12-06T00:21:04.071Z"
+  },
+  {
     "id": "act_1796515116372_990b9f",
     "type": "WEBSITE_ACCESS",
     "userId": null,

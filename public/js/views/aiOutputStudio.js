@@ -22,7 +22,9 @@ import { openWebImagePickerModal } from './webImagePickerModal.js';
 export function formatInlineMarkdown(text) {
   if (!text) return '';
   const cleaned = String(text).replace(/^\s*\*\*\s+(?!\*)/, '');
-  return escapeHtml(cleaned).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  return escapeHtml(cleaned)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
 }
 
 export function formatBulletWithBold(text) {
@@ -1442,68 +1444,75 @@ function renderActiveOutputWorkspace(output) {
           </div>
         </div>
 
-        <!-- Action Controls & Real Exports -->
+        <!-- Action Controls & Real Exports (Restrained Hierarchy with Unified SVGs) -->
         <div class="flex items-center gap-2 shrink-0 flex-wrap">
-          <button id="save-to-library-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-650 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer">
-            <span>💾 Save to Library</span>
+          <button id="save-to-library-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" /></svg>
+            <span>Save to Library</span>
           </button>
 
-          <button id="output-share-link-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer" title="Share direct link to this output">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-            </svg>
+          <button id="output-share-link-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer" title="Share direct link to this output">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
             <span>Share Link</span>
           </button>
 
-          <!-- Real Export Dropdown / Buttons -->
+          <!-- Real Export Controls -->
           ${isPresentation ? `
-            <button id="export-pptx-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition-colors shadow-2xs flex items-center gap-1.5">
-              <span>📊 Download PowerPoint (.pptx)</span>
+            <button id="export-pptx-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+              <span>Download PowerPoint (.pptx)</span>
             </button>
-            <button id="export-html-slides-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-2xs flex items-center gap-1.5">
-              <span>🖥️ Projector Presentation</span>
+            <button id="export-html-slides-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5" /></svg>
+              <span>Projector View</span>
             </button>
           ` : ''}
 
           ${isPoster || isDiagram ? `
-            <button id="export-pdf-poster-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white transition-colors shadow-2xs flex items-center gap-1.5">
-              <span>🖨️ High-Res Poster Print (PDF)</span>
+            <button id="export-pdf-poster-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z" /></svg>
+              <span>High-Res Poster Print (PDF)</span>
             </button>
-            <button id="export-svg-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-2xs flex items-center gap-1.5">
-              <span>📐 Download SVG Graphic</span>
+            <button id="export-svg-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+              <span>Download SVG</span>
             </button>
           ` : ''}
 
           ${isWorksheet || isAssessment ? `
-            <button id="export-docx-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition-colors shadow-2xs flex items-center gap-1.5">
-              <span>📝 Download Word (.docx)</span>
+            <button id="export-docx-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
+              <span>Download Word (.docx)</span>
             </button>
-            <button id="print-worksheet-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-2xs flex items-center gap-1.5">
-              <span>🖨️ Print Student Handout</span>
+            <button id="print-worksheet-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z" /></svg>
+              <span>Print Handout</span>
             </button>
           ` : ''}
 
-          <button id="export-accessible-html-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer" title="Export interactive accessible student handout with font/spacing controls, audio read-aloud, and fillable typing boxes">
-            <span>♿ Accessible Handout (.html)</span>
+          <button id="export-accessible-html-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer" title="Export interactive accessible student handout with font/spacing controls, audio read-aloud, and fillable typing boxes">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM4.5 9.75h15m-7.5 0v9.75m0-5.25l-3.75 5.25m3.75-5.25l3.75 5.25" /></svg>
+            <span>Accessible Handout (.html)</span>
           </button>
 
           ${isFlashcards ? `
-            <button id="print-flashcards-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-2xs flex items-center gap-1.5">
-              <span>🖨️ Print 2-Sided Cards</span>
+            <button id="print-flashcards-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z" /></svg>
+              <span>Print 2-Sided Cards</span>
             </button>
           ` : ''}
 
-          <button id="export-markdown-btn" class="p-1.5 rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600" title="Export Markdown">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <button id="export-markdown-btn" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer" title="Export Markdown" aria-label="Export Markdown">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
           </button>
         </div>
       </div>
 
       <!-- Workspace View Switcher (Deliverable vs Prompt Preview) -->
-      <div class="px-6 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div class="px-5 sm:px-6 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-1.5">
-          <button id="ws-tab-deliverable-btn" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all flex items-center gap-1.5 ${!isPromptTab ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'}">
-            <span>${output.icon || '📦'}</span>
+          <button id="ws-tab-deliverable-btn" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer ${!isPromptTab ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'}">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 7.125C2.25 6.504 2.754 6 3.375 6h6c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6a1.125 1.125 0 01-1.125-1.125v-3.75zM14.25 8.625c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v8.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 01-1.125-1.125v-8.25zM3.75 16.125c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v2.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 01-1.125-1.125v-2.25z" /></svg>
             <span>Deliverable View</span>
           </button>
           <button id="ws-tab-prompt-btn" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all flex items-center gap-1.5 ${isPromptTab ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'}">
@@ -1792,18 +1801,18 @@ function renderSlideWorkspace(output) {
             </button>
           </div>
 
-          <!-- Visual Controls Row -->
-          <div class="flex items-center justify-center flex-wrap gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
-            <button id="upload-slide-image-btn" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer" title="Search Google / Web images or paste a link from any website">
-              <span>🌐</span>
+          <!-- Visual Controls Row (Clean SVG Icons) -->
+          <div class="flex items-center justify-center flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button id="upload-slide-image-btn" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer" title="Search Google / Web images or paste a link from any website">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" /></svg>
               <span>Google / Web Image</span>
             </button>
-            <button id="regenerate-slide-visual-btn" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-violet-50 dark:bg-violet-950/50 hover:bg-violet-100 dark:hover:bg-violet-900/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 transition-colors flex items-center gap-1.5 cursor-pointer" title="Switch to / regenerate a built-in vector diagram">
-              <span>🔄</span>
+            <button id="regenerate-slide-visual-btn" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer" title="Switch to / regenerate a built-in vector diagram">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
               <span>Vector Diagram</span>
             </button>
-            <button id="download-slide-svg-btn" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer" title="Download vector graphic of this slide's visual">
-              <span>📥</span>
+            <button id="download-slide-svg-btn" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer" title="Download vector graphic of this slide's visual">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
               <span>Download (.svg)</span>
             </button>
           </div>
@@ -2180,54 +2189,84 @@ function renderWorksheetWorkspace(output) {
 function renderDiagramWorkspace(output) {
   const theme = resolveDesignTheme(output.designOptions || activeStudioState.designOptions);
   const d = output.diagramData || parseDiagramData(output.output, output);
+  const ds = theme.densitySpec || { sheetPad: 'p-7 sm:p-10', bodyLeading: 'leading-relaxed', sectionGap: 'space-y-6' };
+  const ss = theme.styleSpec || { outerRadius: 'rounded-xl', innerRadius: 'rounded-lg', headerRule: 'border-b' };
+  const subtleRule = theme.isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.12)';
+  const surfaceBg = theme.isDark ? theme.bgDark : theme.bgLight;
+  const cardSurface = theme.isDark ? theme.cardDark : theme.cardLight;
 
   return `
-    <div class="max-w-4xl mx-auto space-y-6">
+    <div class="max-w-4xl mx-auto ${ds.sectionGap}">
       
-      <!-- Diagram Graphic Canvas -->
-      <div class="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-750 shadow-sm text-center">
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2" style="font-family: ${theme.fontFamily};">${escapeHtml(output.title)}</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 max-w-xl mx-auto">Interactive Visual Concept Map & System Architecture</p>
+      <!-- Responsive Editorial System Flow Canvas (Wraps Long Labels Cleanly Without Clipping) -->
+      <div class="bg-white dark:bg-slate-900 ${ds.sheetPad} ${ss.outerRadius} border border-slate-200 dark:border-slate-750 shadow-sm">
+        <div class="pb-4 mb-6 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-end justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[10.5px] font-mono uppercase tracking-[0.14em] font-bold block mb-1" style="color: ${theme.primary};">
+              ${escapeHtml(output.subject || 'Visual Concept Model')}${output.gradeLevel ? ` • ${escapeHtml(output.gradeLevel)}` : ''}
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug" style="font-family: ${theme.fontFamily};">${escapeHtml(output.title)}</h2>
+          </div>
+          <span class="text-[10.5px] font-mono text-slate-500 dark:text-slate-400">System Flow Architecture</span>
+        </div>
 
-        <!-- Dynamic SVG Flow Representation with Theme Colors & Topic Information -->
-        <div class="p-6 rounded-xl border flex flex-col items-center justify-center min-h-[300px]"
-             style="background: ${theme.bgDark}; border-color: ${theme.primary}44;">
-          <svg class="w-full max-w-2xl h-64" viewBox="0 0 640 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Node 1: Primary Input -->
-            <rect x="20" y="80" width="160" height="75" rx="12" fill="${theme.primary}" />
-            <text x="100" y="112" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle" font-family="${theme.fontFamily.replace(/'/g, '')}">${escapeHtml(d.node1.title)}</text>
-            <text x="100" y="132" fill="${theme.mutedTextColor}" font-size="10" text-anchor="middle" font-family="${theme.fontFamily.replace(/'/g, '')}">${escapeHtml(d.node1.desc)}</text>
+        <div class="p-5 sm:p-7 ${ss.innerRadius} border relative overflow-hidden"
+             style="background-color: ${surfaceBg}; background-image: ${theme.gradient}; ${ss.surfaceTexture || ''} border-color: ${subtleRule}; color: ${theme.textColor}; font-family: ${theme.fontFamily};">
+          <div class="grid grid-cols-1 md:grid-cols-11 gap-3.5 items-stretch">
+            <!-- Stage 01: Primary Input -->
+            <div class="md:col-span-3 p-4 ${ss.innerRadius} border flex flex-col justify-between"
+                 style="background: ${cardSurface}; border-color: ${subtleRule}; border-top: 3px solid ${theme.primary};">
+              <div>
+                <span class="text-[10px] font-mono uppercase tracking-wider font-bold block mb-1" style="color: ${theme.accentText};">01 • Input</span>
+                <h3 class="text-sm font-bold leading-snug mb-1.5" style="color: ${theme.textColor};">${escapeHtml(d.node1.title)}</h3>
+                <p class="text-xs ${ds.bodyLeading}" style="color: ${theme.mutedTextColor};">${formatInlineMarkdown(d.node1.desc)}</p>
+              </div>
+            </div>
 
-            <!-- Arrow 1 to 2 -->
-            <path d="M180 117 L230 117" stroke="${theme.secondary}" stroke-width="3" stroke-dasharray="4 4" />
-            <polygon points="230,112 240,117 230,122" fill="${theme.secondary}" />
+            <!-- Connector 1 -> 2 -->
+            <div class="md:col-span-1 flex items-center justify-center py-1 md:py-0" style="color: ${theme.secondaryText};" aria-hidden="true">
+              <svg class="w-5 h-5 rotate-90 md:rotate-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+            </div>
 
-            <!-- Node 2: Core Transformation -->
-            <rect x="240" y="60" width="170" height="115" rx="14" fill="${theme.secondary}" />
-            <text x="325" y="100" fill="#FFFFFF" font-size="13" font-weight="bold" text-anchor="middle" font-family="${theme.fontFamily.replace(/'/g, '')}">${escapeHtml(d.node2.title)}</text>
-            <text x="325" y="122" fill="#FFFFFF" font-size="10" text-anchor="middle" font-family="${theme.fontFamily.replace(/'/g, '')}">${escapeHtml(d.node2.desc)}</text>
-            <text x="325" y="144" fill="#0F172A" font-size="9" font-weight="bold" text-anchor="middle" font-family="${theme.fontFamily.replace(/'/g, '')}">${escapeHtml(d.node2.note || 'Active Mechanism')}</text>
+            <!-- Stage 02: Core Mechanism -->
+            <div class="md:col-span-3 p-4 ${ss.innerRadius} border flex flex-col justify-between shadow-sm"
+                 style="background: ${cardSurface}; border-color: ${theme.secondary}66; border-top: 3px solid ${theme.secondary};">
+              <div>
+                <span class="text-[10px] font-mono uppercase tracking-wider font-bold block mb-1" style="color: ${theme.secondaryText};">02 • Process</span>
+                <h3 class="text-sm font-bold leading-snug mb-1.5" style="color: ${theme.textColor};">${escapeHtml(d.node2.title)}</h3>
+                <p class="text-xs ${ds.bodyLeading}" style="color: ${theme.mutedTextColor};">${formatInlineMarkdown(d.node2.desc)}</p>
+              </div>
+              <div class="mt-3 pt-2 border-t text-[10px] font-mono font-semibold" style="border-color: ${subtleRule}; color: ${theme.secondaryText};">
+                ${escapeHtml(d.node2.note || 'Active Mechanism')}
+              </div>
+            </div>
 
-            <!-- Arrow 2 to 3 -->
-            <path d="M410 117 L460 117" stroke="${theme.secondary}" stroke-width="3" />
-            <polygon points="460,112 470,117 460,122" fill="${theme.secondary}" />
+            <!-- Connector 2 -> 3 -->
+            <div class="md:col-span-1 flex items-center justify-center py-1 md:py-0" style="color: ${theme.secondaryText};" aria-hidden="true">
+              <svg class="w-5 h-5 rotate-90 md:rotate-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+            </div>
 
-            <!-- Node 3: Resultant Output -->
-            <rect x="470" y="80" width="150" height="75" rx="12" fill="${theme.primary}" />
-            <text x="545" y="112" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle" font-family="${theme.fontFamily.replace(/'/g, '')}">${escapeHtml(d.node3.title)}</text>
-            <text x="545" y="132" fill="${theme.mutedTextColor}" font-size="10" text-anchor="middle" font-family="${theme.fontFamily.replace(/'/g, '')}">${escapeHtml(d.node3.desc)}</text>
-          </svg>
+            <!-- Stage 03: Resultant Output -->
+            <div class="md:col-span-3 p-4 ${ss.innerRadius} border flex flex-col justify-between"
+                 style="background: ${cardSurface}; border-color: ${subtleRule}; border-top: 3px solid ${theme.primary};">
+              <div>
+                <span class="text-[10px] font-mono uppercase tracking-wider font-bold block mb-1" style="color: ${theme.accentText};">03 • Outcome</span>
+                <h3 class="text-sm font-bold leading-snug mb-1.5" style="color: ${theme.textColor};">${escapeHtml(d.node3.title)}</h3>
+                <p class="text-xs ${ds.bodyLeading}" style="color: ${theme.mutedTextColor};">${formatInlineMarkdown(d.node3.desc)}</p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="mt-4 text-xs text-slate-500 dark:text-slate-400">
-          Tip: Download as SVG to preserve crisp vector resolution on worksheets, posters, or presentation slides.
+          Use <strong>Download SVG</strong> above to export a crisp vector diagram for worksheets, posters, or slides.
         </div>
       </div>
 
       <!-- Explanatory Node Breakdown -->
-      <div class="bg-white dark:bg-slate-850 p-6 rounded-2xl border border-slate-200 dark:border-slate-750">
-        <h3 class="text-xs font-bold uppercase tracking-wider mb-3" style="color: ${theme.primary};">Pedagogical Node Breakdown</h3>
-        <div class="prose-academic text-xs leading-relaxed">
+      <div class="bg-white dark:bg-slate-850 p-6 ${ss.outerRadius} border border-slate-200 dark:border-slate-750">
+        <h3 class="text-[11px] font-mono font-bold uppercase tracking-[0.12em] mb-3" style="color: ${theme.primary};">Pedagogical Node Breakdown</h3>
+        <div class="prose-academic text-xs sm:text-sm ${ds.bodyLeading}">
           ${renderMarkdownToHtml(output.output || '')}
         </div>
       </div>
@@ -2242,33 +2281,40 @@ function renderDiagramWorkspace(output) {
 function renderFlashcardsWorkspace(output) {
   const cards = output.cards || parseFlashcards(output.output, output);
   const theme = resolveDesignTheme(output.designOptions || activeStudioState.designOptions);
+  const ds = theme.densitySpec || { bodyLeading: 'leading-relaxed', sectionGap: 'space-y-6' };
+  const ss = theme.styleSpec || { outerRadius: 'rounded-xl', innerRadius: 'rounded-lg' };
 
   return `
-    <div class="max-w-3xl mx-auto space-y-6">
+    <div class="max-w-3xl mx-auto ${ds.sectionGap}">
       
-      <!-- Interactive Flip Card Showcase -->
-      <div class="text-center">
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-1" style="font-family: ${theme.fontFamily};">${escapeHtml(output.title)}</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">Interactive Study Deck • Click any card to flip front / back</p>
+      <!-- Editorial Study Deck Header -->
+      <div class="pb-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-end justify-between gap-2">
+        <div class="min-w-0">
+          <span class="text-[10.5px] font-mono uppercase tracking-[0.14em] font-bold block mb-1" style="color: ${theme.primary};">
+            ${escapeHtml(output.subject || 'Study Deck')}${output.gradeLevel ? ` • ${escapeHtml(output.gradeLevel)}` : ''}
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug" style="font-family: ${theme.fontFamily};">${escapeHtml(output.title)}</h2>
+        </div>
+        <span class="text-xs text-slate-500 dark:text-slate-400">${cards.length} Cards • Click any card to flip</span>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         ${cards.map((c, idx) => `
-          <div data-card-index="${idx}" class="flashcard-item min-h-[220px] rounded-2xl border bg-white dark:bg-slate-850 p-5 shadow-sm hover:shadow-md cursor-pointer transition-all flex flex-col justify-between group"
-               style="border-color: ${theme.primary}44;">
-            <div class="flex items-center justify-between text-[10px] font-bold text-slate-400">
-              <span style="color: ${theme.primary};">CARD ${idx + 1} OF ${cards.length}</span>
+          <div data-card-index="${idx}" class="flashcard-item min-h-[225px] ${ss.outerRadius} border border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-850 p-5 shadow-xs hover:shadow-md cursor-pointer transition-all flex flex-col justify-between group"
+               style="border-top: 3px solid ${idx % 2 === 0 ? theme.primary : theme.secondary};">
+            <div class="flex items-center justify-between text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400">
+              <span style="color: ${theme.primary};">CARD ${String(idx + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}</span>
               <div class="flex items-center gap-2">
-                <button type="button" data-flashcard-img-idx="${idx}" class="flashcard-img-btn px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-500 dark:text-slate-300 text-[9.5px] font-semibold transition-colors cursor-pointer" title="Pick Google / Web Image for this card">
-                  🌐 Image
+                <button type="button" data-flashcard-img-idx="${idx}" class="flashcard-img-btn px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-600 dark:text-slate-300 text-[9.5px] font-sans font-semibold transition-colors cursor-pointer" title="Pick Google / Web Image for this card">
+                  Swap Image
                 </button>
-                <span class="group-hover:underline" style="color: ${theme.secondary};">Click to Flip 🔄</span>
+                <span class="font-sans group-hover:underline" style="color: ${theme.secondary};">Flip ↻</span>
               </div>
             </div>
             
-            <div class="card-content-area text-center my-auto w-full">
+            <div class="card-content-area text-center my-auto w-full py-2">
               <!-- Visual Illustration or Web Photo Thumbnail for Card -->
-              <div class="w-full h-24 rounded-lg overflow-hidden border mb-2 shadow-2xs mx-auto max-w-[220px] flex items-center justify-center relative"
+              <div class="w-full h-24 ${ss.innerRadius} overflow-hidden border mb-2.5 shadow-2xs mx-auto max-w-[220px] flex items-center justify-center relative"
                    style="background: ${theme.bgDark}; border-color: ${theme.primary}33;">
                 ${(() => {
                   const cardFallback = c.visualSvg || generateEducationalVisual({
@@ -2289,23 +2335,23 @@ function renderFlashcardsWorkspace(output) {
                     : cardFallback;
                 })()}
               </div>
-              <span class="card-label text-[10px] font-mono uppercase tracking-wider font-bold block mb-0.5" style="color: ${theme.secondary};">Concept Term</span>
-              <h3 class="card-text text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug" style="font-family: ${theme.fontFamily};">
+              <span class="card-label text-[10px] font-mono uppercase tracking-[0.12em] font-bold block mb-0.5" style="color: ${theme.secondary};">Concept Term</span>
+              <h3 class="card-text text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug ${ds.bodyLeading}" style="font-family: ${theme.fontFamily};">
                 ${escapeHtml(c.front)}
               </h3>
             </div>
 
-            <div class="text-[10px] text-slate-400 text-center pt-2 border-t border-slate-100 dark:border-slate-800">
-              ${escapeHtml(output.subject || 'Academic')} • ${escapeHtml(output.topic || '')} Flashcards
+            <div class="text-[10px] text-slate-400 text-center pt-2 border-t border-slate-100 dark:border-slate-800 truncate">
+              ${escapeHtml(output.subject || 'Academic')} • ${escapeHtml(output.topic || '')}
             </div>
           </div>
         `).join('')}
       </div>
 
-      <div class="p-4 rounded-xl border text-center"
-           style="background: ${theme.primary}15; border-color: ${theme.primary}44;">
-        <p class="text-xs" style="color: ${theme.primary};">
-          Ready to print classroom physical decks? Click <strong>Print 2-Sided Cards</strong> above to generate aligned cuttable sheets.
+      <div class="pl-4 py-2.5 pr-4 ${ss.innerRadius} border-l-[3px] bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-750"
+           style="border-left-color: ${theme.primary};">
+        <p class="text-xs text-slate-600 dark:text-slate-300">
+          Need physical study decks? Use <strong>Print 2-Sided Cards</strong> above to generate aligned cuttable sheets.
         </p>
       </div>
 
@@ -2318,26 +2364,54 @@ function renderFlashcardsWorkspace(output) {
 // -------------------------------------------------------------------------
 function renderAssessmentWorkspace(output) {
   const theme = resolveDesignTheme(output.designOptions || activeStudioState.designOptions);
+  const ds = theme.densitySpec || { sheetPad: 'p-7 sm:p-10', bodyLeading: 'leading-relaxed', sectionGap: 'space-y-6' };
+  const ss = theme.styleSpec || { outerRadius: 'rounded-xl', innerRadius: 'rounded-lg' };
 
   return `
-    <div class="max-w-3xl mx-auto space-y-6">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-750 p-8 rounded-2xl shadow-sm text-slate-900 dark:text-slate-100 space-y-6"
+    <div class="max-w-3xl mx-auto ${ds.sectionGap}">
+      <div class="bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-750 ${ds.sheetPad} ${ss.outerRadius} shadow-sm text-slate-900 dark:text-slate-100 ${ds.sectionGap}"
            style="font-family: ${theme.fontFamily};">
         
         <div class="pb-4" style="border-bottom: 2px solid ${theme.primary};">
-          <span class="text-xs font-bold uppercase tracking-wider" style="color: ${theme.secondary};">
-            Summative Assessment & Table of Specifications
-          </span>
-          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white" style="font-family: ${theme.fontFamily};">
-            ${escapeHtml(output.title)}
-          </h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Theme: ${escapeHtml(theme.name)} • Curriculum-Aligned Cognitive Blueprint
-          </p>
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div class="min-w-0">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-[0.12em] block" style="color: ${theme.primary};">
+                ${escapeHtml(output.subject || 'Assessment')}${output.gradeLevel || output.educationalLevel ? ` • ${escapeHtml(output.gradeLevel || output.educationalLevel)}` : ''}
+              </span>
+              <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug mt-0.5" style="font-family: ${theme.fontFamily};">
+                ${escapeHtml(output.title)}
+              </h1>
+            </div>
+            <span class="px-2.5 py-1 rounded font-mono text-[10px] font-bold uppercase tracking-wider border shrink-0"
+                  style="background: ${theme.secondary}15; color: ${theme.secondary}; border-color: ${theme.secondary}44;">
+              Assessment & TOS
+            </span>
+          </div>
+
+          <!-- Typeset Fillable Student / Date / Score Header -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-3 text-xs border-t border-slate-200 dark:border-slate-800">
+            <div class="sm:col-span-6 flex items-baseline gap-2">
+              <strong class="shrink-0 text-slate-700 dark:text-slate-300">Student:</strong>
+              <span class="flex-1 border-b border-slate-400/80 dark:border-slate-600 h-3.5"></span>
+            </div>
+            <div class="sm:col-span-3 flex items-baseline gap-2">
+              <strong class="shrink-0 text-slate-700 dark:text-slate-300">Date:</strong>
+              <span class="flex-1 border-b border-slate-400/80 dark:border-slate-600 h-3.5"></span>
+            </div>
+            <div class="sm:col-span-3 flex items-baseline gap-1.5">
+              <strong class="shrink-0 text-slate-700 dark:text-slate-300">Score:</strong>
+              <span class="flex-1 border-b border-slate-400/80 dark:border-slate-600 h-3.5"></span>
+            </div>
+          </div>
         </div>
 
-        <div class="prose-academic text-xs leading-relaxed">
-          ${renderMarkdownToHtml(output.output || '')}
+        <div class="prose-academic text-xs sm:text-sm ${ds.bodyLeading}">
+          ${renderMarkdownToHtml((output.output || '').replace(/^\s*(?:\*\*)?(?:Student\s+Name|Name)\s*:?\s*(?:\*\*)?\s*:?\s*_{3,}.*$/gim, ''))}
+        </div>
+
+        <div class="pt-5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <span>${escapeHtml(output.subject || 'Curriculum Assessment')}${output.gradeLevel || output.educationalLevel ? ` • ${escapeHtml(output.gradeLevel || output.educationalLevel)}` : ''}</span>
+          <span>Equitable Assessment & Scoring Blueprint</span>
         </div>
 
       </div>
@@ -3618,12 +3692,15 @@ function setupWorkspaceListeners(container, navigateTo, showToast) {
       if (c) {
         const textEl = card.querySelector('.card-text');
         const labelEl = card.querySelector('.card-label');
-        if (textEl.textContent.trim() === c.front.trim()) {
-          textEl.textContent = c.back;
+        const isFlipped = card.getAttribute('data-flipped') === 'true';
+        if (!isFlipped) {
+          card.setAttribute('data-flipped', 'true');
+          textEl.innerHTML = formatInlineMarkdown(c.back);
           labelEl.textContent = 'Explanation / Answer';
           card.classList.add('bg-indigo-50/70', 'dark:bg-indigo-950/70');
         } else {
-          textEl.textContent = c.front;
+          card.setAttribute('data-flipped', 'false');
+          textEl.innerHTML = formatInlineMarkdown(c.front);
           labelEl.textContent = 'Concept Term';
           card.classList.remove('bg-indigo-50/70', 'dark:bg-indigo-950/70');
         }
@@ -4357,13 +4434,15 @@ function downloadPowerPointPresentation(output) {
   URL.revokeObjectURL(url);
 }
 
-// Opens a standalone projector-ready interactive slide deck
+// Opens a standalone projector-ready editorial slide deck
 function openInteractiveSlideDeckWindow(output) {
   const slides = output.slides || [];
   const slideWin = window.open('', '_blank');
   if (!slideWin) return;
 
   const theme = resolveDesignTheme(output.designOptions || activeStudioState.designOptions);
+  const surfaceBg = theme.isDark ? theme.bgDark : theme.bgLight;
+  const subtleRule = theme.isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.14)';
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -4372,47 +4451,63 @@ function openInteractiveSlideDeckWindow(output) {
   <title>${escapeHtml(output.title)} — Slide Deck Presentation</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: ${theme.bgDark}; color: ${theme.textColor}; font-family: ${theme.fontFamily}, system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-    #slide-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; background: ${theme.gradient}; }
-    .slide-card { width: 100%; max-width: 1100px; aspect-ratio: 16/9; background: ${theme.cardDark}; border: 2px solid ${theme.primary}; border-radius: 20px; padding: 44px 50px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); }
-    h1 { font-size: 2.2rem; color: ${theme.primary}; line-height: 1.2; margin-bottom: 16px; font-family: ${theme.fontFamily}; }
-    .eyebrow { font-size: 0.85rem; font-family: monospace; text-transform: uppercase; letter-spacing: 0.15em; color: ${theme.secondary}; font-weight: bold; margin-bottom: 8px; }
-    .slide-body { display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; align-items: center; flex: 1; margin: 12px 0; }
-    ul { list-style: none; font-size: 1.25rem; line-height: 1.6; color: ${theme.textColor}; }
-    li { margin-bottom: 14px; display: flex; align-items: flex-start; gap: 10px; }
-    li::before { content: "•"; color: ${theme.secondary}; font-size: 1.6rem; line-height: 1; }
-    .visual-stage-box { width: 100%; aspect-ratio: 5/3; border-radius: 14px; overflow: hidden; border: 1px solid ${theme.primary}55; background: ${theme.bgDark}; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3); }
-    #toolbar { height: 60px; background: ${theme.cardDark}; border-top: 1px solid ${theme.primary}44; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
-    button { background: ${theme.primary}; color: white; border: none; padding: 8px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; transition: opacity 0.2s; }
-    button:hover { opacity: 0.85; }
+    body { background: ${surfaceBg}; color: ${theme.textColor}; font-family: ${theme.fontFamily}, system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    #slide-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px; background: ${theme.gradient}; }
+    .slide-card { width: 100%; max-width: 1120px; min-height: 600px; background: ${surfaceBg}; background-image: ${theme.gradient}; border: 1px solid ${subtleRule}; border-radius: 14px; padding: 40px 48px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 24px 48px -12px rgba(0,0,0,0.45); position: relative; overflow: hidden; }
+    .top-bar { position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, ${theme.primary}, ${theme.secondary}); }
+    .slide-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid ${subtleRule}; }
+    .eyebrow { font-size: 0.78rem; font-family: monospace; text-transform: uppercase; letter-spacing: 0.14em; color: ${theme.secondaryText}; font-weight: 700; }
+    .folio { font-size: 0.85rem; font-family: monospace; font-weight: 700; color: ${theme.accentText}; }
+    .slide-body { display: grid; grid-template-columns: 1.15fr 1fr; gap: 38px; align-items: center; flex: 1; padding: 24px 0; }
+    .title-accent { width: 48px; height: 3px; background: ${theme.secondary}; margin-bottom: 14px; border-radius: 2px; }
+    .heading-wrap { border-left: 4px solid ${theme.secondary}; padding-left: 16px; margin-bottom: 18px; }
+    .heading-wrap.is-title { border-left: none; padding-left: 0; }
+    h1 { font-size: 2.15rem; color: ${theme.textColor}; line-height: 1.2; font-family: ${theme.fontFamily}; letter-spacing: -0.02em; }
+    .is-title h1 { font-size: 2.55rem; }
+    ul { list-style: none; font-size: 1.15rem; line-height: 1.65; color: ${theme.mutedTextColor}; }
+    li { margin-bottom: 14px; display: flex; align-items: flex-start; gap: 12px; }
+    li .num { font-family: monospace; font-size: 0.85rem; font-weight: 700; color: ${theme.secondaryText}; padding-top: 4px; flex-shrink: 0; }
+    li strong { color: ${theme.textColor}; }
+    .visual-stage-box { width: 100%; aspect-ratio: 5/3; border-radius: 10px; overflow: hidden; border: 1px solid ${subtleRule}; background: ${theme.bgDark}; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px -6px rgba(0,0,0,0.3); }
+    .slide-footer { display: flex; justify-content: space-between; font-size: 12px; color: ${theme.mutedTextColor}; border-top: 1px solid ${subtleRule}; padding-top: 12px; }
+    #toolbar { height: 58px; background: ${theme.isDark ? '#0F172A' : '#FFFFFF'}; border-top: 1px solid ${subtleRule}; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; color: ${theme.isDark ? '#CBD5E1' : '#334155'}; }
+    button { background: ${theme.primary}; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; transition: opacity 0.2s; }
+    button:hover { opacity: 0.88; }
   </style>
 </head>
 <body>
   <div id="slide-stage">
     <div class="slide-card" id="current-slide">
-      <div>
-        <div class="eyebrow" id="slide-eyebrow">SLIDE 1</div>
-        <h1 id="slide-title">Slide Title</h1>
+      <div class="top-bar"></div>
+      <div class="slide-header">
+        <div class="eyebrow" id="slide-eyebrow">SLIDE 01</div>
+        <div class="folio" id="slide-counter">01 / ${String(slides.length).padStart(2, '0')}</div>
       </div>
       <div class="slide-body">
-        <ul id="slide-bullets"></ul>
+        <div>
+          <div class="title-accent" id="slide-title-accent" style="display:none;"></div>
+          <div class="heading-wrap" id="slide-heading-wrap">
+            <h1 id="slide-title">Slide Title</h1>
+          </div>
+          <ul id="slide-bullets"></ul>
+        </div>
         <div style="display:flex; flex-direction:column; align-items:center;">
           <div class="visual-stage-box" id="slide-visual-container"></div>
-          <div id="slide-visual-caption" style="font-size: 0.8rem; color: ${theme.mutedTextColor}; margin-top: 8px; font-weight: 500; text-align: center;"></div>
+          <div id="slide-visual-caption" style="font-size: 0.82rem; color: ${theme.mutedTextColor}; margin-top: 10px; font-weight: 500; text-align: center;"></div>
         </div>
       </div>
-      <div style="display:flex; justify-content:space-between; font-size:12px; color:${theme.mutedTextColor}; border-top:1px solid ${theme.primary}33; padding-top:12px;">
-        <span>${escapeHtml(output.title)}</span>
-        <span id="slide-counter">1 / ${slides.length}</span>
+      <div class="slide-footer">
+        <span style="color:${theme.accentText}; font-weight:600;">${escapeHtml(output.topic || output.title)}</span>
+        <span>${escapeHtml(output.educationalLevel || '')}${output.gradeLevel ? ` • ${escapeHtml(output.gradeLevel)}` : ''}</span>
       </div>
     </div>
   </div>
 
   <div id="toolbar">
-    <span style="font-size:12px; color:${theme.mutedTextColor};">Keys: [← Previous] [Next →] [F: Fullscreen]</span>
+    <span style="font-size:12px;">Keys: ← Previous • Next → • F Fullscreen</span>
     <div style="display:flex; gap:10px; align-items:center;">
       <button onclick="prev()">← Previous</button>
-      <span id="nav-count" style="font-size:13px; font-family:monospace; color:${theme.textColor};">1 / ${slides.length}</span>
+      <span id="nav-count" style="font-size:13px; font-family:monospace; font-weight:600;">01 / ${String(slides.length).padStart(2, '0')}</span>
       <button onclick="next()">Next →</button>
       <button onclick="document.documentElement.requestFullscreen()">Fullscreen</button>
     </div>
@@ -4422,23 +4517,33 @@ function openInteractiveSlideDeckWindow(output) {
     const slides = ${JSON.stringify(slides)};
     let cur = 0;
 
+    function formatBulletHtml(raw) {
+      const safe = String(raw || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return safe.replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>');
+    }
+
     function render() {
-      const s = slides[cur];
-      document.getElementById('slide-eyebrow').textContent = '${escapeHtml(output.subject || 'PEDAIA')} • SLIDE ' + (cur + 1);
-      document.getElementById('slide-title').textContent = s.title;
+      const s = slides[cur] || {};
+      const isTitle = cur === 0;
+      const numStr = String(cur + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+      document.getElementById('slide-eyebrow').textContent = '${escapeHtml(output.subject || 'Instructional Deck')} / ' + (s.slideType || (isTitle ? 'Overview' : 'Concept'));
+      document.getElementById('slide-title').textContent = s.title || '';
+      document.getElementById('slide-title-accent').style.display = isTitle ? 'block' : 'none';
+      document.getElementById('slide-heading-wrap').className = isTitle ? 'heading-wrap is-title' : 'heading-wrap';
+
       const bContainer = document.getElementById('slide-bullets');
       bContainer.innerHTML = '';
-      (s.bullets || []).forEach(b => {
+      (s.bullets || []).slice(0, isTitle ? 2 : 3).forEach((b, idx) => {
         const li = document.createElement('li');
-        li.textContent = b;
+        li.innerHTML = (isTitle ? '' : '<span class="num">0' + (idx + 1) + '</span>') + '<span>' + formatBulletHtml(b) + '</span>';
         bContainer.appendChild(li);
       });
       document.getElementById('slide-visual-container').innerHTML = s.customImage ?
         '<img src="' + s.customImage + '" referrerpolicy="no-referrer" style="width:100%; height:100%; object-fit:cover;">' :
         (s.visualSvg || '');
       document.getElementById('slide-visual-caption').textContent = (s.visualCaption || '') + (s.imageAttribution ? ' • ' + s.imageAttribution : '');
-      document.getElementById('slide-counter').textContent = (cur + 1) + ' / ' + slides.length;
-      document.getElementById('nav-count').textContent = (cur + 1) + ' / ' + slides.length;
+      document.getElementById('slide-counter').textContent = numStr;
+      document.getElementById('nav-count').textContent = numStr;
     }
 
     function next() {
@@ -4471,7 +4576,7 @@ function openInteractiveSlideDeckWindow(output) {
   slideWin.document.close();
 }
 
-// Opens high-resolution printable poster view
+// Opens high-resolution editorial printable poster view
 function openPrintablePosterWindow(output) {
   const pWin = window.open('', '_blank');
   if (!pWin) return;
@@ -4486,32 +4591,50 @@ function openPrintablePosterWindow(output) {
   <title>${escapeHtml(output.title)} — Classroom Poster</title>
   <style>
     @page { size: letter portrait; margin: 1cm; }
-    body { font-family: ${theme.fontFamily}, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #FFFFFF; color: #0F172A; padding: 20px; }
-    .poster-box { border: 4px solid ${theme.primary}; border-radius: 16px; padding: 30px; background: #FFFFFF; }
-    h1 { font-size: 24pt; color: ${theme.primary}; text-align: center; margin-bottom: 8px; font-family: ${theme.fontFamily}; }
-    .badge { text-align: center; font-size: 11pt; color: ${theme.secondary}; font-weight: bold; margin-bottom: 24px; text-transform: uppercase; letter-spacing: 1px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin: 24px 0; }
-    .card { background: #F8FAFC; border: 1px solid #CBD5E1; border-top: 3px solid ${theme.primary}; border-radius: 10px; padding: 16px; }
-    .card h3 { font-size: 13pt; color: ${theme.primary}; margin-bottom: 6px; font-family: ${theme.fontFamily}; }
-    .card p { font-size: 10.5pt; color: #334155; line-height: 1.5; }
-    .formula-bar { background: #F1F5F9; border: 2px dashed ${theme.secondary}; padding: 16px; text-align: center; border-radius: 10px; font-size: 13pt; font-family: monospace; font-weight: bold; color: ${theme.primary}; margin: 24px 0; }
-    .takeaway-bar { background: #FAF5FF; border-left: 4px solid ${theme.primary}; padding: 14px 18px; margin-top: 16px; border-radius: 6px; font-size: 11pt; color: #334155; }
-    @media print { .no-print { display: none; } }
+    * { box-sizing: border-box; }
+    body { font-family: ${theme.fontFamily}, 'Segoe UI', system-ui, sans-serif; background: #FAF9F6; color: #0F172A; padding: 20px; margin: 0; }
+    .poster-box { max-width: 820px; margin: 0 auto; border: 1px solid #CBD5E1; border-top: 6px solid ${theme.primary}; border-radius: 10px; padding: 32px 36px; background: #FFFFFF; }
+    .masthead { padding-bottom: 18px; border-bottom: 2px solid #E2E8F0; margin-bottom: 22px; }
+    .kicker { display: flex; justify-content: space-between; font-size: 9.5pt; font-family: monospace; color: ${theme.secondary}; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 8px; }
+    h1 { font-size: 23pt; color: #0F172A; margin: 0 0 8px 0; line-height: 1.15; font-family: ${theme.fontFamily}; letter-spacing: -0.02em; }
+    .subtitle { font-size: 11pt; color: #475569; margin: 0; line-height: 1.5; max-width: 660px; }
+    .hero-frame { border-radius: 8px; overflow: hidden; border: 1px solid #CBD5E1; background: ${theme.bgDark}; margin-bottom: 22px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin: 22px 0; }
+    .card { background: #FAF9F6; border: 1px solid #E2E8F0; border-top: 3px solid ${theme.primary}; border-radius: 6px; padding: 14px 16px; }
+    .card.mid { border-top-color: ${theme.secondary}; }
+    .card-num { font-family: monospace; font-size: 10pt; font-weight: 700; color: ${theme.primary}; margin-bottom: 6px; }
+    .card.mid .card-num { color: ${theme.secondary}; }
+    .card h3 { font-size: 12pt; color: #0F172A; margin: 0 0 6px 0; font-family: ${theme.fontFamily}; line-height: 1.3; }
+    .card p { font-size: 9.8pt; color: #334155; line-height: 1.55; margin: 0; }
+    .synthesis { display: grid; grid-template-columns: 5fr 7fr; gap: 20px; padding-top: 18px; border-top: 1px solid #E2E8F0; margin-top: 20px; }
+    .syn-col { padding-left: 14px; border-left: 3px solid ${theme.primary}; }
+    .syn-col.sec { border-left-color: ${theme.secondary}; }
+    .syn-label { font-family: monospace; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; color: ${theme.primary}; margin-bottom: 5px; }
+    .syn-col.sec .syn-label { color: ${theme.secondary}; }
+    .syn-formula { font-family: monospace; font-size: 11pt; font-weight: 700; color: #0F172A; line-height: 1.4; }
+    .syn-text { font-size: 10pt; color: #334155; line-height: 1.55; margin: 0; }
+    .poster-footer { display: flex; justify-content: space-between; font-size: 9pt; color: #64748B; border-top: 1px solid #E2E8F0; padding-top: 12px; margin-top: 22px; }
+    @media print { body { background: #FFFFFF; padding: 0; } .no-print { display: none; } .poster-box { border: 1px solid #CBD5E1; border-top: 6px solid ${theme.primary}; } }
   </style>
 </head>
 <body>
-  <div class="no-print" style="margin-bottom: 20px; display: flex; gap: 10px;">
-    <button onclick="window.print()" style="background:${theme.primary}; color:white; padding:10px 20px; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">Print Classroom Poster</button>
-    <button onclick="window.close()" style="background:#E2E8F0; color:#334155; padding:10px 20px; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">Close</button>
+  <div class="no-print" style="max-width:820px; margin:0 auto 16px auto; display: flex; gap: 10px;">
+    <button onclick="window.print()" style="background:${theme.primary}; color:white; padding:9px 18px; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Print Classroom Poster</button>
+    <button onclick="window.close()" style="background:#E2E8F0; color:#334155; padding:9px 18px; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Close</button>
   </div>
   <div class="poster-box">
-    <div class="badge">${escapeHtml(output.subject || 'CURRICULUM RESOURCE')} • ${escapeHtml(output.gradeLevel || output.educationalLevel || 'ALL LEVELS')} EDUCATIONAL POSTER</div>
-    <h1>${escapeHtml(p.headline)}</h1>
-    <p style="text-align: center; font-size: 12pt; color: #475569; margin-bottom: 20px;">${escapeHtml(p.subtitle)}</p>
+    <div class="masthead">
+      <div class="kicker">
+        <span>${escapeHtml(output.subject || 'Instructional Reference')}</span>
+        <span>${escapeHtml(output.gradeLevel || output.educationalLevel || 'Classroom Poster')}</span>
+      </div>
+      <h1>${escapeHtml(p.headline)}</h1>
+      <p class="subtitle">${formatInlineMarkdown(p.subtitle)}</p>
+    </div>
     
     <!-- Hero Infographic Visual for Printable Poster -->
-    <div style="border-radius: 12px; overflow: hidden; border: 2px solid ${theme.primary}55; background: ${theme.bgDark}; margin-bottom: 24px; text-align: center;">
-      ${p.heroImageUrl ? `<img src="${escapeHtml(p.heroImageUrl)}" referrerpolicy="no-referrer" style="width:100%; max-height:260px; object-fit:cover; display:block;" alt="${escapeHtml(p.headline)}">` : (p.heroVisualSvg || generateEducationalVisual({
+    <div class="hero-frame">
+      ${p.heroImageUrl ? `<img src="${escapeHtml(p.heroImageUrl)}" referrerpolicy="no-referrer" style="width:100%; max-height:240px; object-fit:cover; display:block;" alt="${escapeHtml(p.headline)}">` : (p.heroVisualSvg || generateEducationalVisual({
         topic: output.topic || p.headline,
         subject: output.subject,
         slideType: 'infographic',
@@ -4524,21 +4647,29 @@ function openPrintablePosterWindow(output) {
 
     <div class="grid">
       ${p.cards.map((c, i) => `
-        <div class="card">
-          ${c.customImage ? `<img src="${escapeHtml(c.customImage)}" referrerpolicy="no-referrer" style="width:100%; height:95px; object-fit:cover; border-radius:6px; margin-bottom:8px;" alt="${escapeHtml(c.title)}">` : ''}
-          <h3>0${i+1}. ${escapeHtml(c.title)}</h3>
-          <p>${escapeHtml(c.desc)}</p>
+        <div class="card ${i === 1 ? 'mid' : ''}">
+          <div class="card-num">0${i+1}</div>
+          ${c.customImage ? `<img src="${escapeHtml(c.customImage)}" referrerpolicy="no-referrer" style="width:100%; height:90px; object-fit:cover; border-radius:4px; margin-bottom:8px; display:block;" alt="${escapeHtml(c.title)}">` : ''}
+          <h3>${escapeHtml(c.title)}</h3>
+          <p>${formatInlineMarkdown(c.desc)}</p>
         </div>
       `).join('')}
     </div>
-    <div class="formula-bar">
-      ${escapeHtml((p.statistics && p.statistics[0]) || `${output.topic}: Fundamental Principle`)}
+
+    <div class="synthesis">
+      <div class="syn-col sec">
+        <div class="syn-label">Governing Principle</div>
+        <div class="syn-formula">${escapeHtml((p.statistics && p.statistics[0]) || `${output.topic}: Core Principle`)}</div>
+      </div>
+      <div class="syn-col">
+        <div class="syn-label">Key Instructional Takeaway</div>
+        <p class="syn-text">${formatInlineMarkdown(p.takeaways)}</p>
+      </div>
     </div>
-    <div class="takeaway-bar">
-      <strong>Essential Takeaway:</strong> ${escapeHtml(p.takeaways)}
-    </div>
-    <div style="font-size:10pt; color:#64748B; text-align:center; margin-top:24px;">
-      PEDAIA Classroom Visual Aids • Theme: ${escapeHtml(theme.name)} • Standards Aligned Curriculum Resource
+
+    <div class="poster-footer">
+      <span>${escapeHtml(output.subject || 'Instructional Poster')}${output.gradeLevel ? ` • ${escapeHtml(output.gradeLevel)}` : ''}</span>
+      <span>${escapeHtml(output.topic || '')}</span>
     </div>
   </div>
 </body>

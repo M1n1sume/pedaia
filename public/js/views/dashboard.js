@@ -26,16 +26,16 @@ export function renderDashboardView() {
       <!-- USER AUTHENTICATION & ACCESS BARRIER / BANNER                       -->
       <!-- =================================================================== -->
       ${!isAuthenticated ? `
-        <div class="p-5 sm:p-6 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 shadow-2xs">
+        <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200/90 dark:border-slate-750 border-l-[3px] border-l-indigo-600 dark:border-l-indigo-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 shadow-2xs">
           <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shrink-0 shadow-xs">
-              🔐
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
             </div>
             <div>
               <div class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>Account Access & Security</span>
               </div>
-              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
                 Create an account or log in to save your personal pedagogical folios, AI outputs, and studio materials.
               </p>
             </div>
@@ -50,18 +50,19 @@ export function renderDashboardView() {
           </div>
         </div>
       ` : `
-        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-750 flex items-center justify-between text-xs">
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-750 flex items-center justify-between text-xs">
           <div class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full ${user.role === 'admin' ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
             <span class="text-slate-600 dark:text-slate-300">Logged in as <strong class="font-mono text-slate-900 dark:text-white">${user.username}</strong> (${user.role === 'admin' ? 'System Administrator' : 'Educator Workspace'})</span>
           </div>
           <div class="flex items-center gap-2">
             ${user.role === 'admin' ? `
-              <button data-action="nav" data-dest="admin" class="px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100/70 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 rounded-lg cursor-pointer">
-                👑 Admin Console
+              <button data-action="nav" data-dest="admin" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100/70 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 rounded-lg cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
+                <span>Admin Console</span>
               </button>
             ` : ''}
-            <button id="dashboard-switch-account-btn" class="px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer">
+            <button id="dashboard-switch-account-btn" class="px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer">
               Switch Account
             </button>
           </div>
@@ -74,23 +75,23 @@ export function renderDashboardView() {
       <section class="relative overflow-hidden rounded-2xl bg-white dark:bg-slate-850 border border-slate-200/90 dark:border-slate-750 p-6 sm:p-8 lg:p-10 shadow-sm transition-colors">
         
         <!-- Subtle Scholarly Background Texture -->
-        <div class="absolute right-6 -bottom-6 opacity-[0.03] dark:opacity-[0.06] pointer-events-none select-none hidden lg:block">
+        <div class="absolute right-6 -bottom-6 opacity-[0.025] dark:opacity-[0.05] pointer-events-none select-none hidden lg:block">
           <svg width="280" height="280" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2L1 7l11 5 9-4.09V17h2V7L12 2zM3.45 10.55L12 14.5l8.55-3.95L12 6.55 3.45 10.55zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
           </svg>
         </div>
 
         <div class="relative z-10 w-full">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="font-mono uppercase tracking-wider text-[11px]">Instructional Design Studio</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-indigo-50/90 dark:bg-indigo-950/70 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-800 dark:text-indigo-300 text-xs font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span class="font-mono uppercase tracking-[0.12em] text-[10.5px]">Instructional Design Studio</span>
               </span>
-              <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Standards-Aligned • Multi-Engine AI Gateway</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Standards-Aligned • Universal Design for Learning</span>
             </div>
-            <button id="dashboard-manual-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100/90 dark:bg-slate-800/90 hover:bg-indigo-50 dark:hover:bg-indigo-950/70 border border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-700 text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 text-xs font-semibold transition-all cursor-pointer shadow-2xs" title="Open Quick-Start User Manual">
-              <span>📘</span>
+            <button id="dashboard-manual-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/90 hover:bg-indigo-50 dark:hover:bg-indigo-950/70 border border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-700 text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 text-xs font-semibold transition-all cursor-pointer shadow-2xs" title="Open Quick-Start User Manual">
+              <svg class="w-3.5 h-3.5 shrink-0 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>
               <span>User Manual</span>
             </button>
           </div>
@@ -99,75 +100,75 @@ export function renderDashboardView() {
             Create Purpose-Driven Instructional Designs
           </h1>
 
-          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-normal leading-relaxed mb-6 max-w-4xl">
-            Translate pedagogical goals into publication-ready lesson plans, active learning experiences, Bloom's cognitive question banks, and Tomlinson-model differentiation tiers.
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-normal leading-relaxed mb-7 max-w-3xl">
+            Translate pedagogical goals into publication-ready lesson plans, inclusive learning experiences, Bloom's cognitive question banks, and Tomlinson-model differentiation tiers.
           </p>
 
           <!-- Create Quick-Launch Studio Buttons -->
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-              Launch Instructional Studio:
+            <div class="text-[11px] font-mono font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-3">
+              Launch Instructional Studio
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3.5 sm:gap-4">
               
-              <button id="quick-launch-lp-btn" class="flex flex-col items-start p-4 sm:p-5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200/80 dark:border-indigo-800/80 text-left transition-all group shadow-2xs hover:shadow-xs hover:-translate-y-0.5 cursor-pointer">
-                <div class="w-10 h-10 rounded-xl bg-white dark:bg-indigo-900/60 border border-indigo-200/80 dark:border-indigo-800 flex items-center justify-center text-xl mb-3 shadow-2xs group-hover:scale-105 transition-transform">
-                  📖
+              <button id="quick-launch-lp-btn" class="flex flex-col items-start p-4 sm:p-5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/50 border border-indigo-200/80 dark:border-indigo-800/70 text-left transition-all group shadow-2xs hover:shadow-xs hover:-translate-y-0.5 cursor-pointer">
+                <div class="w-10 h-10 rounded-lg bg-white dark:bg-indigo-900/60 border border-indigo-200/80 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 flex items-center justify-center mb-3 shadow-2xs group-hover:scale-105 transition-transform">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                 </div>
                 <span class="text-sm font-bold text-indigo-950 dark:text-indigo-200 group-hover:text-indigo-700 dark:group-hover:text-white transition-colors">Lesson Planner</span>
                 <span class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">5E, UbD, 4A's, Direct</span>
-                <div class="mt-3.5 pt-2.5 border-t border-indigo-100 dark:border-indigo-900/60 w-full flex items-center justify-between text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                <div class="mt-3.5 pt-2.5 border-t border-indigo-100 dark:border-indigo-900/60 w-full flex items-center justify-between text-[11px] font-semibold text-indigo-700 dark:text-indigo-400">
                   <span>Open Studio</span>
                   <span class="group-hover:translate-x-0.5 transition-transform">→</span>
                 </div>
               </button>
 
-              <button id="quick-launch-act-btn" class="flex flex-col items-start p-4 sm:p-5 rounded-2xl bg-teal-50/80 dark:bg-teal-950/50 hover:bg-teal-100 dark:hover:bg-teal-900/60 border border-teal-200/80 dark:border-teal-800/80 text-left transition-all group shadow-2xs hover:shadow-xs hover:-translate-y-0.5 cursor-pointer">
-                <div class="w-10 h-10 rounded-xl bg-white dark:bg-teal-900/60 border border-teal-200/80 dark:border-teal-800 flex items-center justify-center text-xl mb-3 shadow-2xs group-hover:scale-105 transition-transform">
-                  🔬
+              <button id="quick-launch-act-btn" class="flex flex-col items-start p-4 sm:p-5 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 hover:bg-teal-100/80 dark:hover:bg-teal-900/50 border border-teal-200/80 dark:border-teal-800/70 text-left transition-all group shadow-2xs hover:shadow-xs hover:-translate-y-0.5 cursor-pointer">
+                <div class="w-10 h-10 rounded-lg bg-white dark:bg-teal-900/60 border border-teal-200/80 dark:border-teal-800 text-teal-700 dark:text-teal-300 flex items-center justify-center mb-3 shadow-2xs group-hover:scale-105 transition-transform">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" /></svg>
                 </div>
                 <span class="text-sm font-bold text-teal-950 dark:text-teal-200 group-hover:text-teal-700 dark:group-hover:text-white transition-colors">Activity Designer</span>
                 <span class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Labs, Socratic, Sims</span>
-                <div class="mt-3.5 pt-2.5 border-t border-teal-100 dark:border-teal-900/60 w-full flex items-center justify-between text-[11px] font-semibold text-teal-600 dark:text-teal-400">
+                <div class="mt-3.5 pt-2.5 border-t border-teal-100 dark:border-teal-900/60 w-full flex items-center justify-between text-[11px] font-semibold text-teal-700 dark:text-teal-400">
                   <span>Open Studio</span>
                   <span class="group-hover:translate-x-0.5 transition-transform">→</span>
                 </div>
               </button>
 
-              <button id="quick-launch-quest-btn" class="flex flex-col items-start p-4 sm:p-5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200/80 dark:border-amber-800/80 text-left transition-all group shadow-2xs hover:shadow-xs hover:-translate-y-0.5 cursor-pointer">
-                <div class="w-10 h-10 rounded-xl bg-white dark:bg-amber-900/60 border border-amber-200/80 dark:border-amber-800 flex items-center justify-center text-xl mb-3 shadow-2xs group-hover:scale-105 transition-transform">
-                  💡
+              <button id="quick-launch-quest-btn" class="flex flex-col items-start p-4 sm:p-5 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 hover:bg-amber-100/80 dark:hover:bg-amber-900/50 border border-amber-200/80 dark:border-amber-800/70 text-left transition-all group shadow-2xs hover:shadow-xs hover:-translate-y-0.5 cursor-pointer">
+                <div class="w-10 h-10 rounded-lg bg-white dark:bg-amber-900/60 border border-amber-200/80 dark:border-amber-800 text-amber-700 dark:text-amber-300 flex items-center justify-center mb-3 shadow-2xs group-hover:scale-105 transition-transform">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" /></svg>
                 </div>
                 <span class="text-sm font-bold text-amber-950 dark:text-amber-200 group-hover:text-amber-700 dark:group-hover:text-white transition-colors">Question Studio</span>
                 <span class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Bloom's Matrix & Distractors</span>
-                <div class="mt-3.5 pt-2.5 border-t border-amber-100 dark:border-amber-900/60 w-full flex items-center justify-between text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                <div class="mt-3.5 pt-2.5 border-t border-amber-100 dark:border-amber-900/60 w-full flex items-center justify-between text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                   <span>Open Studio</span>
                   <span class="group-hover:translate-x-0.5 transition-transform">→</span>
                 </div>
               </button>
 
-              <button id="quick-launch-diff-btn" class="flex flex-col items-start p-4 sm:p-5 rounded-2xl bg-purple-50/80 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/60 border border-purple-200/80 dark:border-purple-800/80 text-left transition-all group shadow-2xs hover:shadow-xs hover:-translate-y-0.5 cursor-pointer">
-                <div class="w-10 h-10 rounded-xl bg-white dark:bg-purple-900/60 border border-purple-200/80 dark:border-purple-800 flex items-center justify-center text-xl mb-3 shadow-2xs group-hover:scale-105 transition-transform">
-                  ⚖️
+              <button id="quick-launch-diff-btn" class="flex flex-col items-start p-4 sm:p-5 rounded-xl bg-purple-50/70 dark:bg-purple-950/40 hover:bg-purple-100/80 dark:hover:bg-purple-900/50 border border-purple-200/80 dark:border-purple-800/70 text-left transition-all group shadow-2xs hover:shadow-xs hover:-translate-y-0.5 cursor-pointer">
+                <div class="w-10 h-10 rounded-lg bg-white dark:bg-purple-900/60 border border-purple-200/80 dark:border-purple-800 text-purple-700 dark:text-purple-300 flex items-center justify-center mb-3 shadow-2xs group-hover:scale-105 transition-transform">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" /></svg>
                 </div>
                 <span class="text-sm font-bold text-purple-950 dark:text-purple-200 group-hover:text-purple-700 dark:group-hover:text-white transition-colors">Differentiation</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Tiered Scaffolding & ELL</span>
-                <div class="mt-3.5 pt-2.5 border-t border-purple-100 dark:border-purple-900/60 w-full flex items-center justify-between text-[11px] font-semibold text-purple-600 dark:text-purple-400">
+                <span class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Tiered Scaffolding & UDL</span>
+                <div class="mt-3.5 pt-2.5 border-t border-purple-100 dark:border-purple-900/60 w-full flex items-center justify-between text-[11px] font-semibold text-purple-700 dark:text-purple-400">
                   <span>Open Studio</span>
                   <span class="group-hover:translate-x-0.5 transition-transform">→</span>
                 </div>
               </button>
 
-              <button id="quick-launch-output-btn" class="flex flex-col items-start p-4 sm:p-5 rounded-2xl bg-violet-50/80 dark:bg-violet-950/50 hover:bg-violet-100 dark:hover:bg-violet-900/60 border border-violet-200/80 dark:border-violet-800/80 text-left transition-all group shadow-2xs hover:shadow-xs hover:-translate-y-0.5 cursor-pointer">
-                <div class="w-10 h-10 rounded-xl bg-white dark:bg-violet-900/60 border border-violet-200/80 dark:border-violet-800 flex items-center justify-center text-xl mb-3 shadow-2xs group-hover:scale-105 transition-transform">
-                  🎨
+              <button id="quick-launch-output-btn" class="flex flex-col items-start p-4 sm:p-5 rounded-xl bg-violet-50/70 dark:bg-violet-950/40 hover:bg-violet-100/80 dark:hover:bg-violet-900/50 border border-violet-200/80 dark:border-violet-800/70 text-left transition-all group shadow-2xs hover:shadow-xs hover:-translate-y-0.5 cursor-pointer">
+                <div class="w-10 h-10 rounded-lg bg-white dark:bg-violet-900/60 border border-violet-200/80 dark:border-violet-800 text-violet-700 dark:text-violet-300 flex items-center justify-center mb-3 shadow-2xs group-hover:scale-105 transition-transform">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 005.304 0l6.401-6.402M6.75 21A3.75 3.75 0 013 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 003.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008z" /></svg>
                 </div>
                 <div class="flex items-center gap-1.5 w-full">
                   <span class="text-sm font-bold text-violet-950 dark:text-violet-200 group-hover:text-violet-700 dark:group-hover:text-white transition-colors">AI Output Studio</span>
-                  <span class="ml-auto px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold bg-indigo-600 text-white uppercase shadow-2xs">New</span>
+                  <span class="ml-auto px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-indigo-600 text-white uppercase">New</span>
                 </div>
                 <span class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Slides, Posters, Cards</span>
-                <div class="mt-3.5 pt-2.5 border-t border-violet-100 dark:border-violet-900/60 w-full flex items-center justify-between text-[11px] font-semibold text-violet-600 dark:text-violet-400">
+                <div class="mt-3.5 pt-2.5 border-t border-violet-100 dark:border-violet-900/60 w-full flex items-center justify-between text-[11px] font-semibold text-violet-700 dark:text-violet-400">
                   <span>Open Studio</span>
                   <span class="group-hover:translate-x-0.5 transition-transform">→</span>
                 </div>
@@ -175,21 +176,21 @@ export function renderDashboardView() {
 
             </div>
 
-            <!-- Dedicated Output Studio Hero Callout -->
-            <div class="mt-5 p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-indigo-50/90 via-purple-50/80 to-violet-50/90 dark:from-indigo-950/80 dark:via-purple-950/70 dark:to-violet-950/80 border border-indigo-200/80 dark:border-indigo-800 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
+            <!-- Dedicated Output Studio Editorial Callout -->
+            <div class="mt-5 p-5 sm:p-6 rounded-xl bg-slate-50/90 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-700 border-l-[3px] border-l-violet-600 dark:border-l-violet-400 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
               <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-white dark:bg-violet-900/50 border border-violet-200/70 dark:border-violet-800 flex items-center justify-center text-2xl shadow-2xs shrink-0">
-                  🎨
+                <div class="w-11 h-11 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-violet-700 dark:text-violet-300 flex items-center justify-center shadow-2xs shrink-0">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 005.304 0l6.401-6.402M6.75 21A3.75 3.75 0 013 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 003.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008z" /></svg>
                 </div>
                 <div>
                   <div class="flex items-center gap-2 mb-0.5">
-                    <span class="text-sm font-bold text-indigo-950 dark:text-white">AI Output Studio</span>
-                    <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-indigo-600 text-white uppercase tracking-wider">Dedicated</span>
+                    <span class="text-sm font-bold text-slate-900 dark:text-white">AI Output Studio</span>
+                    <span class="px-2 py-0.5 rounded text-[9.5px] font-mono font-bold bg-violet-100 dark:bg-violet-950 text-violet-800 dark:text-violet-300 border border-violet-200 dark:border-violet-800 uppercase tracking-wider">Dedicated</span>
                   </div>
-                  <span class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Generate PowerPoint presentations, classroom posters, worksheets, flashcards & diagrams</span>
+                  <span class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Generate publication-ready PowerPoint decks, editorial classroom posters, accessible worksheets, flashcards & diagrams</span>
                 </div>
               </div>
-              <button data-action="nav" data-dest="ai-output-studio" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-all shrink-0 shadow-xs hover:shadow-indigo-500/25 active:scale-95 flex items-center gap-2 cursor-pointer self-start md:self-auto">
+              <button data-action="nav" data-dest="ai-output-studio" class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-all shrink-0 shadow-xs active:scale-95 flex items-center gap-2 cursor-pointer self-start md:self-auto">
                 <span>Launch Output Studio</span>
                 <span>→</span>
               </button>
@@ -207,8 +208,8 @@ export function renderDashboardView() {
         <section class="rounded-2xl bg-white dark:bg-slate-850 border border-slate-200/90 dark:border-slate-750 p-6 sm:p-8 shadow-sm transition-colors">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-3">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">
-                ⏱️
+              <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-400 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
               </div>
               <div>
                 <h2 class="text-base font-bold font-scholarly text-slate-900 dark:text-white">Continue Working</h2>
