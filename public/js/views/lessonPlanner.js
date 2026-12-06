@@ -1,5 +1,11 @@
 // PEDAIA Module 1: AI Lesson Planner with Dynamic Pedagogical Alignment & 5-State Workspace
-import { renderGlobalContextForm, setupGlobalContextListeners } from './sharedContext.js';
+import {
+  renderGlobalContextForm,
+  setupGlobalContextListeners,
+  getInlineReadingAttrs,
+  renderInlineReadingBar,
+  setupInlineReadingBarListeners
+} from './sharedContext.js';
 import { buildLessonPlannerPrompt } from '../promptEngine.js';
 import { store } from '../state.js';
 import { aiService } from '../aiService.js';
@@ -7,6 +13,7 @@ import { openUniversalImportModal } from '../importUtils.js';
 import { openUniversalExportModal, renderMarkdownToHtml } from '../exportUtils.js';
 import { openAiSwitcherModal } from './aiSwitcherModal.js';
 import { renderTabGuideBanner } from './userManualModal.js';
+import { preloadDesignIntoOutputStudio } from './aiOutputStudio.js';
 
 export const INSTRUCTIONAL_MODELS = [
   { id: '5E Instructional Model', name: '5E Model', desc: 'Engage, Explore, Explain, Elaborate, Evaluate' },
@@ -171,6 +178,82 @@ export function setLessonPlannerState(newState) {
   }
 }
 
+export function parseMinutesValue(raw) {
+  if (raw === null || raw === undefined) return null;
+  const text = String(raw).trim().toLowerCase();
+  if (!text) return null;
+  const hrMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:hr|hrs|hour|hours|h\b)/);
+  if (hrMatch) return Math.round(parseFloat(hrMatch[1]) * 60);
+  const numMatch = text.match(/(\d+(?:\.\d+)?)/);
+  if (!numMatch) return null;
+  return Math.round(parseFloat(numMatch[1]));
+}
+
+export function getPhasePacingSummary(state = currentState) {
+  const phases = Array.isArray(state?.lessonSequence) ? state.lessonSequence : [];
+  let allocated = 0;
+  let filledCount = 0;
+  phases.forEach(p => {
+    const mins = parseMinutesValue(p?.minutes);
+    if (mins !== null && mins > 0) {
+      allocated += mins;
+      filledCount += 1;
+    }
+  });
+  const durationRaw = state?.duration === 'Custom' ? state?.customDuration : state?.duration;
+  const target = parseMinutesValue(durationRaw);
+
+  if (filledCount === 0) {
+    return {
+      allocated: 0,
+      target,
+      filledCount: 0,
+      status: 'none',
+      label: target ? `Target: ${target}m` : 'Optional pacing',
+      toneClass: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+    };
+  }
+  if (!target) {
+    return {
+      allocated,
+      target: null,
+      filledCount,
+      status: 'open',
+      label: `Total: ${allocated}m`,
+      toneClass: 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
+    };
+  }
+  const diff = allocated - target;
+  if (diff === 0) {
+    return {
+      allocated,
+      target,
+      filledCount,
+      status: 'match',
+      label: `Total: ${allocated}m / ${target}m ✓`,
+      toneClass: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+    };
+  }
+  if (diff < 0) {
+    return {
+      allocated,
+      target,
+      filledCount,
+      status: 'under',
+      label: `Total: ${allocated}m / ${target}m (${diff}m)`,
+      toneClass: 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800'
+    };
+  }
+  return {
+    allocated,
+    target,
+    filledCount,
+    status: 'over',
+    label: `Total: ${allocated}m / ${target}m (+${diff}m)`,
+    toneClass: 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+  };
+}
+
 export function renderLessonPlannerView() {
   const generatedPrompt = userEditedPrompt !== null ? userEditedPrompt : buildLessonPlannerPrompt(currentState);
   const activeAi = aiService.getActiveProviderStatus();
@@ -195,7 +278,7 @@ export function renderLessonPlannerView() {
         </div>
         
         <div class="flex items-center gap-2">
-          <button id="lp-reset-btn" class="px-3.5 py-1.5 pedaia-label text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-colors flex items-center gap-1.5" title="Reset all fields to default">
+          <button id="lp-reset-btn" class="px-3.5 py-1.5 pedaia-label text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer" title="Reset all fields to default">
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -220,9 +303,9 @@ export function renderLessonPlannerView() {
           <!-- Section 2: Pedagogical Framework & Dynamic Sequence -->
           <div class="space-y-6 bg-white dark:bg-slate-900 p-6 sm:p-7 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs transition-colors">
             
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-2xs">
+                <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-2xs shrink-0">
                   <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                   </svg>
@@ -232,12 +315,12 @@ export function renderLessonPlannerView() {
                   <p class="pedaia-helper text-slate-500 dark:text-slate-400">Framework dynamically controls the available sequence phases</p>
                 </div>
               </div>
-              <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">Step 2 of 3</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold shrink-0">Step 2 of 3</span>
             </div>
 
             <!-- Instructional Model Cards -->
             <div>
-              <div class="flex items-center justify-between mb-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <label class="pedaia-label text-slate-700 dark:text-slate-300">Select Pedagogical Framework</label>
                 <span class="text-xs text-indigo-600 dark:text-indigo-400 font-medium">Controls sequence structure</span>
               </div>
@@ -262,27 +345,34 @@ export function renderLessonPlannerView() {
             </div>
 
             <!-- DYNAMIC SEQUENCE REORDERABLE PHASES -->
+            ${(() => {
+              const pacing = getPhasePacingSummary(currentState);
+              return `
             <div class="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-850/80 border border-slate-200/80 dark:border-slate-750/80 space-y-3">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex flex-wrap items-center gap-1.5">
+                    <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
                     </svg>
                     <span>Lesson Sequence Components (${currentState.lessonSequence?.length || 0})</span>
                   </h4>
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Reorder, rename, or customize descriptions for each instructional phase</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Reorder, rename, or allocate phase minutes against your target class duration</p>
                 </div>
-                <div class="flex items-center gap-2">
-                  <button type="button" id="lp-add-phase-btn" class="px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950 hover:bg-indigo-100 dark:hover:bg-indigo-900 border border-indigo-200 dark:border-indigo-800 rounded-lg transition-colors flex items-center gap-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="lp-pacing-total-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold font-mono border transition-colors ${pacing.toneClass}" title="Live sum of phase minutes compared to selected class duration">
+                    ${pacing.label}
+                  </span>
+                  <button type="button" id="lp-add-phase-btn" class="px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950 hover:bg-indigo-100 dark:hover:bg-indigo-900 border border-indigo-200 dark:border-indigo-800 rounded-lg transition-colors flex items-center gap-1 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     <span>Add Phase</span>
                   </button>
-                  <button type="button" id="lp-reset-sequence-btn" class="px-2 py-1 text-[11px] text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200" title="Reset sequence to framework defaults">
+                  <button type="button" id="lp-reset-sequence-btn" class="px-2 py-1 text-[11px] text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer" title="Reset sequence to framework defaults">
                     Reset
                   </button>
                 </div>
-              </div>
+              </div>`;
+            })()}
 
               <!-- Sequence Phase Items List -->
               <div class="space-y-2" id="lp-sequence-container">
@@ -302,13 +392,13 @@ export function renderLessonPlannerView() {
 
                     <!-- Reorder and Delete Controls -->
                     <div class="flex items-center gap-1 shrink-0 pt-0.5">
-                      <button type="button" class="phase-up-btn p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded ${idx === 0 ? 'opacity-30 cursor-not-allowed' : ''}" data-idx="${idx}" title="Move Up" ${idx === 0 ? 'disabled' : ''}>
+                      <button type="button" class="phase-up-btn p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded ${idx === 0 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer'}" data-idx="${idx}" title="Move Up" ${idx === 0 ? 'disabled' : ''}>
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
                       </button>
-                      <button type="button" class="phase-down-btn p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded ${idx === (currentState.lessonSequence?.length - 1) ? 'opacity-30 cursor-not-allowed' : ''}" data-idx="${idx}" title="Move Down" ${idx === (currentState.lessonSequence?.length - 1) ? 'disabled' : ''}>
+                      <button type="button" class="phase-down-btn p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded ${idx === (currentState.lessonSequence?.length - 1) ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer'}" data-idx="${idx}" title="Move Down" ${idx === (currentState.lessonSequence?.length - 1) ? 'disabled' : ''}>
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                       </button>
-                      <button type="button" class="phase-remove-btn p-1 text-slate-400 hover:text-rose-600 rounded" data-idx="${idx}" title="Remove Phase">
+                      <button type="button" class="phase-remove-btn p-1 text-slate-400 hover:text-rose-600 rounded cursor-pointer" data-idx="${idx}" title="Remove Phase">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                       </button>
                     </div>
@@ -338,7 +428,7 @@ export function renderLessonPlannerView() {
 
             <!-- Learning Objectives Framework & Alignment -->
             <div>
-              <div class="flex items-center justify-between mb-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label class="pedaia-label text-slate-700 dark:text-slate-300">Learning Objective Framework</label>
                 <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs text-indigo-700 dark:text-indigo-400">
                   <input type="checkbox" id="lp-autoGenObjectives" class="rounded text-indigo-600 focus:ring-indigo-500" ${currentState.autoGenerateObjectives ? 'checked' : ''}>
@@ -367,7 +457,7 @@ export function renderLessonPlannerView() {
                 ${TEACHING_STRATEGIES.map(s => {
                   const isSelected = (currentState.teachingStrategies || []).includes(s);
                   return `
-                    <button type="button" data-val="${s}" class="strategy-chip text-xs px-2.5 py-1 rounded-full border transition-all ${isSelected ? 'bg-indigo-600 text-white border-indigo-600 font-semibold' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'}">
+                    <button type="button" data-val="${s}" class="strategy-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${isSelected ? 'bg-indigo-600 text-white border-indigo-600 font-semibold' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'}">
                       ${isSelected ? '✓ ' : '+ '}${s}
                     </button>
                   `;
@@ -382,7 +472,7 @@ export function renderLessonPlannerView() {
                 ${ASSESSMENT_TYPES.map(a => {
                   const isSelected = (currentState.assessmentTypes || []).includes(a);
                   return `
-                    <button type="button" data-val="${a}" class="assessment-chip text-xs px-2.5 py-1 rounded-full border transition-all ${isSelected ? 'bg-indigo-600 text-white border-indigo-600 font-semibold' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'}">
+                    <button type="button" data-val="${a}" class="assessment-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${isSelected ? 'bg-indigo-600 text-white border-indigo-600 font-semibold' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'}">
                       ${isSelected ? '✓ ' : '+ '}${a}
                     </button>
                   `;
@@ -394,7 +484,7 @@ export function renderLessonPlannerView() {
 
           <!-- Section 3: Output Specifications & Constraints -->
           <div class="space-y-4 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs transition-colors">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-2xs">
                   <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -441,7 +531,7 @@ export function renderLessonPlannerView() {
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-hidden flex flex-col transition-colors">
             
             <!-- Panel Header with State Pill -->
-            <div class="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 ${getStateHeaderBadge(workspaceState)}
               </div>
@@ -459,7 +549,7 @@ export function renderLessonPlannerView() {
                   <button id="lp-toggle-edit-prompt-btn" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer">
                     ${isPromptEditable ? 'Done Editing' : 'Edit Prompt'}
                   </button>
-                  <button id="lp-copy-prompt-btn" class="px-2.5 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 bg-indigo-50 dark:bg-indigo-950/60 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors flex items-center gap-1">
+                  <button id="lp-copy-prompt-btn" class="px-2.5 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 bg-indigo-50 dark:bg-indigo-950/60 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors flex items-center gap-1 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                     </svg>
@@ -481,14 +571,14 @@ export function renderLessonPlannerView() {
                   <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                   <span class="text-slate-600 dark:text-slate-300 truncate">AI Engine: <strong>${activeAi.name}</strong> <span class="font-mono text-[11px] text-slate-400">(${activeAi.model})</span> • <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Ready</span></span>
                 </div>
-                <button type="button" id="lp-switch-ai-engine-btn" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline shrink-0 text-xs flex items-center gap-0.5">
+                <button type="button" id="lp-switch-ai-engine-btn" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline shrink-0 text-xs flex items-center gap-0.5 cursor-pointer">
                   <span>Switch AI</span>
                 </button>
               </div>
 
               <!-- Main Generation Action Button -->
               <div class="flex items-center gap-2">
-                <button id="lp-generate-output-btn" class="flex-1 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs transition-colors shadow-xs flex items-center justify-center gap-2" ${workspaceState === 'generating' ? 'disabled' : ''}>
+                <button id="lp-generate-output-btn" class="flex-1 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer" ${workspaceState === 'generating' ? 'disabled' : ''}>
                   ${workspaceState === 'generating' ? `
                     <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -504,9 +594,9 @@ export function renderLessonPlannerView() {
                 </button>
               </div>
 
-              <!-- Secondary Actions: Save Template & Canvas -->
-              <div class="flex items-center gap-2 pt-1">
-                <button id="lp-save-template-btn" class="flex-1 py-2 px-3 text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 rounded-xl font-medium text-xs transition-colors flex items-center justify-center gap-1.5">
+              <!-- Secondary Actions: Save Template, Canvas & Create Material -->
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button id="lp-save-template-btn" class="flex-1 min-w-[120px] py-2 px-3 text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 rounded-xl font-medium text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                   </svg>
@@ -514,19 +604,28 @@ export function renderLessonPlannerView() {
                 </button>
 
                 ${activeGeneratedDesignId ? `
-                  <button id="lp-open-canvas-btn" class="flex-1 py-2 px-3 text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800/60 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
+                  <button id="lp-open-canvas-btn" class="flex-1 min-w-[110px] py-2 px-3 text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800/60 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                     </svg>
                     <span>Full Canvas</span>
                   </button>
                 ` : `
-                  <button id="lp-refresh-prompt-btn" title="Re-compile prompt from current form inputs" class="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                  <button id="lp-refresh-prompt-btn" title="Re-compile prompt from current form inputs" class="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
                   </button>
                 `}
+
+                ${generatedOutput ? `
+                  <button id="lp-create-material-btn" class="w-full py-2 px-3 text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/50 hover:bg-violet-100 dark:hover:bg-violet-900/60 border border-violet-200 dark:border-violet-800/60 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer" title="Turn this lesson plan into classroom slides, worksheets, or posters in AI Output Studio">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                    </svg>
+                    <span>Create Material in Output Studio</span>
+                  </button>
+                ` : ''}
               </div>
 
             </div>
@@ -601,26 +700,29 @@ function renderWorkspaceBody(state, prompt, output, activeAi) {
   }
 
   if (state === 'output') {
+    const reading = getInlineReadingAttrs();
     return `
       <div class="flex flex-col">
         <!-- Output Toolbar -->
-        <div class="px-4 py-2 bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-750 flex items-center justify-between text-xs">
+        <div class="px-4 py-2 bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-750 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-semibold text-slate-600 dark:text-slate-300">Live Instructional Output</span>
-          <div class="flex items-center gap-1.5">
-            <button id="lp-edit-output-btn" class="px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="lp-edit-output-btn" class="px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
               Edit Markdown
             </button>
-            <button id="lp-copy-output-btn" class="px-2 py-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 rounded hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-colors">
+            <button id="lp-copy-output-btn" class="px-2 py-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 rounded hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-colors cursor-pointer">
               Copy
             </button>
-            <button id="lp-export-output-btn" class="px-2 py-1 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded transition-colors">
+            <button id="lp-export-output-btn" class="px-2 py-1 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded transition-colors cursor-pointer">
               Export File
             </button>
           </div>
         </div>
 
+        ${renderInlineReadingBar('lp')}
+
         <!-- Rendered Output Content -->
-        <div class="p-5 sm:p-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 max-h-[520px] overflow-y-auto prose-academic leading-relaxed">
+        <div id="lp-output-prose" class="p-5 sm:p-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 max-h-[520px] overflow-y-auto prose-academic leading-relaxed ${reading.classNames}" style="${reading.styleAttr}">
           ${renderMarkdownToHtml(output)}
         </div>
       </div>
@@ -685,14 +787,25 @@ function renderWorkspaceBody(state, prompt, output, activeAi) {
 }
 
 export function setupLessonPlannerListeners(container, navigateToWorkspace, showToast, openSettings) {
+  const updatePacingBadge = () => {
+    const badge = container.querySelector('#lp-pacing-total-badge');
+    if (!badge) return;
+    const pacing = getPhasePacingSummary(currentState);
+    badge.textContent = pacing.label;
+    badge.className = `inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold font-mono border transition-colors ${pacing.toneClass}`;
+  };
+
   const updatePromptDisplay = () => {
     userEditedPrompt = null;
+    updatePacingBadge();
     const prompt = buildLessonPlannerPrompt(currentState);
     const pre = container.querySelector('pre');
     if (pre) pre.textContent = prompt;
     const textarea = container.querySelector('#lp-editable-prompt-text');
     if (textarea) textarea.value = prompt;
   };
+
+  setupInlineReadingBarListeners(container, 'lp', () => generatedOutput, showToast);
 
   // Tab buttons: toggle between Prompt Preview and Output
   container.querySelector('#lp-tab-preview-btn')?.addEventListener('click', () => {
@@ -763,6 +876,29 @@ export function setupLessonPlannerListeners(container, navigateToWorkspace, show
     if (activeGeneratedDesignId) {
       navigateToWorkspace(activeGeneratedDesignId);
     }
+  });
+
+  // Create Classroom Material directly in AI Output Studio
+  container.querySelector('#lp-create-material-btn')?.addEventListener('click', () => {
+    const saved = activeGeneratedDesignId ? store.getDesignById?.(activeGeneratedDesignId) : null;
+    const designPayload = saved || {
+      id: activeGeneratedDesignId,
+      title: `Lesson Plan: ${currentState.topic || 'Curriculum Plan'}`,
+      subject: currentState.subject,
+      educationalLevel: currentState.educationalLevel,
+      gradeLevel: currentState.gradeLevel,
+      topic: currentState.topic,
+      competency: currentState.competency,
+      output: generatedOutput,
+      config: JSON.parse(JSON.stringify(currentState))
+    };
+    preloadDesignIntoOutputStudio(designPayload, {
+      categoryId: 'presentation',
+      typeId: 'lesson-slides',
+      purpose: 'Classroom Lesson Slides & Student Materials'
+    });
+    showToast('Preloaded lesson plan into AI Output Studio!', 'success');
+    navigateToWorkspace('ai-output-studio');
   });
 
   // Error state buttons
@@ -969,7 +1105,7 @@ export function setupLessonPlannerListeners(container, navigateToWorkspace, show
       }
       const isSelected = (currentState.teachingStrategies || []).includes(val);
       btn.textContent = `${isSelected ? '✓ ' : '+ '}${val}`;
-      btn.className = `strategy-chip text-xs px-2.5 py-1 rounded-full border transition-all ${
+      btn.className = `strategy-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
         isSelected
           ? 'bg-indigo-600 text-white border-indigo-600 font-semibold'
           : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
@@ -991,7 +1127,7 @@ export function setupLessonPlannerListeners(container, navigateToWorkspace, show
       }
       const isSelected = (currentState.assessmentTypes || []).includes(val);
       btn.textContent = `${isSelected ? '✓ ' : '+ '}${val}`;
-      btn.className = `assessment-chip text-xs px-2.5 py-1 rounded-full border transition-all ${
+      btn.className = `assessment-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
         isSelected
           ? 'bg-indigo-600 text-white border-indigo-600 font-semibold'
           : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
@@ -1005,9 +1141,9 @@ export function setupLessonPlannerListeners(container, navigateToWorkspace, show
     btn.addEventListener('click', () => {
       currentState.outputFormat = btn.getAttribute('data-val');
       container.querySelectorAll('#lp-format-group .format-card').forEach(b => {
-        b.className = 'format-card p-2.5 text-left rounded-xl border transition-all border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-650';
+        b.className = 'format-card p-3.5 text-left rounded-xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs hover:-translate-y-0.5 border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-650';
       });
-      btn.className = 'format-card p-2.5 text-left rounded-xl border transition-all border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/60 text-indigo-950 dark:text-indigo-200 ring-2 ring-indigo-500';
+      btn.className = 'format-card p-3.5 text-left rounded-xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs hover:-translate-y-0.5 border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/60 text-indigo-950 dark:text-indigo-200 ring-2 ring-indigo-500';
       updatePromptDisplay();
     });
   });

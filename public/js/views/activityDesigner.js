@@ -1,5 +1,11 @@
 // PEDAIA Module 2: AI Activity Designer with Progressive Facilitation Controls & 5-State Workspace
-import { renderGlobalContextForm, setupGlobalContextListeners } from './sharedContext.js';
+import {
+  renderGlobalContextForm,
+  setupGlobalContextListeners,
+  getInlineReadingAttrs,
+  renderInlineReadingBar,
+  setupInlineReadingBarListeners
+} from './sharedContext.js';
 import { buildActivityDesignerPrompt } from '../promptEngine.js';
 import { store } from '../state.js';
 import { aiService } from '../aiService.js';
@@ -7,6 +13,7 @@ import { openUniversalImportModal } from '../importUtils.js';
 import { openUniversalExportModal, renderMarkdownToHtml } from '../exportUtils.js';
 import { openAiSwitcherModal } from './aiSwitcherModal.js';
 import { renderTabGuideBanner } from './userManualModal.js';
+import { preloadDesignIntoOutputStudio } from './aiOutputStudio.js';
 
 export const ACTIVITY_TYPES = [
   { id: 'Collaborative Learning', name: 'Collaborative Learning', desc: 'Team-based peer problem solving' },
@@ -129,9 +136,25 @@ let lastErrorMessage = '';
 
 export function setActivityDesignerState(newState) {
   currentState = { ...currentState, ...newState };
+  ensurePrimaryOutputSynced(currentState);
+}
+
+function ensurePrimaryOutputSynced(state = currentState) {
+  const primary = state.studentOutput || STUDENT_OUTPUTS[0];
+  const list = Array.isArray(state.studentOutputs) ? [...state.studentOutputs] : [];
+  if (primary && !list.includes(primary)) {
+    list.unshift(primary);
+  }
+  state.studentOutputs = list.length > 0 ? list : [primary];
+  return state.studentOutputs;
+}
+
+function renderOutputChipInner(label, isSelected, isPrimary) {
+  return `${isSelected ? '✓ ' : '+ '}${escapeHtml(label)}${isPrimary ? '<span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-white/20 text-[9.5px] font-bold uppercase tracking-wider">Primary</span>' : ''}`;
 }
 
 export function renderActivityDesignerView() {
+  ensurePrimaryOutputSynced(currentState);
   const generatedPrompt = userEditedPrompt !== null ? userEditedPrompt : buildActivityDesignerPrompt(currentState);
   const activeAi = aiService.getActiveProviderStatus();
 
@@ -155,7 +178,7 @@ export function renderActivityDesignerView() {
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="act-reset-btn" class="px-3.5 py-1.5 pedaia-label text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-colors flex items-center gap-1.5">
+          <button id="act-reset-btn" class="px-3.5 py-1.5 pedaia-label text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer">
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -180,7 +203,7 @@ export function renderActivityDesignerView() {
           <!-- Section 2: Specialized Activity Specifications -->
           <div class="space-y-5 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs transition-colors">
             
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800/60 flex items-center justify-center text-teal-600 dark:text-teal-400 shadow-2xs">
                   <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -235,7 +258,7 @@ export function renderActivityDesignerView() {
                 ${LEARNING_PURPOSES.map(p => {
                   const isSelected = (currentState.learningPurpose || []).includes(p);
                   return `
-                    <button type="button" data-val="${p}" class="purpose-chip text-xs px-2.5 py-1 rounded-full border transition-all ${isSelected ? 'bg-teal-600 text-white border-teal-600 font-semibold' : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'}">
+                    <button type="button" data-val="${p}" class="purpose-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${isSelected ? 'bg-teal-600 text-white border-teal-600 font-semibold' : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'}">
                       ${isSelected ? '✓ ' : '+ '}${p}
                     </button>
                   `;
@@ -275,10 +298,11 @@ export function renderActivityDesignerView() {
               <div class="flex flex-wrap gap-1.5" id="act-outputs-group">
                 ${STUDENT_OUTPUTS.map(o => {
                   const selectedList = Array.isArray(currentState.studentOutputs) ? currentState.studentOutputs : [currentState.studentOutput];
-                  const isSelected = selectedList.includes(o);
+                  const isPrimary = currentState.studentOutput === o;
+                  const isSelected = isPrimary || selectedList.includes(o);
                   return `
-                    <button type="button" data-val="${o}" class="output-choice-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${isSelected ? 'bg-teal-600 text-white border-teal-600 font-semibold' : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'}">
-                      ${isSelected ? '✓ ' : '+ '}${o}
+                    <button type="button" data-val="${o}" aria-pressed="${isSelected}" class="output-choice-chip inline-flex items-center text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${isSelected ? (isPrimary ? 'bg-teal-700 text-white border-teal-700 font-semibold shadow-2xs' : 'bg-teal-600 text-white border-teal-600 font-semibold') : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'}">
+                      ${renderOutputChipInner(o, isSelected, isPrimary)}
                     </button>
                   `;
                 }).join('')}
@@ -302,7 +326,7 @@ export function renderActivityDesignerView() {
           <!-- Section 3: PROGRESSIVE FACILITATION & SAFETY CONTROLS (Progressive Disclosure) -->
           <div class="space-y-4 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs transition-colors">
             
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800/60 flex items-center justify-center text-teal-600 dark:text-teal-400 shadow-2xs">
                   <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -421,7 +445,7 @@ export function renderActivityDesignerView() {
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-hidden flex flex-col transition-colors">
             
             <!-- Panel Header with State Pill -->
-            <div class="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 ${getActivityWorkspaceBadge(workspaceState)}
               </div>
@@ -461,14 +485,14 @@ export function renderActivityDesignerView() {
                   <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                   <span class="text-slate-600 dark:text-slate-300 truncate">AI Engine: <strong>${activeAi.name}</strong> <span class="font-mono text-[11px] text-slate-400">(${activeAi.model})</span> • <span class="text-teal-600 dark:text-teal-400 font-semibold">Ready</span></span>
                 </div>
-                <button type="button" id="act-switch-ai-engine-btn" class="text-teal-600 dark:text-teal-400 font-semibold hover:underline shrink-0 text-xs">
+                <button type="button" id="act-switch-ai-engine-btn" class="text-teal-600 dark:text-teal-400 font-semibold hover:underline shrink-0 text-xs cursor-pointer">
                   <span>Switch AI</span>
                 </button>
               </div>
 
               <!-- Main Generation Action Button -->
               <div class="flex items-center gap-2">
-                <button id="act-generate-output-btn" class="flex-1 py-3 px-4 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold text-xs transition-colors shadow-xs flex items-center justify-center gap-2" ${workspaceState === 'generating' ? 'disabled' : ''}>
+                <button id="act-generate-output-btn" class="flex-1 py-3 px-4 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold text-xs transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer" ${workspaceState === 'generating' ? 'disabled' : ''}>
                   ${workspaceState === 'generating' ? `
                     <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -485,8 +509,8 @@ export function renderActivityDesignerView() {
               </div>
 
               <!-- Secondary Actions -->
-              <div class="flex items-center gap-2 pt-1">
-                <button id="act-save-template-btn" class="flex-1 py-2 px-3 text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 rounded-xl font-medium text-xs transition-colors flex items-center justify-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button id="act-save-template-btn" class="flex-1 min-w-[120px] py-2 px-3 text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 rounded-xl font-medium text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                   </svg>
@@ -494,19 +518,28 @@ export function renderActivityDesignerView() {
                 </button>
 
                 ${activeGeneratedDesignId ? `
-                  <button id="act-open-canvas-btn" class="flex-1 py-2 px-3 text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 border border-teal-200 dark:border-teal-800/60 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
+                  <button id="act-open-canvas-btn" class="flex-1 min-w-[110px] py-2 px-3 text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 border border-teal-200 dark:border-teal-800/60 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                     </svg>
                     <span>Full Canvas</span>
                   </button>
                 ` : `
-                  <button id="act-refresh-prompt-btn" title="Re-compile prompt from inputs" class="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white rounded-xl hover:bg-slate-100 transition-colors">
+                  <button id="act-refresh-prompt-btn" title="Re-compile prompt from inputs" class="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white rounded-xl hover:bg-slate-100 transition-colors cursor-pointer">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
                   </button>
                 `}
+
+                ${generatedOutput ? `
+                  <button id="act-create-material-btn" class="w-full py-2 px-3 text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/50 hover:bg-violet-100 dark:hover:bg-violet-900/60 border border-violet-200 dark:border-violet-800/60 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer" title="Turn this activity design into a printable Learning Activity Sheet or student guide in AI Output Studio">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                    </svg>
+                    <span>Create Material in Output Studio</span>
+                  </button>
+                ` : ''}
               </div>
 
             </div>
@@ -581,25 +614,28 @@ function renderActivityWorkspaceBody(state, prompt, output, activeAi) {
   }
 
   if (state === 'output') {
+    const reading = getInlineReadingAttrs();
     return `
       <div class="flex flex-col">
         <!-- Output Toolbar -->
-        <div class="px-4 py-2 bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-750 flex items-center justify-between text-xs">
+        <div class="px-4 py-2 bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-750 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-semibold text-slate-600 dark:text-slate-300">Generated Activity Plan</span>
-          <div class="flex items-center gap-1.5">
-            <button id="act-edit-output-btn" class="px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="act-edit-output-btn" class="px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
               Edit Markdown
             </button>
-            <button id="act-copy-output-btn" class="px-2 py-1 text-xs font-medium text-teal-700 dark:text-teal-400 hover:text-teal-900 rounded hover:bg-teal-50 dark:hover:bg-teal-950 transition-colors">
+            <button id="act-copy-output-btn" class="px-2 py-1 text-xs font-medium text-teal-700 dark:text-teal-400 hover:text-teal-900 rounded hover:bg-teal-50 dark:hover:bg-teal-950 transition-colors cursor-pointer">
               Copy
             </button>
-            <button id="act-export-output-btn" class="px-2 py-1 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded transition-colors">
+            <button id="act-export-output-btn" class="px-2 py-1 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded transition-colors cursor-pointer">
               Export File
             </button>
           </div>
         </div>
 
-        <div class="p-5 sm:p-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 max-h-[520px] overflow-y-auto prose-academic leading-relaxed">
+        ${renderInlineReadingBar('act')}
+
+        <div id="act-output-prose" class="p-5 sm:p-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 max-h-[520px] overflow-y-auto prose-academic leading-relaxed ${reading.classNames}" style="${reading.styleAttr}">
           ${renderMarkdownToHtml(output)}
         </div>
       </div>
@@ -673,6 +709,8 @@ export function setupActivityDesignerListeners(container, navigateToWorkspace, s
     if (textarea) textarea.value = prompt;
   };
 
+  setupInlineReadingBarListeners(container, 'act', () => generatedOutput, showToast);
+
   // Tab buttons: Prompt vs Output
   container.querySelector('#act-tab-preview-btn')?.addEventListener('click', () => {
     workspaceState = 'preview';
@@ -742,6 +780,29 @@ export function setupActivityDesignerListeners(container, navigateToWorkspace, s
     if (activeGeneratedDesignId) {
       navigateToWorkspace(activeGeneratedDesignId);
     }
+  });
+
+  // Create Student Activity Sheet directly in AI Output Studio
+  container.querySelector('#act-create-material-btn')?.addEventListener('click', () => {
+    const saved = activeGeneratedDesignId ? store.getDesignById?.(activeGeneratedDesignId) : null;
+    const designPayload = saved || {
+      id: activeGeneratedDesignId,
+      title: `Learning Activity: ${currentState.topic || 'Classroom Activity'}`,
+      subject: currentState.subject,
+      educationalLevel: currentState.educationalLevel,
+      gradeLevel: currentState.gradeLevel,
+      topic: currentState.topic,
+      competency: currentState.competency,
+      output: generatedOutput,
+      config: JSON.parse(JSON.stringify(currentState))
+    };
+    preloadDesignIntoOutputStudio(designPayload, {
+      categoryId: 'worksheet',
+      typeId: 'las',
+      purpose: 'Student Learning Activity Sheet (LAS) & Facilitation Handout'
+    });
+    showToast('Preloaded activity design into AI Output Studio!', 'success');
+    navigateToWorkspace('ai-output-studio');
   });
 
   // Switch Active AI Engine
@@ -821,7 +882,7 @@ export function setupActivityDesignerListeners(container, navigateToWorkspace, s
       currentState.activityType = btn.getAttribute('data-val');
       container.querySelectorAll('#act-types-group .act-type-card').forEach(b => {
         const isCurrent = b === btn;
-        b.className = `act-type-card p-3 text-left rounded-xl border transition-all ${
+        b.className = `act-type-card p-4 text-left rounded-xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs hover:-translate-y-0.5 ${
           isCurrent
             ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/60 text-teal-950 dark:text-teal-200 ring-2 ring-teal-500 shadow-xs'
             : 'border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:border-slate-300'
@@ -844,7 +905,7 @@ export function setupActivityDesignerListeners(container, navigateToWorkspace, s
       }
       const isSelected = (currentState.learningPurpose || []).includes(val);
       btn.textContent = `${isSelected ? '✓ ' : '+ '}${val}`;
-      btn.className = `purpose-chip text-xs px-2.5 py-1 rounded-full border transition-all ${
+      btn.className = `purpose-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
         isSelected
           ? 'bg-teal-600 text-white border-teal-600 font-semibold'
           : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
@@ -863,9 +924,35 @@ export function setupActivityDesignerListeners(container, navigateToWorkspace, s
 
   bindSelect('act-groupingStructure', 'groupingStructure');
   bindSelect('act-difficultyLevel', 'difficultyLevel');
-  bindSelect('act-studentOutput', 'studentOutput');
   bindSelect('act-instructionStyle', 'instructionStyle');
   bindSelect('act-participationMode', 'participationMode');
+
+  const syncOutputChipsDom = () => {
+    ensurePrimaryOutputSynced(currentState);
+    container.querySelectorAll('#act-outputs-group .output-choice-chip').forEach(chip => {
+      const val = chip.getAttribute('data-val');
+      const isPrimary = currentState.studentOutput === val;
+      const isSelected = isPrimary || (currentState.studentOutputs || []).includes(val);
+      chip.setAttribute('aria-pressed', String(isSelected));
+      chip.innerHTML = renderOutputChipInner(val, isSelected, isPrimary);
+      chip.className = `output-choice-chip inline-flex items-center text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+        isSelected
+          ? (isPrimary
+              ? 'bg-teal-700 text-white border-teal-700 font-semibold shadow-2xs'
+              : 'bg-teal-600 text-white border-teal-600 font-semibold')
+          : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
+      }`;
+    });
+  };
+
+  // Primary Student Deliverable synced with Multiple Ways to Demonstrate Learning chips
+  container.querySelector('#act-studentOutput')?.addEventListener('change', (e) => {
+    const nextPrimary = e.target.value;
+    currentState.studentOutput = nextPrimary;
+    ensurePrimaryOutputSynced(currentState);
+    syncOutputChipsDom();
+    updatePromptDisplay();
+  });
 
   // Multiple Ways to Demonstrate Learning Chips
   container.querySelectorAll('#act-outputs-group .output-choice-chip').forEach(btn => {
@@ -873,18 +960,16 @@ export function setupActivityDesignerListeners(container, navigateToWorkspace, s
       e.preventDefault();
       const val = btn.getAttribute('data-val');
       const list = Array.isArray(currentState.studentOutputs) ? currentState.studentOutputs : [currentState.studentOutput];
+      if (val === currentState.studentOutput && list.includes(val)) {
+        showToast?.(`"${val}" is your Primary Student Deliverable. Switch the Primary dropdown above to change it.`, 'info');
+        return;
+      }
       if (list.includes(val)) {
         currentState.studentOutputs = list.length > 1 ? list.filter(x => x !== val) : list;
       } else {
         currentState.studentOutputs = [...list, val];
       }
-      const isSelected = currentState.studentOutputs.includes(val);
-      btn.textContent = `${isSelected ? '✓ ' : '+ '}${val}`;
-      btn.className = `output-choice-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
-        isSelected
-          ? 'bg-teal-600 text-white border-teal-600 font-semibold'
-          : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
-      }`;
+      syncOutputChipsDom();
       updatePromptDisplay();
     });
   });

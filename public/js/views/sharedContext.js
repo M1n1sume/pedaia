@@ -1,5 +1,155 @@
 // PEDAIA Shared Educator Context Components and Options
+import { store } from '../state.js';
+import { speakTextAloud, stopSpeechAloud, isSpeechSupported } from '../inclusiveDesign.js';
 import { renderInclusiveSupportsPanel, setupInclusiveSupportsListeners } from './inclusiveSupportsPanel.js';
+
+export function getInlineReadingAttrs() {
+  const rp = store.getReadingPrefs ? store.getReadingPrefs() : { font: 'default', size: 'md', spacing: 'normal', warmTint: false };
+  const fontCls = rp.font === 'lexend'
+    ? 'pedaia-reading-lexend'
+    : rp.font === 'atkinson'
+      ? 'pedaia-reading-atkinson'
+      : rp.font === 'sans'
+        ? 'pedaia-reading-sans'
+        : '';
+  const spacingCls = rp.spacing === 'spacious' ? 'pedaia-reading-spacious' : '';
+  const warmCls = rp.warmTint ? 'pedaia-reading-warm' : '';
+  const styleAttr = rp.size === 'xl' ? 'font-size: 1.15rem;' : rp.size === 'lg' ? 'font-size: 1.06rem;' : '';
+  return {
+    prefs: rp,
+    classNames: [fontCls, spacingCls, warmCls].filter(Boolean).join(' '),
+    styleAttr
+  };
+}
+
+export function renderInlineReadingBar(prefix) {
+  const { prefs } = getInlineReadingAttrs();
+  const isAccessibleFont = prefs.font === 'lexend' || prefs.font === 'atkinson';
+  const fontLabel = prefs.font === 'atkinson' ? 'Atkinson' : 'Lexend';
+  const isWide = prefs.spacing === 'spacious';
+  const isWarm = Boolean(prefs.warmTint);
+
+  return `
+    <div class="px-4 py-1.5 bg-slate-50/90 dark:bg-slate-850/90 border-b border-slate-200/80 dark:border-slate-750 flex flex-wrap items-center justify-between gap-2 text-[11px]" role="toolbar" aria-label="Accessible reading controls">
+      <span class="font-semibold text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
+        <svg class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+        <span>Reading Access</span>
+      </span>
+      <div class="flex flex-wrap items-center gap-1">
+        <button type="button" id="${prefix}-inline-lexend-btn" aria-pressed="${isAccessibleFont}" class="px-2 py-0.5 rounded-md font-semibold border transition-colors cursor-pointer ${isAccessibleFont ? 'bg-teal-600 text-white border-teal-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'}" title="Toggle accessible Lexend font">
+          ${fontLabel}
+        </button>
+        <button type="button" id="${prefix}-inline-spacing-btn" aria-pressed="${isWide}" class="px-2 py-0.5 rounded-md font-semibold border transition-colors cursor-pointer ${isWide ? 'bg-teal-600 text-white border-teal-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'}" title="Toggle generous line & letter spacing">
+          Wide Space
+        </button>
+        <button type="button" id="${prefix}-inline-warm-btn" aria-pressed="${isWarm}" class="px-2 py-0.5 rounded-md font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1 ${isWarm ? 'bg-amber-600 text-white border-amber-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'}" title="Toggle low-glare warm reading tint">
+          <svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <span>Warm</span>
+        </button>
+        ${isSpeechSupported() ? `
+          <button type="button" id="${prefix}-inline-read-aloud-btn" class="px-2 py-0.5 rounded-md font-semibold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer inline-flex items-center gap-1" title="Listen with browser Read Aloud">
+            <svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+            <span>Listen</span>
+          </button>
+          <button type="button" id="${prefix}-inline-stop-aloud-btn" class="hidden px-2 py-0.5 rounded-md font-semibold bg-rose-600 hover:bg-rose-700 text-white border border-rose-600 transition-colors cursor-pointer inline-flex items-center gap-1" title="Stop Read Aloud">
+            <svg class="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+            <span>Stop</span>
+          </button>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+export function setupInlineReadingBarListeners(container, prefix, getTextFn, showToast) {
+  if (!container) return;
+
+  const syncInlineReadingSurface = () => {
+    const proseEl = container.querySelector(`#${prefix}-output-prose`);
+    const { prefs } = getInlineReadingAttrs();
+    if (proseEl) {
+      proseEl.classList.remove('pedaia-reading-lexend', 'pedaia-reading-atkinson', 'pedaia-reading-sans', 'pedaia-reading-spacious', 'pedaia-reading-warm');
+      if (prefs.font === 'lexend') proseEl.classList.add('pedaia-reading-lexend');
+      else if (prefs.font === 'atkinson') proseEl.classList.add('pedaia-reading-atkinson');
+      else if (prefs.font === 'sans') proseEl.classList.add('pedaia-reading-sans');
+      if (prefs.spacing === 'spacious') proseEl.classList.add('pedaia-reading-spacious');
+      if (prefs.warmTint) proseEl.classList.add('pedaia-reading-warm');
+      proseEl.style.fontSize = prefs.size === 'xl' ? '1.15rem' : prefs.size === 'lg' ? '1.06rem' : '';
+    }
+
+    const lexBtn = container.querySelector(`#${prefix}-inline-lexend-btn`);
+    if (lexBtn) {
+      const active = prefs.font === 'lexend' || prefs.font === 'atkinson';
+      lexBtn.setAttribute('aria-pressed', String(active));
+      lexBtn.textContent = prefs.font === 'atkinson' ? 'Atkinson' : 'Lexend';
+      lexBtn.className = `px-2 py-0.5 rounded-md font-semibold border transition-colors cursor-pointer ${
+        active
+          ? 'bg-teal-600 text-white border-teal-600'
+          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+      }`;
+    }
+
+    const spaceBtn = container.querySelector(`#${prefix}-inline-spacing-btn`);
+    if (spaceBtn) {
+      const active = prefs.spacing === 'spacious';
+      spaceBtn.setAttribute('aria-pressed', String(active));
+      spaceBtn.className = `px-2 py-0.5 rounded-md font-semibold border transition-colors cursor-pointer ${
+        active
+          ? 'bg-teal-600 text-white border-teal-600'
+          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+      }`;
+    }
+
+    const warmBtn = container.querySelector(`#${prefix}-inline-warm-btn`);
+    if (warmBtn) {
+      const active = Boolean(prefs.warmTint);
+      warmBtn.setAttribute('aria-pressed', String(active));
+      warmBtn.className = `px-2 py-0.5 rounded-md font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1 ${
+        active
+          ? 'bg-amber-600 text-white border-amber-600'
+          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+      }`;
+    }
+  };
+
+  container.querySelector(`#${prefix}-inline-lexend-btn`)?.addEventListener('click', () => {
+    const cur = store.getReadingPrefs ? store.getReadingPrefs().font : 'default';
+    const next = (cur === 'lexend' || cur === 'atkinson') ? 'default' : 'lexend';
+    if (store.setReadingPrefs) store.setReadingPrefs({ font: next });
+    syncInlineReadingSurface();
+  });
+
+  container.querySelector(`#${prefix}-inline-spacing-btn`)?.addEventListener('click', () => {
+    const cur = store.getReadingPrefs ? store.getReadingPrefs().spacing : 'normal';
+    if (store.setReadingPrefs) store.setReadingPrefs({ spacing: cur === 'spacious' ? 'normal' : 'spacious' });
+    syncInlineReadingSurface();
+  });
+
+  container.querySelector(`#${prefix}-inline-warm-btn`)?.addEventListener('click', () => {
+    const cur = store.getReadingPrefs ? store.getReadingPrefs().warmTint : false;
+    if (store.setReadingPrefs) store.setReadingPrefs({ warmTint: !cur });
+    syncInlineReadingSurface();
+  });
+
+  container.querySelector(`#${prefix}-inline-read-aloud-btn`)?.addEventListener('click', () => {
+    const stopBtn = container.querySelector(`#${prefix}-inline-stop-aloud-btn`);
+    const text = typeof getTextFn === 'function' ? getTextFn() : '';
+    if (!text) return;
+    const started = speakTextAloud(text, {
+      onEnd: () => stopBtn?.classList.add('hidden'),
+      onError: (msg) => showToast?.(msg, 'warning')
+    });
+    if (started) {
+      stopBtn?.classList.remove('hidden');
+      showToast?.('Reading generated output aloud...', 'info');
+    }
+  });
+
+  container.querySelector(`#${prefix}-inline-stop-aloud-btn`)?.addEventListener('click', () => {
+    stopSpeechAloud();
+    container.querySelector(`#${prefix}-inline-stop-aloud-btn`)?.classList.add('hidden');
+  });
+}
 
 export const SUBJECT_OPTIONS = [
   'Science',
@@ -169,7 +319,7 @@ export function renderGlobalContextForm(state, prefix = 'ctx') {
           ${MODALITY_OPTIONS.map(m => {
             const isSelected = state.modality === m.id;
             return `
-              <button type="button" data-val="${m.id}" class="modality-card p-2.5 text-left rounded-xl border transition-all ${isSelected ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200 shadow-2xs ring-1 ring-indigo-500' : 'border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-650'}">
+              <button type="button" data-val="${m.id}" class="modality-card p-2.5 text-left rounded-xl border transition-all cursor-pointer ${isSelected ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200 shadow-2xs ring-1 ring-indigo-500' : 'border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-650'}">
                 <div class="text-xs font-bold">${m.label}</div>
                 <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${m.desc}</div>
               </button>
@@ -185,7 +335,7 @@ export function renderGlobalContextForm(state, prefix = 'ctx') {
           ${RESOURCE_OPTIONS.map(r => {
             const isSelected = (state.resources || []).includes(r);
             return `
-              <button type="button" data-val="${r}" class="resource-chip text-xs px-2.5 py-1 rounded-full border transition-all ${isSelected ? 'bg-indigo-600 text-white border-indigo-600 font-medium' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'}">
+              <button type="button" data-val="${r}" class="resource-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${isSelected ? 'bg-indigo-600 text-white border-indigo-600 font-medium' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'}">
                 ${isSelected ? '✓ ' : '+ '}${r}
               </button>
             `;
@@ -220,7 +370,7 @@ export function setupGlobalContextListeners(container, state, prefix, onStateCha
 
       durationBtns.forEach(b => {
         const isCurrent = b === btn;
-        b.className = `duration-btn text-xs px-3 py-1.5 rounded-xl border font-medium transition-all ${
+        b.className = `duration-btn text-xs px-3 py-1.5 rounded-xl border font-medium transition-all cursor-pointer ${
           isCurrent
             ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs font-semibold'
             : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
@@ -257,7 +407,7 @@ export function setupGlobalContextListeners(container, state, prefix, onStateCha
 
       modalityCards.forEach(c => {
         const isCurrent = c === card;
-        c.className = `modality-card p-2.5 text-left rounded-xl border transition-all ${
+        c.className = `modality-card p-2.5 text-left rounded-xl border transition-all cursor-pointer ${
           isCurrent
             ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200 shadow-2xs ring-1 ring-indigo-500'
             : 'border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-650'
@@ -285,7 +435,7 @@ export function setupGlobalContextListeners(container, state, prefix, onStateCha
 
       const isSelected = state.resources.includes(val);
       chip.textContent = `${isSelected ? '✓ ' : '+ '}${val}`;
-      chip.className = `resource-chip text-xs px-2.5 py-1 rounded-full border transition-all ${
+      chip.className = `resource-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
         isSelected
           ? 'bg-indigo-600 text-white border-indigo-600 font-medium'
           : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'

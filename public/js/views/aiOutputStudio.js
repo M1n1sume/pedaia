@@ -783,6 +783,52 @@ export function setAiOutputStudioViewMode(mode) {
   }
 }
 
+export function preloadDesignIntoOutputStudio(design, options = {}) {
+  if (!design) return;
+  const catId = options.categoryId;
+  const typeId = options.typeId;
+  if (catId) {
+    const matchedCat = OUTPUT_CATEGORIES.find(c => c.id === catId);
+    if (matchedCat) {
+      activeStudioState.activeCategoryId = matchedCat.id;
+      const matchedType = typeId && matchedCat.types.find(t => t.id === typeId);
+      activeStudioState.activeTypeId = matchedType ? matchedType.id : (matchedCat.types[0]?.id || activeStudioState.activeTypeId);
+    }
+  }
+
+  activeStudioState.selectedSourceDesignId = design.id || null;
+  activeStudioState.formData.subject = design.subject || activeStudioState.formData.subject;
+  activeStudioState.formData.educationalLevel = design.educationalLevel || activeStudioState.formData.educationalLevel;
+  activeStudioState.formData.gradeLevel = design.gradeLevel || activeStudioState.formData.gradeLevel;
+  activeStudioState.formData.topic = design.topic || design.title || activeStudioState.formData.topic;
+  if (design.competency) {
+    activeStudioState.formData.competency = design.competency;
+  }
+  if (design.objectives) {
+    activeStudioState.formData.objectives = design.objectives;
+  }
+  const audienceParts = [design.gradeLevel, design.subject, 'Learners'].filter(Boolean);
+  if (audienceParts.length > 1) {
+    activeStudioState.formData.targetAudience = audienceParts.join(' ');
+  }
+  if (options.purpose) {
+    activeStudioState.formData.purpose = options.purpose;
+  }
+  if (design.output) {
+    const snippet = String(design.output).trim().slice(0, 900);
+    activeStudioState.formData.contentRequirements = `Adapted directly from ${design.title || 'Studio Design'}:\n${snippet}${design.output.length > 900 ? '...' : ''}`;
+  }
+  const inclusiveCfg = design.config?.inclusiveSupports || design.inclusiveSupports;
+  if (inclusiveCfg) {
+    activeStudioState.inclusiveSupports = JSON.parse(JSON.stringify(inclusiveCfg));
+  }
+  activeStudioState.activeOutput = null;
+  activeStudioState.activeSlideIndex = 0;
+  activeStudioState.userCustomPrompt = null;
+  activeStudioState.isPromptEditable = false;
+  activeStudioState.viewMode = 'creator';
+}
+
 export function renderAiOutputStudioView() {
   const isLibrary = activeStudioState.viewMode === 'library';
   const isTemplates = activeStudioState.viewMode === 'templates';

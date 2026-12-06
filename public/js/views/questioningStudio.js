@@ -1,5 +1,11 @@
 // PEDAIA Module 3: AI Questioning Studio with Precision Question Distribution Builder & 5-State Workspace
-import { renderGlobalContextForm, setupGlobalContextListeners } from './sharedContext.js';
+import {
+  renderGlobalContextForm,
+  setupGlobalContextListeners,
+  getInlineReadingAttrs,
+  renderInlineReadingBar,
+  setupInlineReadingBarListeners
+} from './sharedContext.js';
 import { buildQuestioningStudioPrompt } from '../promptEngine.js';
 import { store } from '../state.js';
 import { aiService } from '../aiService.js';
@@ -7,6 +13,7 @@ import { openUniversalImportModal } from '../importUtils.js';
 import { openUniversalExportModal, renderMarkdownToHtml } from '../exportUtils.js';
 import { openAiSwitcherModal } from './aiSwitcherModal.js';
 import { renderTabGuideBanner } from './userManualModal.js';
+import { preloadDesignIntoOutputStudio } from './aiOutputStudio.js';
 
 export const QUESTION_PURPOSES = [
   'Conceptual Understanding',
@@ -117,17 +124,103 @@ let lastErrorMessage = '';
 
 export function setQuestioningStudioState(newState) {
   currentState = { ...currentState, ...newState };
+  syncDifficultyFromBlooms(currentState);
+}
+
+export function computeDifficultyFromBlooms(dist = {}) {
+  const remember = Math.max(0, parseInt(dist.Remember, 10) || 0);
+  const understand = Math.max(0, parseInt(dist.Understand, 10) || 0);
+  const apply = Math.max(0, parseInt(dist.Apply, 10) || 0);
+  const analyze = Math.max(0, parseInt(dist.Analyze, 10) || 0);
+  const evaluate = Math.max(0, parseInt(dist.Evaluate, 10) || 0);
+  const create = Math.max(0, parseInt(dist.Create, 10) || 0);
+
+  const easyCount = remember + understand;
+  const medCount = apply;
+  const chalCount = analyze + evaluate + create;
+  const total = easyCount + medCount + chalCount;
+
+  if (total <= 0) {
+    return { easy: '0%', medium: '0%', challenging: '0%', easyCount: 0, medCount: 0, chalCount: 0, total: 0 };
+  }
+  const easyPct = Math.round((easyCount / total) * 100);
+  const medPct = Math.round((medCount / total) * 100);
+  const chalPct = Math.max(0, 100 - easyPct - medPct);
+  return {
+    easy: `${easyPct}%`,
+    medium: `${medPct}%`,
+    challenging: `${chalPct}%`,
+    easyCount,
+    medCount,
+    chalCount,
+    total
+  };
+}
+
+function syncDifficultyFromBlooms(state = currentState) {
+  const computed = computeDifficultyFromBlooms(state.bloomsDistribution || {});
+  state.difficultyDistribution = {
+    easy: computed.easy,
+    medium: computed.medium,
+    challenging: computed.challenging
+  };
+  return computed;
+}
+
+export function allocateBloomsByPreset(total, presetId) {
+  const safeTotal = Math.max(1, parseInt(total, 10) || 10);
+  const weightsMap = {
+    scaffolded: [0.24, 0.28, 0.24, 0.12, 0.08, 0.04],
+    balanced: [0.12, 0.18, 0.25, 0.20, 0.15, 0.10],
+    rigor: [0.05, 0.10, 0.20, 0.25, 0.22, 0.18]
+  };
+  const weights = weightsMap[presetId] || weightsMap.balanced;
+  const keys = BLOOM_LEVELS.map(l => l.id);
+  const raw = weights.map(w => w * safeTotal);
+  const counts = raw.map(v => Math.floor(v));
+  let remainder = safeTotal - counts.reduce((a, b) => a + b, 0);
+  const order = raw
+    .map((v, i) => ({ i, frac: v - Math.floor(v) }))
+    .sort((a, b) => b.frac - a.frac);
+  for (let k = 0; k < remainder; k++) {
+    counts[order[k % order.length].i] += 1;
+  }
+  const nextDist = {};
+  keys.forEach((key, idx) => {
+    nextDist[key] = counts[idx];
+  });
+  return nextDist;
+}
+
+function renderBalancePillMarkup(currentDistSum, totalRequested) {
+  if (currentDistSum === totalRequested) {
+    return `
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        <span>Balanced (${currentDistSum}/${totalRequested})</span>
+      </span>
+    `;
+  }
+  return `
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+      <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      <span>Mismatch: ${currentDistSum} of ${totalRequested}</span>
+    </span>
+    <button type="button" id="q-auto-balance-btn" class="px-2.5 py-1 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-2xs transition-colors cursor-pointer">
+      Auto-Balance
+    </button>
+  `;
 }
 
 export function renderQuestioningStudioView() {
+  const diffStats = syncDifficultyFromBlooms(currentState);
   const generatedPrompt = userEditedPrompt !== null ? userEditedPrompt : buildQuestioningStudioPrompt(currentState);
   const activeAi = aiService.getActiveProviderStatus();
   
   // Calculate current sum of Bloom's distribution
   const dist = currentState.bloomsDistribution || {};
-  const currentDistSum = Object.values(dist).reduce((acc, v) => acc + (parseInt(v, 10) || 0), 0);
+  const currentDistSum = diffStats.total;
   const totalRequested = parseInt(currentState.numQuestions, 10) || 10;
-  const isDistributionBalanced = currentDistSum === totalRequested;
 
   return `
     <div class="space-y-6 animate-fade-in pb-12">
@@ -149,7 +242,7 @@ export function renderQuestioningStudioView() {
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="q-reset-btn" class="px-3.5 py-1.5 pedaia-label text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-colors flex items-center gap-1.5">
+          <button id="q-reset-btn" class="px-3.5 py-1.5 pedaia-label text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer">
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -174,9 +267,9 @@ export function renderQuestioningStudioView() {
           <!-- Section 2: QUESTION DISTRIBUTION BUILDER -->
           <div class="space-y-5 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs transition-colors">
             
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-2xs">
+                <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-2xs shrink-0">
                   <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                   </svg>
@@ -188,7 +281,7 @@ export function renderQuestioningStudioView() {
               </div>
               
               <!-- Total Questions Counter Input -->
-              <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+              <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">
                 <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">Total Count:</label>
                 <input type="number" id="q-total-count-input" min="3" max="50" class="w-14 text-xs font-bold text-center p-1 rounded-lg border border-slate-300 dark:border-slate-650 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-amber-500 outline-none" value="${totalRequested}">
               </div>
@@ -196,25 +289,12 @@ export function renderQuestioningStudioView() {
 
             <!-- Bloom's Cognitive Level Distribution Matrix -->
             <div class="space-y-3">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="pedaia-label text-slate-700 dark:text-slate-300">Bloom's Revised Taxonomy Allocation</label>
                 
                 <!-- Live Validation Pill -->
-                <div class="flex items-center gap-2">
-                  ${isDistributionBalanced ? `
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                      <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                      <span>Balanced (${currentDistSum}/${totalRequested})</span>
-                    </span>
-                  ` : `
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                      <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                      <span>Mismatch: ${currentDistSum} of ${totalRequested}</span>
-                    </span>
-                    <button type="button" id="q-auto-balance-btn" class="px-2.5 py-1 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-2xs transition-colors">
-                      Auto-Balance
-                    </button>
-                  `}
+                <div id="q-balance-status-wrap" class="flex flex-wrap items-center gap-2">
+                  ${renderBalancePillMarkup(currentDistSum, totalRequested)}
                 </div>
               </div>
 
@@ -229,11 +309,11 @@ export function renderQuestioningStudioView() {
                         <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${lvl.desc}</div>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" class="bloom-dec-btn w-6 h-6 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-100 flex items-center justify-center text-xs" data-level="${lvl.id}">
+                        <button type="button" class="bloom-dec-btn w-6 h-6 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-100 flex items-center justify-center text-xs cursor-pointer" data-level="${lvl.id}">
                           -
                         </button>
                         <input type="number" min="0" max="30" class="bloom-count-input w-10 text-xs font-bold text-center p-1 rounded-lg border border-slate-300 dark:border-slate-650 bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none" data-level="${lvl.id}" value="${count}">
-                        <button type="button" class="bloom-inc-btn w-6 h-6 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-100 flex items-center justify-center text-xs" data-level="${lvl.id}">
+                        <button type="button" class="bloom-inc-btn w-6 h-6 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-100 flex items-center justify-center text-xs cursor-pointer" data-level="${lvl.id}">
                           +
                         </button>
                       </div>
@@ -243,21 +323,40 @@ export function renderQuestioningStudioView() {
               </div>
             </div>
 
-            <!-- Difficulty Distribution -->
-            <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
-              <label class="pedaia-label block text-slate-700 dark:text-slate-300 mb-2">Cognitive Difficulty Breakdown</label>
+            <!-- Difficulty Distribution (Live-Synced from Bloom's Allocation + Quick Presets) -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label class="pedaia-label block text-slate-700 dark:text-slate-300">Cognitive Difficulty Breakdown</label>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Live-computed from Bloom's allocation • Click a preset to redistribute</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5" id="q-difficulty-presets-bar">
+                  <button type="button" data-diff-preset="scaffolded" class="q-diff-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors cursor-pointer" title="Emphasize Remember & Understand foundational mastery">
+                    Scaffolded
+                  </button>
+                  <button type="button" data-diff-preset="balanced" class="q-diff-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-sky-200 dark:border-sky-800/70 bg-sky-50/70 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition-colors cursor-pointer" title="Balanced progression across recall, application, and analysis">
+                    Balanced
+                  </button>
+                  <button type="button" data-diff-preset="rigor" class="q-diff-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-purple-200 dark:border-purple-800/70 bg-purple-50/70 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/50 transition-colors cursor-pointer" title="Prioritize Analyze, Evaluate, and Create synthesis">
+                    Rigor-Heavy
+                  </button>
+                </div>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
                 <div class="p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/30">
                   <span class="block font-bold text-emerald-800 dark:text-emerald-300">Easy / Foundational</span>
-                  <span class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5 block">${currentState.difficultyDistribution.easy}</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 block">Remember + Understand</span>
+                  <span id="q-diff-easy-val" class="text-xs text-slate-700 dark:text-slate-200 font-mono font-semibold mt-0.5 block">${diffStats.easy} (${diffStats.easyCount})</span>
                 </div>
                 <div class="p-2.5 rounded-xl border border-sky-200 dark:border-sky-800/60 bg-sky-50/50 dark:bg-sky-950/30">
                   <span class="block font-bold text-sky-800 dark:text-sky-300">Grade-Level Intermediate</span>
-                  <span class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5 block">${currentState.difficultyDistribution.medium}</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 block">Apply</span>
+                  <span id="q-diff-medium-val" class="text-xs text-slate-700 dark:text-slate-200 font-mono font-semibold mt-0.5 block">${diffStats.medium} (${diffStats.medCount})</span>
                 </div>
                 <div class="p-2.5 rounded-xl border border-purple-200 dark:border-purple-800/60 bg-purple-50/50 dark:bg-purple-950/30">
                   <span class="block font-bold text-purple-800 dark:text-purple-300">Challenging / Advanced</span>
-                  <span class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5 block">${currentState.difficultyDistribution.challenging}</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 block">Analyze + Evaluate + Create</span>
+                  <span id="q-diff-challenging-val" class="text-xs text-slate-700 dark:text-slate-200 font-mono font-semibold mt-0.5 block">${diffStats.challenging} (${diffStats.chalCount})</span>
                 </div>
               </div>
             </div>
@@ -269,7 +368,7 @@ export function renderQuestioningStudioView() {
                 ${QUESTION_TYPES.map(t => {
                   const isSelected = (currentState.questionTypes || []).includes(t);
                   return `
-                    <button type="button" data-val="${t}" class="q-type-chip text-xs px-2.5 py-1 rounded-full border transition-all ${isSelected ? 'bg-amber-600 text-white border-amber-600 font-semibold' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'}">
+                    <button type="button" data-val="${t}" class="q-type-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${isSelected ? 'bg-amber-600 text-white border-amber-600 font-semibold' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'}">
                       ${isSelected ? '✓ ' : '+ '}${t}
                     </button>
                   `;
@@ -284,7 +383,7 @@ export function renderQuestioningStudioView() {
                 ${DISTRACTOR_QUALITIES.map(d => {
                   const isSelected = currentState.distractorQuality === d.id;
                   return `
-                    <button type="button" data-val="${d.id}" class="distractor-card p-2.5 text-left rounded-xl border transition-all ${isSelected ? 'border-amber-600 bg-amber-50/70 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 ring-2 ring-amber-500' : 'border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-650'}">
+                    <button type="button" data-val="${d.id}" class="distractor-card p-2.5 text-left rounded-xl border transition-all cursor-pointer ${isSelected ? 'border-amber-600 bg-amber-50/70 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 ring-2 ring-amber-500' : 'border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-650'}">
                       <div class="text-xs font-bold">${d.label}</div>
                       <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">${d.desc}</div>
                     </button>
@@ -378,7 +477,7 @@ export function renderQuestioningStudioView() {
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-hidden flex flex-col transition-colors">
             
             <!-- Panel Header with State Pill -->
-            <div class="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 ${getWorkspaceStateBadge(workspaceState)}
               </div>
@@ -386,17 +485,17 @@ export function renderQuestioningStudioView() {
               <!-- Tab Switcher (Segmented Capsule with Breathing Room) -->
               <div class="flex items-center p-1 bg-slate-100/90 dark:bg-slate-800/90 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xs gap-1">
                 ${generatedOutput ? `
-                  <button id="q-tab-output-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${workspaceState === 'output' || workspaceState === 'editing' ? 'bg-amber-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'}">
+                  <button id="q-tab-output-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${workspaceState === 'output' || workspaceState === 'editing' ? 'bg-amber-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'}">
                     Output
                   </button>
-                  <button id="q-tab-preview-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${workspaceState === 'preview' ? 'bg-amber-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'}">
+                  <button id="q-tab-preview-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${workspaceState === 'preview' ? 'bg-amber-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'}">
                     Prompt
                   </button>
                 ` : `
-                  <button id="q-toggle-edit-prompt-btn" class="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-750 border border-slate-200/80 dark:border-slate-700 rounded-lg shadow-2xs hover:bg-slate-50 transition-all">
+                  <button id="q-toggle-edit-prompt-btn" class="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-750 border border-slate-200/80 dark:border-slate-700 rounded-lg shadow-2xs hover:bg-slate-50 transition-all cursor-pointer">
                     ${isPromptEditable ? 'Done Editing' : 'Edit Prompt'}
                   </button>
-                  <button id="q-copy-prompt-btn" class="px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:text-amber-900 bg-amber-50 dark:bg-amber-950/60 rounded-lg hover:bg-amber-100 transition-all flex items-center gap-1.5">
+                  <button id="q-copy-prompt-btn" class="px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:text-amber-900 bg-amber-50 dark:bg-amber-950/60 rounded-lg hover:bg-amber-100 transition-all flex items-center gap-1.5 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                     </svg>
@@ -418,14 +517,14 @@ export function renderQuestioningStudioView() {
                   <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                   <span class="text-slate-600 dark:text-slate-300 truncate">AI Engine: <strong>${activeAi.name}</strong> <span class="font-mono text-[11px] text-slate-400">(${activeAi.model})</span> • <span class="text-amber-600 dark:text-amber-400 font-semibold">Ready</span></span>
                 </div>
-                <button type="button" id="q-switch-ai-engine-btn" class="text-amber-600 dark:text-amber-400 font-semibold hover:underline shrink-0 text-xs">
+                <button type="button" id="q-switch-ai-engine-btn" class="text-amber-600 dark:text-amber-400 font-semibold hover:underline shrink-0 text-xs cursor-pointer">
                   <span>Switch AI</span>
                 </button>
               </div>
 
               <!-- Main Generation Action Button -->
               <div class="flex items-center gap-2">
-                <button id="q-generate-output-btn" class="flex-1 py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-xs transition-colors shadow-xs flex items-center justify-center gap-2" ${workspaceState === 'generating' ? 'disabled' : ''}>
+                <button id="q-generate-output-btn" class="flex-1 py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-xs transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer" ${workspaceState === 'generating' ? 'disabled' : ''}>
                   ${workspaceState === 'generating' ? `
                     <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -442,8 +541,8 @@ export function renderQuestioningStudioView() {
               </div>
 
               <!-- Secondary Actions -->
-              <div class="flex items-center gap-2 pt-1">
-                <button id="q-save-template-btn" class="flex-1 py-2 px-3 text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 rounded-xl font-medium text-xs transition-colors flex items-center justify-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button id="q-save-template-btn" class="flex-1 min-w-[120px] py-2 px-3 text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 rounded-xl font-medium text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                   </svg>
@@ -451,19 +550,28 @@ export function renderQuestioningStudioView() {
                 </button>
 
                 ${activeGeneratedDesignId ? `
-                  <button id="q-open-canvas-btn" class="flex-1 py-2 px-3 text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800/60 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
+                  <button id="q-open-canvas-btn" class="flex-1 min-w-[110px] py-2 px-3 text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800/60 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                     </svg>
                     <span>Full Canvas</span>
                   </button>
                 ` : `
-                  <button id="q-refresh-prompt-btn" title="Re-compile prompt from form" class="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                  <button id="q-refresh-prompt-btn" title="Re-compile prompt from form" class="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
                   </button>
                 `}
+
+                ${generatedOutput ? `
+                  <button id="q-create-material-btn" class="w-full py-2 px-3 text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/50 hover:bg-violet-100 dark:hover:bg-violet-900/60 border border-violet-200 dark:border-violet-800/60 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer" title="Turn this question bank into a printable test paper or rubric in AI Output Studio">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                    </svg>
+                    <span>Create Material in Output Studio</span>
+                  </button>
+                ` : ''}
               </div>
 
             </div>
@@ -538,25 +646,28 @@ function renderQuestioningWorkspaceBody(state, prompt, output, activeAi) {
   }
 
   if (state === 'output') {
+    const reading = getInlineReadingAttrs();
     return `
       <div class="flex flex-col">
         <!-- Output Toolbar -->
-        <div class="px-4 py-2 bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-750 flex items-center justify-between text-xs">
+        <div class="px-4 py-2 bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-750 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-semibold text-slate-600 dark:text-slate-300">Generated Assessment Items</span>
-          <div class="flex items-center gap-1.5">
-            <button id="q-edit-output-btn" class="px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 rounded hover:bg-slate-200 transition-colors">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="q-edit-output-btn" class="px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
               Edit Markdown
             </button>
-            <button id="q-copy-output-btn" class="px-2 py-1 text-xs font-medium text-amber-700 dark:text-amber-400 hover:text-amber-900 rounded hover:bg-amber-50 transition-colors">
+            <button id="q-copy-output-btn" class="px-2 py-1 text-xs font-medium text-amber-700 dark:text-amber-400 hover:text-amber-900 rounded hover:bg-amber-50 dark:hover:bg-amber-950/60 transition-colors cursor-pointer">
               Copy
             </button>
-            <button id="q-export-output-btn" class="px-2 py-1 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded transition-colors">
+            <button id="q-export-output-btn" class="px-2 py-1 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded transition-colors cursor-pointer">
               Export File
             </button>
           </div>
         </div>
 
-        <div class="p-5 sm:p-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 max-h-[520px] overflow-y-auto prose-academic leading-relaxed">
+        ${renderInlineReadingBar('q')}
+
+        <div id="q-output-prose" class="p-5 sm:p-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 max-h-[520px] overflow-y-auto prose-academic leading-relaxed ${reading.classNames}" style="${reading.styleAttr}">
           ${renderMarkdownToHtml(output)}
         </div>
       </div>
@@ -621,14 +732,52 @@ function renderQuestioningWorkspaceBody(state, prompt, output, activeAi) {
 }
 
 export function setupQuestioningStudioListeners(container, navigateToWorkspace, showToast, openSettings) {
+  const applyAutoBalance = () => {
+    const total = parseInt(currentState.numQuestions, 10) || 10;
+    const levels = BLOOM_LEVELS.map(l => l.id);
+    const basePerLevel = Math.floor(total / levels.length);
+    const remainder = total % levels.length;
+
+    const newDist = {};
+    levels.forEach((lvl, i) => {
+      newDist[lvl] = basePerLevel + (i < remainder ? 1 : 0);
+    });
+    currentState.bloomsDistribution = newDist;
+    syncDifficultyFromBlooms(currentState);
+    container.innerHTML = renderQuestioningStudioView();
+    setupQuestioningStudioListeners(container, navigateToWorkspace, showToast, openSettings);
+    showToast(`Balanced ${total} questions evenly across 6 Bloom levels.`, 'success');
+  };
+
+  const updateDistributionIndicators = () => {
+    const diffStats = syncDifficultyFromBlooms(currentState);
+    const totalRequested = parseInt(currentState.numQuestions, 10) || 10;
+
+    const easyEl = container.querySelector('#q-diff-easy-val');
+    if (easyEl) easyEl.textContent = `${diffStats.easy} (${diffStats.easyCount})`;
+    const medEl = container.querySelector('#q-diff-medium-val');
+    if (medEl) medEl.textContent = `${diffStats.medium} (${diffStats.medCount})`;
+    const chalEl = container.querySelector('#q-diff-challenging-val');
+    if (chalEl) chalEl.textContent = `${diffStats.challenging} (${diffStats.chalCount})`;
+
+    const balanceWrap = container.querySelector('#q-balance-status-wrap');
+    if (balanceWrap) {
+      balanceWrap.innerHTML = renderBalancePillMarkup(diffStats.total, totalRequested);
+      balanceWrap.querySelector('#q-auto-balance-btn')?.addEventListener('click', applyAutoBalance);
+    }
+  };
+
   const updatePromptDisplay = () => {
     userEditedPrompt = null;
+    updateDistributionIndicators();
     const prompt = buildQuestioningStudioPrompt(currentState);
     const pre = container.querySelector('pre');
     if (pre) pre.textContent = prompt;
     const textarea = container.querySelector('#q-editable-prompt-text');
     if (textarea) textarea.value = prompt;
   };
+
+  setupInlineReadingBarListeners(container, 'q', () => generatedOutput, showToast);
 
   // Tab buttons: Prompt vs Output
   container.querySelector('#q-tab-preview-btn')?.addEventListener('click', () => {
@@ -699,6 +848,29 @@ export function setupQuestioningStudioListeners(container, navigateToWorkspace, 
     if (activeGeneratedDesignId) {
       navigateToWorkspace(activeGeneratedDesignId);
     }
+  });
+
+  // Create Assessment Material directly in AI Output Studio
+  container.querySelector('#q-create-material-btn')?.addEventListener('click', () => {
+    const saved = activeGeneratedDesignId ? store.getDesignById?.(activeGeneratedDesignId) : null;
+    const designPayload = saved || {
+      id: activeGeneratedDesignId,
+      title: `Questioning Bank: ${currentState.topic || 'Curriculum Assessment'}`,
+      subject: currentState.subject,
+      educationalLevel: currentState.educationalLevel,
+      gradeLevel: currentState.gradeLevel,
+      topic: currentState.topic,
+      competency: currentState.competency,
+      output: generatedOutput,
+      config: JSON.parse(JSON.stringify(currentState))
+    };
+    preloadDesignIntoOutputStudio(designPayload, {
+      categoryId: 'assessment',
+      typeId: 'test-paper',
+      purpose: 'Printable Test Paper, Answer Key & Cognitive Alignment'
+    });
+    showToast('Preloaded questioning matrix into AI Output Studio!', 'success');
+    navigateToWorkspace('ai-output-studio');
   });
 
   // Switch Active AI Engine
@@ -785,20 +957,20 @@ export function setupQuestioningStudioListeners(container, navigateToWorkspace, 
   });
 
   // Auto-Balance Button
-  container.querySelector('#q-auto-balance-btn')?.addEventListener('click', () => {
-    const total = parseInt(currentState.numQuestions, 10) || 10;
-    const levels = BLOOM_LEVELS.map(l => l.id);
-    const basePerLevel = Math.floor(total / levels.length);
-    const remainder = total % levels.length;
+  container.querySelector('#q-auto-balance-btn')?.addEventListener('click', applyAutoBalance);
 
-    const newDist = {};
-    levels.forEach((lvl, i) => {
-      newDist[lvl] = basePerLevel + (i < remainder ? 1 : 0);
+  // Quick Cognitive Difficulty Presets
+  container.querySelectorAll('#q-difficulty-presets-bar .q-diff-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const presetId = btn.getAttribute('data-diff-preset');
+      const total = parseInt(currentState.numQuestions, 10) || 10;
+      currentState.bloomsDistribution = allocateBloomsByPreset(total, presetId);
+      syncDifficultyFromBlooms(currentState);
+      container.innerHTML = renderQuestioningStudioView();
+      setupQuestioningStudioListeners(container, navigateToWorkspace, showToast, openSettings);
+      const label = presetId === 'scaffolded' ? 'Scaffolded' : presetId === 'rigor' ? 'Rigor-Heavy' : 'Balanced';
+      showToast(`Applied ${label} cognitive distribution across ${total} questions.`, 'success');
     });
-    currentState.bloomsDistribution = newDist;
-    container.innerHTML = renderQuestioningStudioView();
-    setupQuestioningStudioListeners(container, navigateToWorkspace, showToast, openSettings);
-    showToast(`Balanced ${total} questions evenly across 6 Bloom levels.`, 'success');
   });
 
   // Steppers for Bloom Levels (In-place numeric adjustment)
@@ -850,7 +1022,7 @@ export function setupQuestioningStudioListeners(container, navigateToWorkspace, 
       }
       const isSelected = (currentState.questionTypes || []).includes(val);
       btn.textContent = `${isSelected ? '✓ ' : '+ '}${val}`;
-      btn.className = `q-type-chip text-xs px-2.5 py-1 rounded-full border transition-all ${
+      btn.className = `q-type-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
         isSelected
           ? 'bg-amber-600 text-white border-amber-600 font-semibold'
           : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
@@ -866,7 +1038,7 @@ export function setupQuestioningStudioListeners(container, navigateToWorkspace, 
       currentState.distractorQuality = btn.getAttribute('data-val');
       container.querySelectorAll('#q-distractor-group .distractor-card').forEach(b => {
         const isCurrent = b === btn;
-        b.className = `distractor-card p-2.5 text-left rounded-xl border transition-all ${
+        b.className = `distractor-card p-2.5 text-left rounded-xl border transition-all cursor-pointer ${
           isCurrent
             ? 'border-amber-600 bg-amber-50/70 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 ring-2 ring-amber-500'
             : 'border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-650'

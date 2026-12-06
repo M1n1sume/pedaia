@@ -55,8 +55,10 @@ export function renderInclusiveSupportsPanel(state, prefix = 'ctx') {
       <!-- Collapsible Header Bar -->
       <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer select-none" id="${prefix}-inc-toggle-header" role="button" tabindex="0" aria-expanded="${isExpanded}">
         <div class="flex items-start sm:items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-indigo-600 text-white flex items-center justify-center text-base shadow-xs shrink-0">
-            🌈
+          <div class="w-9 h-9 rounded-xl bg-teal-600 dark:bg-teal-600 text-white flex items-center justify-center shadow-xs shrink-0" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm-6.5 5.25h13m-9.5 0l1 9.75m4-9.75l1 9.75m-5-5h4" />
+            </svg>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
@@ -73,11 +75,11 @@ export function renderInclusiveSupportsPanel(state, prefix = 'ctx') {
 
         <div class="flex items-center gap-2 shrink-0">
           ${selectedCount > 0 ? `
-            <button type="button" id="${prefix}-inc-clear-btn" class="px-2.5 py-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            <button type="button" id="${prefix}-inc-clear-btn" class="px-2.5 py-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
               Clear
             </button>
           ` : ''}
-          <button type="button" id="${prefix}-inc-expand-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-teal-200 dark:border-teal-800 bg-teal-50/80 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-colors flex items-center gap-1.5">
+          <button type="button" id="${prefix}-inc-expand-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-teal-200 dark:border-teal-800 bg-teal-50/80 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-colors flex items-center gap-1.5 cursor-pointer">
             <span>${isExpanded ? 'Hide Options' : 'Customize Supports'}</span>
             <svg class="w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -107,8 +109,9 @@ export function renderInclusiveSupportsPanel(state, prefix = 'ctx') {
             <strong>Universal Design Principle:</strong> Combine any supports below to design flexible instruction that benefits both students with additional learning needs and students with varied strengths, preferences, and paces.
           </div>
           <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-            <button type="button" id="${prefix}-inc-save-preset-btn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-50 transition-colors cursor-pointer">
-              💾 Save Config
+            <button type="button" id="${prefix}-inc-save-preset-btn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors cursor-pointer inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
+              <span>Save Config</span>
             </button>
             <button type="button" id="${prefix}-inc-set-default-btn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-teal-600 hover:bg-teal-700 text-white transition-colors cursor-pointer" title="Reuse this inclusive setup automatically across studios">
               ✓ Use Across Studios
@@ -123,8 +126,9 @@ export function renderInclusiveSupportsPanel(state, prefix = 'ctx') {
             <div class="flex flex-wrap gap-1.5">
               ${savedPresets.map(p => `
                 <div class="inline-flex items-center rounded-full border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-850 overflow-hidden shadow-2xs">
-                  <button type="button" class="inc-load-saved-btn px-2.5 py-1 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors cursor-pointer" data-preset-id="${escapeHtml(p.id)}">
-                    ⭐ ${escapeHtml(p.name)}
+                  <button type="button" class="inc-load-saved-btn px-2.5 py-1 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors cursor-pointer inline-flex items-center gap-1" data-preset-id="${escapeHtml(p.id)}">
+                    <svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" /></svg>
+                    <span>${escapeHtml(p.name)}</span>
                   </button>
                   <button type="button" class="inc-delete-saved-btn px-1.5 py-1 text-[10px] text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-l border-slate-200 dark:border-slate-700 cursor-pointer" data-preset-id="${escapeHtml(p.id)}" title="Delete saved configuration">
                     ✕
@@ -137,9 +141,9 @@ export function renderInclusiveSupportsPanel(state, prefix = 'ctx') {
 
         <!-- Quick Starter Combinations -->
         <div class="space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="block text-xs font-bold text-slate-800 dark:text-slate-200">Quick Starter Combinations (Customizable)</label>
-            <span class="text-[10.5px] text-slate-400">Click to apply, then tailor any option below</span>
+            <span class="text-[10.5px] text-slate-500 dark:text-slate-400">Click to apply, then tailor any option below</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             ${INCLUSIVE_QUICK_PRESETS.map(preset => {

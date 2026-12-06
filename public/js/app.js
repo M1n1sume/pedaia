@@ -280,6 +280,21 @@ function renderCurrentView() {
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
+  const studioNavigate = (routeOrId, param = null) => {
+    if (
+      routeOrId === 'ai-output-studio' ||
+      routeOrId === 'output-studio' ||
+      routeOrId === 'workspace' ||
+      routeOrId === 'designs' ||
+      routeOrId === 'settings' ||
+      routeOrId === 'dashboard'
+    ) {
+      navigateTo(routeOrId, param);
+    } else {
+      navigateTo('workspace', routeOrId);
+    }
+  };
+
   try {
     switch (currentRoute) {
       case 'dashboard':
@@ -288,19 +303,19 @@ function renderCurrentView() {
         break;
       case 'lesson-planning':
         container.innerHTML = renderLessonPlannerView();
-        setupLessonPlannerListeners(container, (id) => navigateTo('workspace', id), showToast, () => navigateTo('settings'));
+        setupLessonPlannerListeners(container, studioNavigate, showToast, () => navigateTo('settings'));
         break;
       case 'activity-design':
         container.innerHTML = renderActivityDesignerView();
-        setupActivityDesignerListeners(container, (id) => navigateTo('workspace', id), showToast, () => navigateTo('settings'));
+        setupActivityDesignerListeners(container, studioNavigate, showToast, () => navigateTo('settings'));
         break;
       case 'questioning':
         container.innerHTML = renderQuestioningStudioView();
-        setupQuestioningStudioListeners(container, (id) => navigateTo('workspace', id), showToast, () => navigateTo('settings'));
+        setupQuestioningStudioListeners(container, studioNavigate, showToast, () => navigateTo('settings'));
         break;
       case 'differentiation':
         container.innerHTML = renderDifferentiationStudioView();
-        setupDifferentiationStudioListeners(container, (id) => navigateTo('workspace', id), showToast, () => navigateTo('settings'));
+        setupDifferentiationStudioListeners(container, studioNavigate, showToast, () => navigateTo('settings'));
         break;
       case 'ai-output-studio':
       case 'output-studio':

@@ -1,5 +1,11 @@
 // PEDAIA Module 4: AI Differentiation Studio with Custom Profiles, Tiered Outputs & 5-State Workspace
-import { renderGlobalContextForm, setupGlobalContextListeners } from './sharedContext.js';
+import {
+  renderGlobalContextForm,
+  setupGlobalContextListeners,
+  getInlineReadingAttrs,
+  renderInlineReadingBar,
+  setupInlineReadingBarListeners
+} from './sharedContext.js';
 import { buildDifferentiationStudioPrompt } from '../promptEngine.js';
 import { store } from '../state.js';
 import { aiService } from '../aiService.js';
@@ -7,6 +13,7 @@ import { openUniversalImportModal } from '../importUtils.js';
 import { openUniversalExportModal, renderMarkdownToHtml } from '../exportUtils.js';
 import { openAiSwitcherModal } from './aiSwitcherModal.js';
 import { renderTabGuideBanner } from './userManualModal.js';
+import { preloadDesignIntoOutputStudio } from './aiOutputStudio.js';
 
 export const DIFFERENTIATION_FOCUS_AREAS = [
   'Learning Readiness',
@@ -133,7 +140,7 @@ export function renderDifferentiationStudioView() {
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="diff-reset-btn" class="px-3.5 py-1.5 pedaia-label text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-colors flex items-center gap-1.5">
+          <button id="diff-reset-btn" class="px-3.5 py-1.5 pedaia-label text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer">
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -158,9 +165,9 @@ export function renderDifferentiationStudioView() {
           <!-- Section 2: Pedagogical Differentiation Architecture -->
           <div class="space-y-6 bg-white dark:bg-slate-900 p-6 sm:p-7 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs transition-colors">
             
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/60 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-2xs">
+                <div class="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/60 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-2xs shrink-0">
                   <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
@@ -170,7 +177,7 @@ export function renderDifferentiationStudioView() {
                   <p class="pedaia-helper text-slate-500 dark:text-slate-400">Non-negotiable core standard with multi-tiered pathways</p>
                 </div>
               </div>
-              <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">Step 2 of 3</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold shrink-0">Step 2 of 3</span>
             </div>
 
             <!-- Essential Common Learning Objective -->
@@ -187,12 +194,12 @@ export function renderDifferentiationStudioView() {
 
             <!-- Custom Learner Profiles / Groups Builder -->
             <div class="space-y-3">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <label class="pedaia-label text-slate-700 dark:text-slate-300">Designated Learner Profiles & Groups</label>
                   <p class="text-[11px] text-slate-500 dark:text-slate-400">Define asset-based strengths and accommodations (strictly non-PII)</p>
                 </div>
-                <button type="button" id="diff-add-profile-btn" class="px-2.5 py-1 text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950 hover:bg-purple-100 border border-purple-200 dark:border-purple-800 rounded-lg transition-colors flex items-center gap-1">
+                <button type="button" id="diff-add-profile-btn" class="px-2.5 py-1 text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950 hover:bg-purple-100 border border-purple-200 dark:border-purple-800 rounded-lg transition-colors flex items-center gap-1 cursor-pointer shrink-0">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                   <span>Add Group Profile</span>
                 </button>
@@ -201,11 +208,16 @@ export function renderDifferentiationStudioView() {
               <!-- Quick-Add Non-Labeling Instructional Pathway Presets -->
               <div class="flex flex-wrap items-center gap-1.5" id="diff-preset-profiles-bar">
                 <span class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 mr-1">Quick-Add Pathway:</span>
-                ${DEFAULT_LEARNER_PROFILES.map(p => `
-                  <button type="button" data-preset-profile-id="${p.id}" class="diff-add-preset-profile-btn text-[11px] px-2 py-0.5 rounded-full border border-purple-200/80 dark:border-purple-800/70 bg-purple-50/50 dark:bg-purple-950/30 text-purple-800 dark:text-purple-200 hover:bg-purple-100 dark:hover:bg-purple-900/50 transition-colors cursor-pointer" title="${escapeHtml(p.desc)}">
-                    + ${escapeHtml(p.name)}
-                  </button>
-                `).join('')}
+                ${DEFAULT_LEARNER_PROFILES.map(p => {
+                  const isAdded = (currentState.customLearnerProfiles || []).some(
+                    cp => (cp.name || '').trim().toLowerCase() === p.name.trim().toLowerCase()
+                  );
+                  return `
+                    <button type="button" data-preset-profile-id="${p.id}" aria-pressed="${isAdded}" class="diff-add-preset-profile-btn text-[11px] px-2.5 py-0.5 rounded-full border transition-colors cursor-pointer ${isAdded ? 'bg-purple-600 text-white border-purple-600 font-semibold' : 'border-purple-200/80 dark:border-purple-800/70 bg-purple-50/50 dark:bg-purple-950/30 text-purple-800 dark:text-purple-200 hover:bg-purple-100 dark:hover:bg-purple-900/50'}" title="${escapeHtml(isAdded ? `${p.name} is already added below` : p.desc)}">
+                      ${isAdded ? '✓ ' : '+ '}${escapeHtml(p.name)}
+                    </button>
+                  `;
+                }).join('')}
               </div>
 
               <!-- Profile Cards List -->
@@ -214,7 +226,7 @@ export function renderDifferentiationStudioView() {
                   <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-750 bg-slate-50/60 dark:bg-slate-850/60 shadow-2xs space-y-1.5" data-idx="${idx}">
                     <div class="flex items-center justify-between gap-2">
                       <input type="text" class="profile-name-input text-xs font-bold text-slate-900 dark:text-white bg-transparent border-0 border-b border-transparent focus:border-purple-500 focus:outline-none p-0.5 flex-1" value="${escapeHtml(prof.name)}" placeholder="Group name (e.g. Tier 1 Support)...">
-                      <button type="button" class="profile-remove-btn text-slate-400 hover:text-rose-600 p-1 rounded" data-idx="${idx}" title="Remove Profile">
+                      <button type="button" class="profile-remove-btn text-slate-400 hover:text-rose-600 p-1 rounded cursor-pointer" data-idx="${idx}" title="Remove Profile">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                       </button>
                     </div>
@@ -231,7 +243,7 @@ export function renderDifferentiationStudioView() {
                 ${DIFFERENTIATION_FOCUS_AREAS.map(f => {
                   const isSelected = (currentState.differentiationFocus || []).includes(f);
                   return `
-                    <button type="button" data-val="${f}" class="focus-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${isSelected ? 'bg-indigo-600 text-white border-indigo-600 font-semibold' : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'}">
+                    <button type="button" data-val="${f}" class="focus-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${isSelected ? 'bg-purple-600 text-white border-purple-600 font-semibold' : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'}">
                       ${isSelected ? '✓ ' : '+ '}${f}
                     </button>
                   `;
@@ -265,7 +277,7 @@ export function renderDifferentiationStudioView() {
                 ${ADAPTATION_STRATEGIES.map(s => {
                   const isSelected = (currentState.adaptationStrategies || []).includes(s);
                   return `
-                    <button type="button" data-val="${s}" class="strategy-chip text-xs px-2.5 py-1 rounded-full border transition-all ${isSelected ? 'bg-purple-600 text-white border-purple-600 font-semibold' : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'}">
+                    <button type="button" data-val="${s}" class="strategy-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${isSelected ? 'bg-purple-600 text-white border-purple-600 font-semibold' : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'}">
                       ${isSelected ? '✓ ' : '+ '}${s}
                     </button>
                   `;
@@ -274,15 +286,19 @@ export function renderDifferentiationStudioView() {
             </div>
 
             <!-- Before-and-After Pedagogical Comparison Toggle -->
-            <label class="flex items-center justify-between p-3 rounded-xl border border-purple-100 dark:border-purple-900/60 bg-purple-50/30 dark:bg-purple-950/20 cursor-pointer">
-              <div class="flex items-center gap-2">
-                <span class="text-base">⚖️</span>
+            <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-purple-100 dark:border-purple-900/60 bg-purple-50/30 dark:bg-purple-950/20 cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950/80 border border-purple-200/80 dark:border-purple-800/70 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+                  </svg>
+                </span>
                 <div>
                   <span class="text-xs font-bold text-slate-900 dark:text-white block">Generate Before-and-After Pedagogical Comparison</span>
                   <span class="text-[11px] text-slate-500 dark:text-slate-400">Shows universal baseline task vs. tiered differentiated plan</span>
                 </div>
               </div>
-              <input type="checkbox" id="diff-includeBeforeAfter" class="rounded text-purple-600 focus:ring-purple-500" ${currentState.includeBeforeAfter ? 'checked' : ''}>
+              <input type="checkbox" id="diff-includeBeforeAfter" class="rounded text-purple-600 focus:ring-purple-500 shrink-0" ${currentState.includeBeforeAfter ? 'checked' : ''}>
             </label>
 
           </div>
@@ -328,7 +344,7 @@ export function renderDifferentiationStudioView() {
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-hidden flex flex-col transition-colors">
             
             <!-- Panel Header with State Pill -->
-            <div class="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 ${getDiffWorkspaceBadge(workspaceState)}
               </div>
@@ -336,17 +352,17 @@ export function renderDifferentiationStudioView() {
               <!-- Tab Switcher (Segmented Capsule with Breathing Room) -->
               <div class="flex items-center p-1 bg-slate-100/90 dark:bg-slate-800/90 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xs gap-1">
                 ${generatedOutput ? `
-                  <button id="diff-tab-output-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${workspaceState === 'output' || workspaceState === 'editing' ? 'bg-purple-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'}">
+                  <button id="diff-tab-output-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${workspaceState === 'output' || workspaceState === 'editing' ? 'bg-purple-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'}">
                     Output
                   </button>
-                  <button id="diff-tab-preview-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${workspaceState === 'preview' ? 'bg-purple-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'}">
+                  <button id="diff-tab-preview-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${workspaceState === 'preview' ? 'bg-purple-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'}">
                     Prompt
                   </button>
                 ` : `
-                  <button id="diff-toggle-edit-prompt-btn" class="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-lg shadow-2xs hover:bg-slate-50 transition-all">
+                  <button id="diff-toggle-edit-prompt-btn" class="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-lg shadow-2xs hover:bg-slate-50 transition-all cursor-pointer">
                     ${isPromptEditable ? 'Done Editing' : 'Edit Prompt'}
                   </button>
-                  <button id="diff-copy-prompt-btn" class="px-3 py-1.5 text-xs font-semibold text-purple-700 dark:text-purple-400 hover:text-purple-900 bg-purple-50 dark:bg-purple-950/60 rounded-lg hover:bg-purple-100 transition-all flex items-center gap-1.5">
+                  <button id="diff-copy-prompt-btn" class="px-3 py-1.5 text-xs font-semibold text-purple-700 dark:text-purple-400 hover:text-purple-900 bg-purple-50 dark:bg-purple-950/60 rounded-lg hover:bg-purple-100 transition-all flex items-center gap-1.5 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                     </svg>
@@ -368,14 +384,14 @@ export function renderDifferentiationStudioView() {
                   <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                   <span class="text-slate-600 dark:text-slate-300 truncate">AI Engine: <strong>${activeAi.name}</strong> <span class="font-mono text-[11px] text-slate-400">(${activeAi.model})</span> • <span class="text-purple-600 dark:text-purple-400 font-semibold">Ready</span></span>
                 </div>
-                <button type="button" id="diff-switch-ai-engine-btn" class="text-purple-600 dark:text-purple-400 font-semibold hover:underline shrink-0 text-xs">
+                <button type="button" id="diff-switch-ai-engine-btn" class="text-purple-600 dark:text-purple-400 font-semibold hover:underline shrink-0 text-xs cursor-pointer">
                   <span>Switch AI</span>
                 </button>
               </div>
 
               <!-- Main Generation Action Button -->
               <div class="flex items-center gap-2">
-                <button id="diff-generate-output-btn" class="flex-1 py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold text-xs transition-colors shadow-xs flex items-center justify-center gap-2" ${workspaceState === 'generating' ? 'disabled' : ''}>
+                <button id="diff-generate-output-btn" class="flex-1 py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold text-xs transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer" ${workspaceState === 'generating' ? 'disabled' : ''}>
                   ${workspaceState === 'generating' ? `
                     <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -392,8 +408,8 @@ export function renderDifferentiationStudioView() {
               </div>
 
               <!-- Secondary Actions -->
-              <div class="flex items-center gap-2 pt-1">
-                <button id="diff-save-template-btn" class="flex-1 py-2 px-3 text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 rounded-xl font-medium text-xs transition-colors flex items-center justify-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button id="diff-save-template-btn" class="flex-1 min-w-[120px] py-2 px-3 text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 rounded-xl font-medium text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                   </svg>
@@ -401,19 +417,28 @@ export function renderDifferentiationStudioView() {
                 </button>
 
                 ${activeGeneratedDesignId ? `
-                  <button id="diff-open-canvas-btn" class="flex-1 py-2 px-3 text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 border border-purple-200 dark:border-purple-800/60 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
+                  <button id="diff-open-canvas-btn" class="flex-1 min-w-[110px] py-2 px-3 text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 border border-purple-200 dark:border-purple-800/60 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                     </svg>
                     <span>Full Canvas</span>
                   </button>
                 ` : `
-                  <button id="diff-refresh-prompt-btn" title="Re-compile prompt from inputs" class="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white rounded-xl hover:bg-slate-100 transition-colors">
+                  <button id="diff-refresh-prompt-btn" title="Re-compile prompt from inputs" class="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white rounded-xl hover:bg-slate-100 transition-colors cursor-pointer">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
                   </button>
                 `}
+
+                ${generatedOutput ? `
+                  <button id="diff-create-material-btn" class="w-full py-2 px-3 text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/50 hover:bg-violet-100 dark:hover:bg-violet-900/60 border border-violet-200 dark:border-violet-800/60 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer" title="Turn this differentiated plan into a Choice-Board Worksheet or accessible handout in AI Output Studio">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                    </svg>
+                    <span>Create Material in Output Studio</span>
+                  </button>
+                ` : ''}
               </div>
 
             </div>
@@ -488,25 +513,28 @@ function renderDiffWorkspaceBody(state, prompt, output, activeAi) {
   }
 
   if (state === 'output') {
+    const reading = getInlineReadingAttrs();
     return `
       <div class="flex flex-col">
         <!-- Output Toolbar -->
-        <div class="px-4 py-2 bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-750 flex items-center justify-between text-xs">
+        <div class="px-4 py-2 bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-750 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-semibold text-slate-600 dark:text-slate-300">Generated Tiered Plan</span>
-          <div class="flex items-center gap-1.5">
-            <button id="diff-edit-output-btn" class="px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 rounded hover:bg-slate-200 transition-colors">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="diff-edit-output-btn" class="px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
               Edit Markdown
             </button>
-            <button id="diff-copy-output-btn" class="px-2 py-1 text-xs font-medium text-purple-700 dark:text-purple-400 hover:text-purple-900 rounded hover:bg-purple-50 transition-colors">
+            <button id="diff-copy-output-btn" class="px-2 py-1 text-xs font-medium text-purple-700 dark:text-purple-400 hover:text-purple-900 rounded hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer">
               Copy
             </button>
-            <button id="diff-export-output-btn" class="px-2 py-1 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded transition-colors">
+            <button id="diff-export-output-btn" class="px-2 py-1 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded transition-colors cursor-pointer">
               Export File
             </button>
           </div>
         </div>
 
-        <div class="p-5 sm:p-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 max-h-[520px] overflow-y-auto prose-academic leading-relaxed">
+        ${renderInlineReadingBar('diff')}
+
+        <div id="diff-output-prose" class="p-5 sm:p-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 max-h-[520px] overflow-y-auto prose-academic leading-relaxed ${reading.classNames}" style="${reading.styleAttr}">
           ${renderMarkdownToHtml(output)}
         </div>
       </div>
@@ -580,6 +608,8 @@ export function setupDifferentiationStudioListeners(container, navigateToWorkspa
     if (textarea) textarea.value = prompt;
   };
 
+  setupInlineReadingBarListeners(container, 'diff', () => generatedOutput, showToast);
+
   // Tab buttons: Prompt vs Output
   container.querySelector('#diff-tab-preview-btn')?.addEventListener('click', () => {
     workspaceState = 'preview';
@@ -649,6 +679,29 @@ export function setupDifferentiationStudioListeners(container, navigateToWorkspa
     if (activeGeneratedDesignId) {
       navigateToWorkspace(activeGeneratedDesignId);
     }
+  });
+
+  // Create Differentiated Worksheet directly in AI Output Studio
+  container.querySelector('#diff-create-material-btn')?.addEventListener('click', () => {
+    const saved = activeGeneratedDesignId ? store.getDesignById?.(activeGeneratedDesignId) : null;
+    const designPayload = saved || {
+      id: activeGeneratedDesignId,
+      title: `Differentiation Plan: ${currentState.topic || 'Curriculum Differentiation'}`,
+      subject: currentState.subject,
+      educationalLevel: currentState.educationalLevel,
+      gradeLevel: currentState.gradeLevel,
+      topic: currentState.topic,
+      competency: currentState.competency,
+      output: generatedOutput,
+      config: JSON.parse(JSON.stringify(currentState))
+    };
+    preloadDesignIntoOutputStudio(designPayload, {
+      categoryId: 'worksheet',
+      typeId: 'choice-board-worksheet',
+      purpose: 'Differentiated Multi-Tiered Student Handout & Choice Board'
+    });
+    showToast('Preloaded differentiation plan into AI Output Studio!', 'success');
+    navigateToWorkspace('ai-output-studio');
   });
 
   // Switch Active AI Engine
@@ -737,7 +790,9 @@ export function setupDifferentiationStudioListeners(container, navigateToWorkspa
       const id = btn.getAttribute('data-preset-profile-id');
       const preset = DEFAULT_LEARNER_PROFILES.find(p => p.id === id);
       if (!preset) return;
-      const already = (currentState.customLearnerProfiles || []).some(p => p.name === preset.name);
+      const already = (currentState.customLearnerProfiles || []).some(
+        p => (p.name || '').trim().toLowerCase() === preset.name.trim().toLowerCase()
+      );
       if (already) {
         showToast(`"${preset.name}" is already in your pathway list.`, 'info');
         return;
@@ -764,7 +819,7 @@ export function setupDifferentiationStudioListeners(container, navigateToWorkspa
       btn.textContent = `${isSelected ? '✓ ' : '+ '}${val}`;
       btn.className = `focus-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
         isSelected
-          ? 'bg-indigo-600 text-white border-indigo-600 font-semibold'
+          ? 'bg-purple-600 text-white border-purple-600 font-semibold'
           : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
       }`;
       updatePromptDisplay();
@@ -838,7 +893,7 @@ export function setupDifferentiationStudioListeners(container, navigateToWorkspa
       }
       const isSelected = (currentState.adaptationStrategies || []).includes(val);
       btn.textContent = `${isSelected ? '✓ ' : '+ '}${val}`;
-      btn.className = `strategy-chip text-xs px-2.5 py-1 rounded-full border transition-all ${
+      btn.className = `strategy-chip text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
         isSelected
           ? 'bg-purple-600 text-white border-purple-600 font-semibold'
           : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
