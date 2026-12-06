@@ -8,6 +8,16 @@ package-lock.json
 *.key
 *.pem
 id_temp*
+*_credentials.txt
+*credentials*.txt
+
+# Local development scratch scripts & temporary data
+scratch/
+data/sessions.json
+data/users.json
+data/audit.json
+data/activity_logs.json
+data/email_notifications.json
 
 # Large binaries & executable tools
 cloudflared.exe

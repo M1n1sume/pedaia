@@ -207,7 +207,7 @@ export function renderQuestioningStudioView() {
                       <span>Balanced (${currentDistSum}/${totalRequested})</span>
                     </span>
                   ` : `
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 animate-pulse">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                       <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                       <span>Mismatch: ${currentDistSum} of ${totalRequested}</span>
                     </span>
@@ -415,7 +415,7 @@ export function renderQuestioningStudioView() {
               <!-- Active AI Engine Indicator & Quick Switcher -->
               <div class="flex items-center justify-between text-xs py-1.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80">
                 <div class="flex items-center gap-1.5 truncate">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                   <span class="text-slate-600 dark:text-slate-300 truncate">AI Engine: <strong>${activeAi.name}</strong> <span class="font-mono text-[11px] text-slate-400">(${activeAi.model})</span> • <span class="text-amber-600 dark:text-amber-400 font-semibold">Ready</span></span>
                 </div>
                 <button type="button" id="q-switch-ai-engine-btn" class="text-amber-600 dark:text-amber-400 font-semibold hover:underline shrink-0 text-xs">

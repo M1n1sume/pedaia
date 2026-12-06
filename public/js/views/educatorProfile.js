@@ -214,7 +214,7 @@ export function renderLockedProfileView() {
             </div>
             
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 shadow-2xs">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
               <span>Account Authentication Required</span>
             </span>
           </div>

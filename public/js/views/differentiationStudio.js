@@ -365,7 +365,7 @@ export function renderDifferentiationStudioView() {
               <!-- Active AI Engine Indicator & Quick Switcher -->
               <div class="flex items-center justify-between text-xs py-1.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80">
                 <div class="flex items-center gap-1.5 truncate">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                   <span class="text-slate-600 dark:text-slate-300 truncate">AI Engine: <strong>${activeAi.name}</strong> <span class="font-mono text-[11px] text-slate-400">(${activeAi.model})</span> • <span class="text-purple-600 dark:text-purple-400 font-semibold">Ready</span></span>
                 </div>
                 <button type="button" id="diff-switch-ai-engine-btn" class="text-purple-600 dark:text-purple-400 font-semibold hover:underline shrink-0 text-xs">

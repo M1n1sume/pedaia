@@ -495,7 +495,7 @@ export function renderOutputWorkspaceView() {
               <!-- Active AI Engine Pill -->
               <div class="flex items-center justify-between text-[11px] py-1.5 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <div class="flex items-center gap-1.5 truncate">
-                  <span class="w-2 h-2 rounded-full ${activeAi.isConfigured ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'} shrink-0"></span>
+                  <span class="w-2 h-2 rounded-full ${activeAi.isConfigured ? 'bg-emerald-500' : 'bg-amber-500'} shrink-0"></span>
                   <span class="text-slate-600 dark:text-slate-300 truncate">Engine: <strong>${activeAi.name}</strong> <span class="font-mono text-[10px] text-slate-400">(${activeAi.model})</span></span>
                 </div>
                 <button type="button" id="ws-change-ai-engine-btn" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline shrink-0 text-[10px]">Switch AI</button>

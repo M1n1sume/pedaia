@@ -147,7 +147,7 @@ function renderAiProvidersSettings({ activeProvider, activeProviderId, activeApi
   const hasCustomKey = aiService.hasCustomKey(activeProvider.id);
   let accurateStateLabel = 'Ready (Built-in AI Active)';
   let accurateBadgeColor = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300';
-  let accurateDotColor = 'bg-emerald-500 animate-pulse';
+  let accurateDotColor = 'bg-emerald-500';
 
   if (activeProvider.id === 'ollama' || activeProvider.id === 'lmstudio') {
     accurateStateLabel = 'Local Server Configured (Offline)';
@@ -703,7 +703,7 @@ function renderImportExportSettings() {
       <div class="p-4 rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-2">
         <div class="flex items-center justify-between text-xs font-bold text-emerald-950 dark:text-emerald-200">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
             <span>Multi-Tier Permanent Vault Health</span>
           </div>
           <span class="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">IndexedDB + Local Vault + Server Auto-Sync</span>
@@ -948,7 +948,7 @@ function renderLmsSettings({ settings }) {
             </div>
           </div>
           <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             ${canvas.token ? 'Live Token Configured' : 'Ready (Studio Package Mode)'}
           </span>
         </div>
@@ -989,7 +989,7 @@ function renderLmsSettings({ settings }) {
             </div>
           </div>
           <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             1-Click Share Ready
           </span>
         </div>

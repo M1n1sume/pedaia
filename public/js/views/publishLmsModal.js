@@ -67,7 +67,7 @@ export function openPublishLmsModal(design, showToast, openSettings) {
           </div>
 
           <div class="text-[11px] text-slate-400 flex items-center gap-1.5 pb-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>Zero Setup Ready</span>
           </div>
         </div>

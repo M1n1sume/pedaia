@@ -797,7 +797,7 @@ export function renderAiOutputStudioView() {
         <div>
           <div class="flex items-center gap-2 mb-1">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-50 dark:bg-violet-950/80 border border-violet-200 dark:border-violet-800 text-violet-700 dark:text-violet-300 text-xs font-semibold">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
               <span>AI Output Studio</span>
             </span>
             <span class="text-xs text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">Deliverable Creation Workspace • Multi-Format Engine</span>
@@ -1312,7 +1312,7 @@ function renderCreatorWorkspaceView(activeCat, savedOutputs = []) {
               <!-- AI Synthesis Readiness Badge -->
               <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-800/60 text-xs">
                 <div class="flex items-center gap-2 mb-1">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                   <span class="font-bold text-indigo-950 dark:text-indigo-200">Custom Design Synthesis Ready</span>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400">
@@ -1420,6 +1420,7 @@ function renderActiveOutputWorkspace(output) {
   const isDiagram = output.category === 'diagram';
   const isFlashcards = output.category === 'flashcards';
   const isAssessment = output.category === 'assessment';
+  const isBanner = output.category === 'banner';
   const isPromptTab = activeStudioState.workspaceTab === 'prompt';
 
   return `
@@ -1468,7 +1469,7 @@ function renderActiveOutputWorkspace(output) {
             </button>
           ` : ''}
 
-          ${isPoster || isDiagram ? `
+          ${isPoster || isDiagram || isBanner ? `
             <button id="export-pdf-poster-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z" /></svg>
               <span>High-Res Poster Print (PDF)</span>
@@ -1582,7 +1583,8 @@ function renderActiveOutputWorkspace(output) {
           ${isDiagram ? renderDiagramWorkspace(output) : ''}
           ${isFlashcards ? renderFlashcardsWorkspace(output) : ''}
           ${isAssessment ? renderAssessmentWorkspace(output) : ''}
-          ${!isPresentation && !isPoster && !isWorksheet && !isDiagram && !isFlashcards && !isAssessment ? renderGenericWorkspace(output) : ''}
+          ${isBanner ? renderBannerWorkspace(output) : ''}
+          ${!isPresentation && !isPoster && !isWorksheet && !isDiagram && !isFlashcards && !isAssessment && !isBanner ? renderGenericWorkspace(output) : ''}
         `}
       </div>`;
       })()}
@@ -2415,6 +2417,83 @@ function renderAssessmentWorkspace(output) {
         </div>
 
       </div>
+    </div>
+  `;
+}
+
+function renderBannerWorkspace(output) {
+  const theme = resolveDesignTheme(output.designOptions || activeStudioState.designOptions);
+  const ds = theme.densitySpec || { bodyLeading: 'leading-relaxed', sectionGap: 'space-y-6' };
+  const ss = theme.styleSpec || { outerRadius: 'rounded-xl', innerRadius: 'rounded-lg', shadow: 'shadow-lg', surfaceTexture: '' };
+  const surfaceBg = theme.isDark ? theme.bgDark : theme.bgLight;
+  const subtleRule = theme.isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.14)';
+  const fallbackSvg = output.bannerVisualSvg || generateEducationalVisual({
+    topic: output.topic || output.title,
+    subject: output.subject,
+    slideType: 'infographic',
+    slideIndex: 0,
+    theme,
+    width: 420,
+    height: 180
+  });
+  const visualHtml = output.bannerImageUrl
+    ? renderWebImageWithFallback({
+        src: output.bannerImageUrl,
+        alt: output.title || 'Course Banner Visual',
+        fallbackSvg
+      })
+    : fallbackSvg;
+
+  return `
+    <div class="max-w-4xl mx-auto ${ds.sectionGap}">
+      
+      <!-- Widescreen 3:1 LMS / Classroom Course Banner Stage -->
+      <div class="${ss.outerRadius} ${ss.shadow} border overflow-hidden relative"
+           style="background-color: ${surfaceBg}; background-image: ${theme.gradient}; ${ss.surfaceTexture || ''} border-color: ${subtleRule}; color: ${theme.textColor}; font-family: ${theme.fontFamily};">
+        <div class="absolute top-0 left-0 right-0 h-1.5" style="background: linear-gradient(90deg, ${theme.primary}, ${theme.secondary});"></div>
+
+        <div class="p-6 sm:p-9 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-7 space-y-2.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 text-[10.5px] font-mono uppercase tracking-[0.14em] font-bold">
+              <span style="color: ${theme.secondaryText};">${escapeHtml(output.subject || 'Course Header')}</span>
+              <span class="opacity-40" style="color: ${theme.mutedTextColor};">/</span>
+              <span style="color: ${theme.mutedTextColor};">${escapeHtml(output.gradeLevel || output.educationalLevel || 'All Levels')}</span>
+            </div>
+            <div class="w-10 h-0.5 rounded-full" style="background: ${theme.secondary};"></div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-tight" style="color: ${theme.textColor}; font-family: ${theme.fontFamily};">
+              ${escapeHtml(output.topic || output.title)}
+            </h1>
+            <p class="text-xs sm:text-sm ${ds.bodyLeading} max-w-xl" style="color: ${theme.mutedTextColor};">
+              ${escapeHtml(output.competency || 'Inclusive Learning Hub • Course Welcome, Visual Schedule & Key Resources')}
+            </p>
+          </div>
+
+          <div class="md:col-span-5 flex flex-col gap-2 min-w-0">
+            <div class="w-full aspect-[16/9] ${ss.innerRadius} overflow-hidden border shadow-sm relative"
+                 style="background: ${theme.bgDark}; border-color: ${subtleRule};">
+              ${visualHtml}
+              <button type="button" id="banner-pick-image-btn" class="absolute top-2 right-2 px-2.5 py-1 rounded bg-slate-950/75 hover:bg-indigo-600 text-white text-[10px] font-semibold backdrop-blur-xs cursor-pointer transition-colors" title="Choose picture from Google or any website">
+                Change Picture
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-[10px] opacity-80" style="color: ${theme.mutedTextColor};">
+              <span>LMS 3:1 Header Ready</span>
+              <span class="truncate">${escapeHtml(output.bannerImageDomain || 'Canvas • Google Classroom • Moodle')}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Companion Course Overview & Welcome Guide -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-750 p-6 sm:p-8 ${ss.outerRadius} shadow-sm">
+        <h3 class="text-[11px] font-mono font-bold uppercase tracking-[0.12em] mb-3" style="color: ${theme.primary};">
+          Course Banner Copy & Syllabus Companion
+        </h3>
+        <div class="prose-academic text-xs sm:text-sm ${ds.bodyLeading}">
+          ${renderMarkdownToHtml(output.output || '')}
+        </div>
+      </div>
+
     </div>
   `;
 }
@@ -3569,6 +3648,24 @@ function setupWorkspaceListeners(container, navigateTo, showToast) {
         if (caption) slide.visualCaption = caption;
         store.saveOutput(output);
         showToast('🌐 Web picture applied to slide!', 'success');
+        refreshView(container, navigateTo, showToast);
+      }
+    });
+  });
+
+  // Course Banner Image Picker
+  container.querySelector('#banner-pick-image-btn')?.addEventListener('click', () => {
+    const output = activeStudioState.activeOutput;
+    if (!output) return;
+    openWebImagePickerModal({
+      initialQuery: `${output.topic || output.title || ''} ${output.subject || ''}`.trim(),
+      targetLabel: 'LMS Course Banner',
+      showToast,
+      onSelect: ({ url, sourceDomain }) => {
+        output.bannerImageUrl = url;
+        output.bannerImageDomain = sourceDomain;
+        store.saveOutput(output);
+        showToast('Course banner image updated!', 'success');
         refreshView(container, navigateTo, showToast);
       }
     });

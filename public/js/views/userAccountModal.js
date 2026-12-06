@@ -68,7 +68,7 @@ export function openUserAccountModal({
         <!-- Session Status Pill Strip -->
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-xs">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
             <span class="font-semibold text-slate-700 dark:text-slate-200">Active Authenticated Session</span>
           </div>
           <span class="text-[10px] font-mono text-slate-400 dark:text-slate-500">Secure Vault</span>
@@ -168,7 +168,7 @@ export function openUserAccountModal({
         <div class="p-3.5 rounded-xl border border-emerald-200/90 dark:border-emerald-800/80 bg-emerald-50/60 dark:bg-emerald-950/30 space-y-2.5">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
               <span class="text-xs font-bold text-emerald-900 dark:text-emerald-200">Permanent Vault Protection</span>
             </div>
             <span class="px-2 py-0.5 rounded-md text-[9.5px] font-mono font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-900/80 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
