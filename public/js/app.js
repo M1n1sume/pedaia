@@ -212,6 +212,14 @@ export function showToast(message, type = 'info') {
   }, 3200);
 }
 
+if (typeof window !== 'undefined') {
+  window.addEventListener('pedaia:ai-fallback', (e) => {
+    const providerName = e?.detail?.providerName || 'External AI';
+    const reason = e?.detail?.reason || 'Connection error';
+    showToast(`${providerName} unavailable (${reason}) — generated using built-in PEDAIA engine.`, 'warning');
+  });
+}
+
 export function navigateTo(route, param = null) {
   const normalizedRoute = (route === 'output-studio' || route === 'ai-output-studio') ? 'ai-output-studio' : route;
   currentRoute = normalizedRoute;

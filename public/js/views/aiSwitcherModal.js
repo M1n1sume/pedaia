@@ -9,6 +9,8 @@ export function openAiSwitcherModal({ onSwitch, showToast, openSettings }) {
 
   const settings = store.getSettings();
   const currentProviderId = store.getActiveProvider();
+  const allProviders = Object.values(AI_PROVIDERS);
+  const countByCat = (cat) => cat === 'all' ? allProviders.length : allProviders.filter(p => p.category === cat).length;
 
   const modalHtml = `
     <div id="quick-ai-switcher-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
@@ -50,23 +52,23 @@ export function openAiSwitcherModal({ onSwitch, showToast, openSettings }) {
 
           <!-- Category Pills -->
           <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs" id="ai-switcher-category-tabs">
-            <button class="ai-cat-filter-btn px-2.5 py-1 rounded-lg font-semibold whitespace-nowrap transition-colors bg-indigo-600 text-white" data-category="all">
-              All (15)
+            <button class="ai-cat-filter-btn px-2.5 py-1 rounded-lg font-semibold whitespace-nowrap transition-colors bg-indigo-600 text-white cursor-pointer" data-category="all">
+              All (${countByCat('all')})
             </button>
-            <button class="ai-cat-filter-btn px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-category="frontier">
-              Frontier Labs (4)
+            <button class="ai-cat-filter-btn px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer" data-category="frontier">
+              Frontier Labs (${countByCat('frontier')})
             </button>
-            <button class="ai-cat-filter-btn px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-category="reasoning">
-              Reasoning & Search (2)
+            <button class="ai-cat-filter-btn px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer" data-category="reasoning">
+              Reasoning & Search (${countByCat('reasoning')})
             </button>
-            <button class="ai-cat-filter-btn px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-category="fast">
-              Ultra-Fast LPUs (3)
+            <button class="ai-cat-filter-btn px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer" data-category="fast">
+              Ultra-Fast LPUs (${countByCat('fast')})
             </button>
-            <button class="ai-cat-filter-btn px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-category="local">
-              100% Free & Local (2)
+            <button class="ai-cat-filter-btn px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer" data-category="local">
+              100% Free & Local (${countByCat('local')})
             </button>
-            <button class="ai-cat-filter-btn px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-category="aggregator">
-              Aggregators (4)
+            <button class="ai-cat-filter-btn px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer" data-category="aggregator">
+              Aggregators (${countByCat('aggregator')})
             </button>
           </div>
         </div>

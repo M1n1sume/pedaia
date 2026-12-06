@@ -662,10 +662,10 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         status: 'ok',
-        hasEnvApiKey: true, // PEDAIA features built-in pedagogical AI ready with zero required keys
+        hasEnvApiKey: Boolean(process.env.GEMINI_API_KEY),
         builtInAiReady: true,
         envProviders: {
-          gemini: true,
+          gemini: Boolean(process.env.GEMINI_API_KEY),
           openai: Boolean(process.env.OPENAI_API_KEY),
           anthropic: Boolean(process.env.ANTHROPIC_API_KEY),
           deepseek: Boolean(process.env.DEEPSEEK_API_KEY),
@@ -687,55 +687,106 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (pathname === '/api/generate' && req.method === 'POST') {
-      let bodyStr = '';
-      req.on('data', chunk => { bodyStr += chunk; });
-      req.on('end', async () => {
-        try {
-          const body = JSON.parse(bodyStr || '{}');
-          const prompt = body.prompt;
-          const provider = body.provider || 'gemini';
-          const systemInstruction = body.systemInstruction || 'You are PEDAIA, a master instructional design assistant and curriculum specialist.';
-          const model = body.model;
-          const temperature = typeof body.temperature === 'number' ? body.temperature : 0.7;
-          const endpoint = body.endpoint;
+    if (pathname === '/api/test-connection' && req.method === 'POST') {
+      try {
+        const body = await parseJsonBody(req);
+        const provider = body.provider || 'gemini';
+        const model = body.model;
+        const apiKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
+        const endpoint = typeof body.endpoint === 'string' ? body.endpoint.trim() : '';
+        const startedAt = Date.now();
 
-          let apiKey = body.apiKey;
-          const authHeader = req.headers['authorization'];
-          if (authHeader && authHeader.startsWith('Bearer ') && !apiKey) {
-            apiKey = authHeader.substring(7).trim();
-          }
+        const isLocalOrCustom = provider === 'ollama' || provider === 'lmstudio' || provider === 'custom';
+        const hasExternalKey = hasProviderApiKey(provider, apiKey);
 
-          if (!prompt || typeof prompt !== 'string') {
-            res.writeHead(400, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({
-              error: 'INVALID_PROMPT',
-              message: 'Prompt is required.'
-            }));
-            return;
-          }
-
-          const result = await executeProviderGeneration({
-            provider,
-            model,
-            prompt,
-            systemInstruction,
-            temperature,
-            apiKey,
-            endpoint
-          });
-
+        if (!isLocalOrCustom && !hasExternalKey) {
           res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify(result));
-        } catch (err) {
-          const statusCode = err.message && (err.message.includes('missing') || err.message.includes('configured')) ? 400 : 500;
-          res.writeHead(statusCode, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({
-            error: 'API_ERROR',
-            message: err.message || 'Error processing AI generation.'
+            ok: true,
+            mode: 'built-in',
+            provider,
+            model: model || 'built-in',
+            latencyMs: Date.now() - startedAt,
+            message: 'Built-in PEDAIA Pedagogical Engine is active and ready. Paste an API key to test a live cloud connection.'
           }));
+          return;
         }
-      });
+
+        const result = await executeProviderGeneration({
+          provider,
+          model,
+          prompt: 'Respond with exactly one word: OK',
+          systemInstruction: 'You are a concise connection check assistant. Reply with OK.',
+          temperature: 0,
+          apiKey,
+          endpoint,
+          strictExternal: true,
+          maxTokens: 32
+        });
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          ok: true,
+          mode: isLocalOrCustom ? 'local' : 'external',
+          provider: result.provider || provider,
+          model: result.model || model,
+          latencyMs: Date.now() - startedAt,
+          replyPreview: String(result.output || '').trim().slice(0, 60),
+          message: `Live connection verified (${result.model || model || provider} responded in ${Date.now() - startedAt}ms).`
+        }));
+      } catch (err) {
+        const statusCode = err.statusCode || 400;
+        res.writeHead(statusCode, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          ok: false,
+          error: 'CONNECTION_FAILED',
+          message: err.message || 'Unable to connect to the selected AI provider.'
+        }));
+      }
+      return;
+    }
+
+    if (pathname === '/api/generate' && req.method === 'POST') {
+      try {
+        const body = await parseJsonBody(req);
+        const prompt = body.prompt;
+        const provider = body.provider || 'gemini';
+        const systemInstruction = body.systemInstruction || 'You are PEDAIA, a master instructional design assistant and curriculum specialist.';
+        const model = body.model;
+        const temperature = typeof body.temperature === 'number' ? body.temperature : 0.7;
+        const endpoint = body.endpoint;
+        const apiKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
+
+        if (!prompt || typeof prompt !== 'string') {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({
+            error: 'INVALID_PROMPT',
+            message: 'Prompt is required.'
+          }));
+          return;
+        }
+
+        const result = await executeProviderGeneration({
+          provider,
+          model,
+          prompt,
+          systemInstruction,
+          temperature,
+          apiKey,
+          endpoint,
+          strictExternal: Boolean(body.strictExternal)
+        });
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(result));
+      } catch (err) {
+        const statusCode = err.statusCode || (err.message && (err.message.includes('missing') || err.message.includes('configured')) ? 400 : 500);
+        res.writeHead(statusCode, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          error: 'API_ERROR',
+          message: err.message || 'Error processing AI generation.'
+        }));
+      }
       return;
     }
 
@@ -1012,29 +1063,51 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-async function executeProviderGeneration({ provider, model, prompt, systemInstruction, temperature, apiKey, endpoint }) {
-  // If no external API key is provided and not local Ollama/LMStudio, use PEDAIA's built-in synthesis engine
+function hasProviderApiKey(provider, apiKey = '') {
+  if (apiKey && String(apiKey).trim().length > 0) return true;
+  const envMap = {
+    gemini: process.env.GEMINI_API_KEY,
+    openai: process.env.OPENAI_API_KEY,
+    anthropic: process.env.ANTHROPIC_API_KEY,
+    deepseek: process.env.DEEPSEEK_API_KEY,
+    perplexity: process.env.PERPLEXITY_API_KEY,
+    xai: process.env.XAI_API_KEY,
+    groq: process.env.GROQ_API_KEY,
+    cerebras: process.env.CEREBRAS_API_KEY,
+    together: process.env.TOGETHER_API_KEY,
+    mistral: process.env.MISTRAL_API_KEY,
+    cohere: process.env.COHERE_API_KEY,
+    openrouter: process.env.OPENROUTER_API_KEY
+  };
+  return Boolean(envMap[provider]);
+}
+
+async function executeProviderGeneration({
+  provider,
+  model,
+  prompt,
+  systemInstruction,
+  temperature,
+  apiKey,
+  endpoint,
+  strictExternal = false,
+  maxTokens = 4096
+}) {
+  // If no external API key is provided and not local Ollama/LMStudio/Custom, use PEDAIA's built-in synthesis engine
   const requiresKey = provider !== 'ollama' && provider !== 'lmstudio' && provider !== 'custom';
-  const hasKey = Boolean(
-    apiKey ||
-    (provider === 'gemini' && process.env.GEMINI_API_KEY) ||
-    (provider === 'openai' && process.env.OPENAI_API_KEY) ||
-    (provider === 'anthropic' && process.env.ANTHROPIC_API_KEY) ||
-    (provider === 'deepseek' && process.env.DEEPSEEK_API_KEY) ||
-    (provider === 'perplexity' && process.env.PERPLEXITY_API_KEY) ||
-    (provider === 'xai' && process.env.XAI_API_KEY) ||
-    (provider === 'groq' && process.env.GROQ_API_KEY) ||
-    (provider === 'cerebras' && process.env.CEREBRAS_API_KEY) ||
-    (provider === 'together' && process.env.TOGETHER_API_KEY) ||
-    (provider === 'mistral' && process.env.MISTRAL_API_KEY) ||
-    (provider === 'cohere' && process.env.COHERE_API_KEY) ||
-    (provider === 'openrouter' && process.env.OPENROUTER_API_KEY)
-  );
+  const hasKey = hasProviderApiKey(provider, apiKey);
 
   if (requiresKey && !hasKey) {
+    if (strictExternal) {
+      throw new Error(`No API key provided for ${provider}.`);
+    }
     console.log(`[PEDAIA] No custom API key provided for ${provider}. Synthesizing via built-in pedagogical engine.`);
-    return synthesizePedagogicalDocument({ provider, model, prompt, systemInstruction, temperature });
+    const builtIn = synthesizePedagogicalDocument({ provider, model, prompt, systemInstruction, temperature });
+    return { ...builtIn, source: 'built-in', fallbackUsed: false };
   }
+
+  const timeoutMs = strictExternal ? 15000 : 45000;
+  const getSignal = () => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined);
 
   try {
     // 1. Google Gemini
@@ -1045,20 +1118,23 @@ async function executeProviderGeneration({ provider, model, prompt, systemInstru
       const payload = {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         systemInstruction: { parts: [{ text: systemInstruction }] },
-        generationConfig: { temperature, maxOutputTokens: 8192 }
+        generationConfig: { temperature, maxOutputTokens: Math.min(8192, Math.max(maxTokens, 64)) }
       };
       const res = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: getSignal()
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || 'Gemini API call failed');
+      if (!res.ok) throw new Error(data.error?.message || `Gemini API call failed (${res.status})`);
       const text = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
       return {
         output: text,
         model: activeModel,
         provider: 'gemini',
+        source: 'external',
+        fallbackUsed: false,
         finishReason: data.candidates?.[0]?.finishReason || 'STOP',
         usage: data.usageMetadata
       };
@@ -1068,11 +1144,11 @@ async function executeProviderGeneration({ provider, model, prompt, systemInstru
   if (provider === 'anthropic') {
     const key = apiKey || process.env.ANTHROPIC_API_KEY;
     if (!key) throw new Error('Anthropic API key is missing. Set ANTHROPIC_API_KEY in environment or configure it in Settings.');
-    const activeModel = model || 'claude-3-5-sonnet-20241022';
+    const activeModel = model || 'claude-3-7-sonnet-20250219';
     const apiUrl = 'https://api.anthropic.com/v1/messages';
     const payload = {
       model: activeModel,
-      max_tokens: 4096,
+      max_tokens: maxTokens,
       temperature,
       system: systemInstruction,
       messages: [{ role: 'user', content: prompt }]
@@ -1084,15 +1160,18 @@ async function executeProviderGeneration({ provider, model, prompt, systemInstru
         'x-api-key': key,
         'anthropic-version': '2023-06-01'
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: getSignal()
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error?.message || 'Anthropic Claude API call failed');
+    if (!res.ok) throw new Error(data.error?.message || `Anthropic Claude API call failed (${res.status})`);
     const text = data.content?.map(c => c.text).join('') || '';
     return {
       output: text,
       model: activeModel,
       provider: 'anthropic',
+      source: 'external',
+      fallbackUsed: false,
       finishReason: data.stop_reason || 'end_turn',
       usage: data.usage
     };
@@ -1101,6 +1180,7 @@ async function executeProviderGeneration({ provider, model, prompt, systemInstru
   // 3. Ollama (Local LLM)
   if (provider === 'ollama') {
     const base = (endpoint || 'http://localhost:11434').replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(base)) throw new Error('Ollama endpoint must start with http:// or https://');
     const activeModel = model || 'llama3.2';
     try {
       const res = await fetch(`${base}/v1/chat/completions`, {
@@ -1114,12 +1194,13 @@ async function executeProviderGeneration({ provider, model, prompt, systemInstru
           ],
           temperature,
           stream: false
-        })
+        }),
+        signal: getSignal()
       });
       if (res.ok) {
         const data = await res.json();
         const text = data.choices?.[0]?.message?.content || '';
-        return { output: text, model: activeModel, provider: 'ollama', finishReason: data.choices?.[0]?.finish_reason || 'stop' };
+        return { output: text, model: activeModel, provider: 'ollama', source: 'local', fallbackUsed: false, finishReason: data.choices?.[0]?.finish_reason || 'stop' };
       }
     } catch (e) {
       // try fallback native /api/chat
@@ -1136,11 +1217,12 @@ async function executeProviderGeneration({ provider, model, prompt, systemInstru
         ],
         stream: false,
         options: { temperature }
-      })
+      }),
+      signal: getSignal()
     });
     const nativeData = await nativeRes.json();
-    if (!nativeRes.ok) throw new Error(nativeData.error || 'Ollama local connection failed. Ensure Ollama is running at ' + base);
-    return { output: nativeData.message?.content || '', model: activeModel, provider: 'ollama', finishReason: 'stop' };
+    if (!nativeRes.ok) throw new Error(nativeData.error || `Ollama local connection failed (${nativeRes.status}). Ensure Ollama is running at ${base}`);
+    return { output: nativeData.message?.content || '', model: activeModel, provider: 'ollama', source: 'local', fallbackUsed: false, finishReason: 'stop' };
   }
 
   // 4. OpenAI-Compatible & Cloud Providers: OpenAI, DeepSeek, Perplexity, xAI, Groq, Cerebras, Together, Mistral, Cohere, OpenRouter, LM Studio, Custom
@@ -1167,7 +1249,7 @@ async function executeProviderGeneration({ provider, model, prompt, systemInstru
   } else if (provider === 'cerebras') {
     apiUrl = 'https://api.cerebras.ai/v1/chat/completions';
     key = apiKey || process.env.CEREBRAS_API_KEY;
-    activeModel = model || 'llama-3.3-70b';
+    activeModel = model || 'llama3.3-70b';
   } else if (provider === 'together') {
     apiUrl = 'https://api.together.xyz/v1/chat/completions';
     key = apiKey || process.env.TOGETHER_API_KEY;
@@ -1186,29 +1268,45 @@ async function executeProviderGeneration({ provider, model, prompt, systemInstru
     activeModel = model || 'anthropic/claude-3.5-sonnet';
   } else if (provider === 'lmstudio') {
     const base = (endpoint || 'http://localhost:1234/v1').replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(base)) throw new Error('LM Studio endpoint must start with http:// or https://');
     apiUrl = base.endsWith('/chat/completions') ? base : `${base}/chat/completions`;
     key = apiKey || '';
-    activeModel = model || 'local-model';
+    activeModel = model || 'default';
   } else if (provider === 'custom') {
-    const base = (endpoint || 'http://localhost:1234/v1').replace(/\/+$/, '');
+    const base = (endpoint || 'http://localhost:8000/v1').replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(base)) throw new Error('Custom endpoint URL must start with http:// or https://');
     apiUrl = base.endsWith('/chat/completions') ? base : `${base}/chat/completions`;
     key = apiKey || '';
     activeModel = model || 'default';
   }
 
   if (provider !== 'custom' && provider !== 'lmstudio' && !key) {
-    return synthesizePedagogicalDocument({ provider, model, prompt, systemInstruction, temperature });
+    if (strictExternal) {
+      throw new Error(`No API key provided for ${provider}.`);
+    }
+    const builtIn = synthesizePedagogicalDocument({ provider, model, prompt, systemInstruction, temperature });
+    return { ...builtIn, source: 'built-in', fallbackUsed: false };
   }
 
-  const payload = {
-    model: activeModel,
-    messages: [
-      { role: 'system', content: systemInstruction },
-      { role: 'user', content: prompt }
-    ],
-    temperature,
-    max_tokens: 4096
-  };
+  const isOpenAiReasoningModel = provider === 'openai' && /^(o1|o3|o4)/i.test(activeModel);
+  const payload = isOpenAiReasoningModel
+    ? {
+        model: activeModel,
+        messages: [
+          { role: 'developer', content: systemInstruction },
+          { role: 'user', content: prompt }
+        ],
+        max_completion_tokens: maxTokens
+      }
+    : {
+        model: activeModel,
+        messages: [
+          { role: 'system', content: systemInstruction },
+          { role: 'user', content: prompt }
+        ],
+        temperature,
+        max_tokens: maxTokens
+      };
 
   const headers = { 'Content-Type': 'application/json' };
   if (key) {
@@ -1222,7 +1320,8 @@ async function executeProviderGeneration({ provider, model, prompt, systemInstru
   const res = await fetch(apiUrl, {
     method: 'POST',
     headers,
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    signal: getSignal()
   });
 
   const data = await res.json();
@@ -1235,12 +1334,31 @@ async function executeProviderGeneration({ provider, model, prompt, systemInstru
     output: text,
     model: activeModel,
     provider: provider || 'openai',
+    source: (provider === 'lmstudio' || provider === 'custom') ? 'local' : 'external',
+    fallbackUsed: false,
     finishReason: data.choices?.[0]?.finish_reason || 'stop',
     usage: data.usage
   };
 } catch (err) {
-  console.warn(`[PEDAIA] Provider ${provider} request failed (${err.message}). Seamlessly engaging built-in pedagogical engine.`);
-  return synthesizePedagogicalDocument({ provider, model, prompt, systemInstruction, temperature });
+  if (strictExternal) {
+    const cleanMsg = err.name === 'TimeoutError'
+      ? `Connection to ${provider} timed out after ${Math.round(timeoutMs / 1000)}s.`
+      : (err.cause?.code === 'ECONNREFUSED'
+          ? `Could not connect to ${provider} at ${endpoint || 'local endpoint'} (connection refused). Ensure the local server is running.`
+          : (err.message || `${provider} connection failed.`));
+    throw new Error(cleanMsg);
+  }
+  const fallbackReason = err.cause?.code === 'ECONNREFUSED'
+    ? `Local server unreachable (${endpoint || provider})`
+    : (err.message || 'External provider request failed');
+  console.warn(`[PEDAIA] Provider ${provider} request failed (${fallbackReason}). Seamlessly engaging built-in pedagogical engine.`);
+  const fallbackDoc = synthesizePedagogicalDocument({ provider, model, prompt, systemInstruction, temperature });
+  return {
+    ...fallbackDoc,
+    source: 'built-in-fallback',
+    fallbackUsed: true,
+    fallbackReason
+  };
 }
 }
 

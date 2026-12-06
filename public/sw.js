@@ -1,5 +1,5 @@
 // PEDAIA Universal Service Worker for Multi-Device & Offline Accessibility
-const CACHE_NAME = 'pedaia-cache-v44';
+const CACHE_NAME = 'pedaia-cache-v45';
 const APP_SHELL = [
   './',
   './index.html',

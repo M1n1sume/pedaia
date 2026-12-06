@@ -133,7 +133,11 @@ export const OUTPUT_FORMATS = [
 ];
 
 export function getInitialLessonPlannerState() {
-  const defaultModel = '5E Instructional Model';
+  const savedSettings = store.getSettings ? store.getSettings() : {};
+  const preferredModel = savedSettings.defaultFramework && FRAMEWORK_SEQUENCES[savedSettings.defaultFramework]
+    ? savedSettings.defaultFramework
+    : '5E Instructional Model';
+  const preferredTaxonomy = savedSettings.defaultTaxonomy || "Bloom's Revised Taxonomy";
   return {
     subject: 'Science',
     customSubject: '',
@@ -146,14 +150,14 @@ export function getInitialLessonPlannerState() {
     modality: 'Face-to-Face',
     resources: ['Whiteboard', 'Printed Materials', 'Projector'],
     customResources: '',
-    objectiveFramework: "Bloom's Revised Taxonomy",
+    objectiveFramework: preferredTaxonomy,
     adaptableObjectivesMode: 'multi-level',
     flexiblePacingCues: true,
     customObjectives: '',
     autoGenerateObjectives: true,
-    instructionalModel: defaultModel,
+    instructionalModel: preferredModel,
     customInstructionalModel: '',
-    lessonSequence: JSON.parse(JSON.stringify(FRAMEWORK_SEQUENCES[defaultModel])),
+    lessonSequence: JSON.parse(JSON.stringify(FRAMEWORK_SEQUENCES[preferredModel])),
     teachingStrategies: ['Direct Modeling', 'Guided Inquiry', 'Collaborative Learning'],
     assessmentTypes: ['Formative Questioning', 'Exit Ticket'],
     outputFormat: 'Detailed Lesson Plan',

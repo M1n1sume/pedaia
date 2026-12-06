@@ -54,14 +54,14 @@ export const DEFAULT_PROVIDERS = {
   perplexity: { apiKey: '', model: 'sonar-pro' },
   xai: { apiKey: '', model: 'grok-2-1212' },
   groq: { apiKey: '', model: 'llama-3.3-70b-versatile' },
-  cerebras: { apiKey: '', model: 'llama-3.3-70b' },
+  cerebras: { apiKey: '', model: 'llama3.3-70b' },
   together: { apiKey: '', model: 'meta-llama/Llama-3.3-70B-Instruct-Turbo' },
   mistral: { apiKey: '', model: 'mistral-large-latest' },
   cohere: { apiKey: '', model: 'command-r-plus-08-2024' },
   ollama: { endpoint: 'http://localhost:11434', model: 'llama3.2' },
-  lmstudio: { endpoint: 'http://localhost:1234/v1', model: 'local-model' },
+  lmstudio: { endpoint: 'http://localhost:1234/v1', model: 'default' },
   openrouter: { apiKey: '', model: 'anthropic/claude-3.5-sonnet' },
-  custom: { endpoint: 'http://localhost:1234/v1', apiKey: '', model: 'default' }
+  custom: { endpoint: 'http://localhost:8000/v1', apiKey: '', model: 'default' }
 };
 
 const DEFAULT_SETTINGS = {
@@ -73,6 +73,8 @@ const DEFAULT_SETTINGS = {
   apiKey: '',
   model: 'gemini-2.5-flash',
   temperature: 0.7,
+  defaultFramework: '5E Instructional Model',
+  defaultTaxonomy: "Bloom's Revised Taxonomy",
   providers: DEFAULT_PROVIDERS,
   educatorProfile: { ...BLANK_EDUCATOR_PROFILE }
 };
@@ -1750,11 +1752,9 @@ class StateStore {
     };
     return this.updateSettings({
       providers: updatedProviders,
-      // If updating active provider, sync root apiKey / model if relevant
-      ...(settings.activeProvider === providerId ? {
-        apiKey: config.apiKey !== undefined ? config.apiKey : settings.apiKey,
-        model: config.model !== undefined ? config.model : settings.model
-      } : {})
+      // Keep legacy root apiKey synced ONLY for Gemini so keys never cross-pollinate between providers
+      ...(providerId === 'gemini' && config.apiKey !== undefined ? { apiKey: config.apiKey } : {}),
+      ...(settings.activeProvider === providerId && config.model !== undefined ? { model: config.model } : {})
     });
   }
 

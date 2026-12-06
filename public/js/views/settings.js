@@ -142,7 +142,12 @@ function renderGeneralAndAccountSettings(ctx) {
 }
 
 // TAB 2: AI PROVIDERS & MODELS CATALOG
-function renderAiProvidersSettings({ activeProvider, activeProviderId, activeApiKey, activeModel, activeEndpoint, isConfigured }) {
+function renderAiProvidersSettings({ settings, activeProvider, activeProviderId, activeApiKey, activeModel, activeEndpoint, isConfigured }) {
+  const allProviders = Object.values(AI_PROVIDERS);
+  const countByCat = (cat) => cat === 'all' ? allProviders.length : allProviders.filter(p => p.category === cat).length;
+  const currentTemp = typeof settings?.temperature === 'number' ? settings.temperature : 0.7;
+  const tempLabel = currentTemp <= 0.3 ? 'Focused & Deterministic' : currentTemp <= 0.75 ? 'Balanced Pedagogical' : 'Creative & Exploratory';
+
   // Accurate Provider Status Calculation
   const hasCustomKey = aiService.hasCustomKey(activeProvider.id);
   let accurateStateLabel = 'Ready (Built-in AI Active)';
@@ -206,22 +211,22 @@ function renderAiProvidersSettings({ activeProvider, activeProviderId, activeApi
         </div>
         <div class="flex items-center gap-1.5 overflow-x-auto p-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-xs scrollbar-none" id="settings-category-tabs">
           <button class="settings-cat-btn px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-colors cursor-pointer ${settingsActiveCategory === 'all' ? 'bg-indigo-600 text-white shadow-2xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}" data-category="all">
-            All (15)
+            All (${countByCat('all')})
           </button>
           <button class="settings-cat-btn px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-colors cursor-pointer ${settingsActiveCategory === 'frontier' ? 'bg-indigo-600 text-white shadow-2xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}" data-category="frontier">
-            Frontier Labs (4)
+            Frontier Labs (${countByCat('frontier')})
           </button>
           <button class="settings-cat-btn px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-colors cursor-pointer ${settingsActiveCategory === 'reasoning' ? 'bg-indigo-600 text-white shadow-2xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}" data-category="reasoning">
-            Reasoning & Search (2)
+            Reasoning & Search (${countByCat('reasoning')})
           </button>
           <button class="settings-cat-btn px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-colors cursor-pointer ${settingsActiveCategory === 'fast' ? 'bg-indigo-600 text-white shadow-2xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}" data-category="fast">
-            Ultra-Fast LPUs (3)
+            Ultra-Fast LPUs (${countByCat('fast')})
           </button>
           <button class="settings-cat-btn px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-colors cursor-pointer ${settingsActiveCategory === 'local' ? 'bg-indigo-600 text-white shadow-2xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}" data-category="local">
-            100% Free & Local (2)
+            100% Free & Local (${countByCat('local')})
           </button>
           <button class="settings-cat-btn px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-colors cursor-pointer ${settingsActiveCategory === 'aggregator' ? 'bg-indigo-600 text-white shadow-2xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}" data-category="aggregator">
-            Aggregators (4)
+            Aggregators (${countByCat('aggregator')})
           </button>
         </div>
       </div>
@@ -285,7 +290,7 @@ function renderAiProvidersSettings({ activeProvider, activeProviderId, activeApi
             </label>
             <div class="flex gap-2">
               <input type="text" id="settings-provider-endpoint" value="${escapeHtml(activeEndpoint)}" placeholder="${activeProvider.defaultEndpoint}" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100 font-mono focus:border-indigo-500 outline-none">
-              <button id="save-endpoint-btn" class="px-3.5 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-2xs transition-colors shrink-0">
+              <button id="save-endpoint-btn" class="px-3.5 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-2xs transition-colors shrink-0 cursor-pointer">
                 Save Endpoint
               </button>
             </div>
@@ -317,10 +322,10 @@ function renderAiProvidersSettings({ activeProvider, activeProviderId, activeApi
                   `}
                 </button>
               </div>
-              <button id="save-api-key-btn" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-2xs transition-colors shrink-0">
+              <button id="save-api-key-btn" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-2xs transition-colors shrink-0 cursor-pointer">
                 Save Key
               </button>
-              <button id="test-connection-btn" class="px-3.5 py-2 text-xs font-semibold bg-white dark:bg-slate-750 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors flex items-center gap-1.5 shrink-0">
+              <button id="test-connection-btn" class="px-3.5 py-2 text-xs font-semibold bg-white dark:bg-slate-750 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer">
                 <span>Test Connection</span>
               </button>
             </div>
@@ -329,15 +334,28 @@ function renderAiProvidersSettings({ activeProvider, activeProviderId, activeApi
             </p>
           </div>
         ` : `
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs text-slate-600 dark:text-slate-400">Zero cloud API key required for local self-hosted execution.</span>
-            <button id="test-connection-btn" class="px-3.5 py-2 text-xs font-semibold bg-white dark:bg-slate-750 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors flex items-center gap-1.5">
+            <button id="test-connection-btn" class="px-3.5 py-2 text-xs font-semibold bg-white dark:bg-slate-750 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
               <span>Test Local Connection</span>
             </button>
           </div>
         `}
 
-        <!-- Model Selection Dropdown -->
+        ${testingStatus && testingStatus.providerId === activeProviderId ? `
+          <div id="settings-connection-status-banner" class="p-3 rounded-xl border text-xs flex items-start gap-2.5 ${
+            testingStatus.status === 'success'
+              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-200'
+              : testingStatus.status === 'builtin'
+                ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800/70 text-indigo-800 dark:text-indigo-200'
+                : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/70 text-rose-800 dark:text-rose-200'
+          }">
+            <span class="font-bold shrink-0">${testingStatus.status === 'success' ? '✓' : testingStatus.status === 'builtin' ? 'i' : '✕'}</span>
+            <span class="leading-relaxed">${escapeHtml(testingStatus.message)}</span>
+          </div>
+        ` : ''}
+
+        <!-- Model Selection Dropdown & Temperature Control -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
           <div>
             <label class="pedaia-label block text-slate-700 dark:text-slate-300 mb-1">Select Model</label>
@@ -349,8 +367,16 @@ function renderAiProvidersSettings({ activeProvider, activeProviderId, activeApi
           </div>
 
           <div>
-            <label class="pedaia-label block text-slate-700 dark:text-slate-300 mb-1">Temperature / Creativity</label>
-            <input type="range" id="settings-temperature-slider" min="0" max="1" step="0.05" value="0.7" class="w-full mt-2 accent-indigo-600">
+            <div class="flex items-center justify-between mb-1">
+              <label for="settings-temperature-slider" class="pedaia-label text-slate-700 dark:text-slate-300">Temperature / Creativity</label>
+              <span id="settings-temperature-value" class="text-[11px] font-mono font-semibold text-indigo-700 dark:text-indigo-300">${currentTemp.toFixed(2)} • ${tempLabel}</span>
+            </div>
+            <input type="range" id="settings-temperature-slider" min="0" max="1" step="0.05" value="${currentTemp}" class="w-full mt-1.5 accent-indigo-600 cursor-pointer">
+            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+              <span>0.0 Precise</span>
+              <span>0.7 Balanced</span>
+              <span>1.0 Creative</span>
+            </div>
           </div>
         </div>
 
@@ -361,7 +387,9 @@ function renderAiProvidersSettings({ activeProvider, activeProviderId, activeApi
 }
 
 // TAB 3: PROMPT PREFERENCES
-function renderPromptPreferences() {
+function renderPromptPreferences({ settings }) {
+  const defaultFramework = settings?.defaultFramework || '5E Instructional Model';
+  const defaultTaxonomy = settings?.defaultTaxonomy || "Bloom's Revised Taxonomy";
   return `
     <div class="bg-white dark:bg-slate-850 rounded-2xl border border-slate-200/80 dark:border-slate-750 p-6 shadow-2xs space-y-6">
       <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-750">
@@ -372,28 +400,28 @@ function renderPromptPreferences() {
         </div>
         <div>
           <h2 class="text-sm font-bold text-slate-900 dark:text-white">Instructional Prompt Preferences</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Configure default frameworks and curriculum alignment standards</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Configure default frameworks and curriculum alignment standards applied to new designs</p>
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="pedaia-label block text-slate-700 dark:text-slate-300 mb-1">Default Instructional Framework</label>
-          <select class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none">
-            <option value="5E Instructional Model">5E Instructional Model (Engage, Explore, Explain, Elaborate, Evaluate)</option>
-            <option value="Understanding by Design (UbD)">Understanding by Design (UbD Backward Design)</option>
-            <option value="4A's Model">4A's Model (Activity, Analysis, Abstraction, Application)</option>
-            <option value="Direct Instruction">Direct Instruction (Review, Modeling, Guided, Independent)</option>
-            <option value="Gradual Release of Responsibility">Gradual Release (I Do, We Do, You Do)</option>
+          <label for="settings-default-framework" class="pedaia-label block text-slate-700 dark:text-slate-300 mb-1">Default Instructional Framework</label>
+          <select id="settings-default-framework" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:border-indigo-500">
+            <option value="5E Instructional Model" ${defaultFramework === '5E Instructional Model' ? 'selected' : ''}>5E Instructional Model (Engage, Explore, Explain, Elaborate, Evaluate)</option>
+            <option value="Understanding by Design (UbD)" ${defaultFramework === 'Understanding by Design (UbD)' ? 'selected' : ''}>Understanding by Design (UbD Backward Design)</option>
+            <option value="4A's Model" ${defaultFramework === "4A's Model" ? 'selected' : ''}>4A's Model (Activity, Analysis, Abstraction, Application)</option>
+            <option value="Direct Instruction" ${defaultFramework === 'Direct Instruction' ? 'selected' : ''}>Direct Instruction (Review, Modeling, Guided, Independent)</option>
+            <option value="Gradual Release of Responsibility" ${defaultFramework === 'Gradual Release of Responsibility' ? 'selected' : ''}>Gradual Release (I Do, We Do, You Do)</option>
           </select>
         </div>
 
         <div>
-          <label class="pedaia-label block text-slate-700 dark:text-slate-300 mb-1">Taxonomy Action Verbs Default</label>
-          <select class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none">
-            <option value="bloom">Bloom's Revised Taxonomy (Remember to Create)</option>
-            <option value="smart">SMART Action Verbs (Measurable & Time-bound)</option>
-            <option value="marzano">Marzano's New Taxonomy</option>
+          <label for="settings-default-taxonomy" class="pedaia-label block text-slate-700 dark:text-slate-300 mb-1">Taxonomy Action Verbs Default</label>
+          <select id="settings-default-taxonomy" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:border-indigo-500">
+            <option value="Bloom's Revised Taxonomy" ${defaultTaxonomy === "Bloom's Revised Taxonomy" ? 'selected' : ''}>Bloom's Revised Taxonomy (Remember to Create)</option>
+            <option value="SMART Objectives" ${defaultTaxonomy === 'SMART Objectives' ? 'selected' : ''}>SMART Action Verbs (Measurable & Time-bound)</option>
+            <option value="Competency-Based Objectives" ${defaultTaxonomy === 'Competency-Based Objectives' ? 'selected' : ''}>Competency-Based / Outcome-Driven</option>
           </select>
         </div>
       </div>
@@ -1063,6 +1091,7 @@ export function setupSettingsListeners(container, showToast) {
   container.querySelectorAll('.provider-select-card').forEach(btn => {
     btn.addEventListener('click', () => {
       const pid = btn.getAttribute('data-provider-id');
+      testingStatus = null;
       store.setActiveProvider(pid);
       showToast(`Switched active AI engine to ${getProviderConfig(pid).name}.`, 'info');
       container.innerHTML = renderSettingsView();
@@ -1137,11 +1166,45 @@ export function setupSettingsListeners(container, showToast) {
     showToast(`Model updated to ${e.target.value}`, 'info');
   });
 
-  // Test Connection Button (REAL TEST - Never Fabricate!)
+  // Temperature / Creativity Slider (Live preview + persistent save)
+  const tempSlider = container.querySelector('#settings-temperature-slider');
+  const tempValueBadge = container.querySelector('#settings-temperature-value');
+  if (tempSlider) {
+    const formatTempLabel = (v) => v <= 0.3 ? 'Focused & Deterministic' : v <= 0.75 ? 'Balanced Pedagogical' : 'Creative & Exploratory';
+    tempSlider.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      if (!Number.isNaN(val) && tempValueBadge) {
+        tempValueBadge.textContent = `${val.toFixed(2)} • ${formatTempLabel(val)}`;
+      }
+    });
+    tempSlider.addEventListener('change', (e) => {
+      const val = parseFloat(e.target.value);
+      if (!Number.isNaN(val)) {
+        store.updateSettings({ temperature: val });
+        showToast(`AI temperature saved (${val.toFixed(2)}).`, 'success');
+      }
+    });
+  }
+
+  // Prompt Preferences Dropdowns (Persist default framework & taxonomy)
+  container.querySelector('#settings-default-framework')?.addEventListener('change', (e) => {
+    store.updateSettings({ defaultFramework: e.target.value });
+    showToast(`Default instructional framework set to ${e.target.value}.`, 'success');
+  });
+
+  container.querySelector('#settings-default-taxonomy')?.addEventListener('change', (e) => {
+    store.updateSettings({ defaultTaxonomy: e.target.value });
+    showToast(`Default objective taxonomy set to ${e.target.value}.`, 'success');
+  });
+
+  // Test Connection Button (REAL strict probe via /api/test-connection — never fabricates success!)
   container.querySelector('#test-connection-btn')?.addEventListener('click', async () => {
     const testBtn = container.querySelector('#test-connection-btn');
     const activePid = store.getActiveProvider();
     const prov = getProviderConfig(activePid);
+    const typedKey = container.querySelector('#settings-api-key')?.value?.trim();
+    const typedEndpoint = container.querySelector('#settings-provider-endpoint')?.value?.trim();
+    const selectedModel = container.querySelector('#settings-model-select')?.value;
 
     if (testBtn) {
       testBtn.disabled = true;
@@ -1155,17 +1218,32 @@ export function setupSettingsListeners(container, showToast) {
     }
 
     try {
-      // Execute test prompt
-      await aiService.generate({
-        prompt: 'Respond with exactly one word: OK'
+      const result = await aiService.testConnection({
+        provider: activePid,
+        model: selectedModel,
+        apiKey: typedKey !== undefined ? typedKey : undefined,
+        endpoint: typedEndpoint !== undefined ? typedEndpoint : undefined
       });
-      showToast(`✓ Successfully connected to ${prov.name}!`, 'success');
+      if (result.mode === 'built-in') {
+        testingStatus = { providerId: activePid, status: 'builtin', message: result.message };
+        showToast(result.message, 'info');
+      } else {
+        testingStatus = { providerId: activePid, status: 'success', message: result.message };
+        showToast(`✓ ${prov.name}: ${result.message}`, 'success');
+      }
     } catch (err) {
-      showToast(`Connection failed: ${err.message}`, 'error');
+      testingStatus = { providerId: activePid, status: 'failed', message: err.message || 'Connection failed.' };
+      showToast(`${prov.name} connection failed: ${err.message}`, 'error');
     } finally {
-      if (testBtn) {
-        testBtn.disabled = false;
-        testBtn.innerHTML = `<span>Test Connection</span>`;
+      container.innerHTML = renderSettingsView();
+      setupSettingsListeners(container, showToast);
+      if (typedKey !== undefined) {
+        const keyInput = container.querySelector('#settings-api-key');
+        if (keyInput) keyInput.value = typedKey;
+      }
+      if (typedEndpoint !== undefined) {
+        const epInput = container.querySelector('#settings-provider-endpoint');
+        if (epInput) epInput.value = typedEndpoint;
       }
     }
   });

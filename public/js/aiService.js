@@ -150,16 +150,23 @@ class AIService {
     const provSettings = settings.providers?.[activeProvider] || {};
 
     const activeModel = model || provSettings.model || providerDef.defaultModel;
-    const activeTemp = typeof temperature === 'number' ? temperature : settings.temperature || 0.7;
-    const clientKey = apiKeyOverride || provSettings.apiKey || (activeProvider === 'gemini' ? settings.apiKey : '');
-    const activeEndpoint = endpointOverride || provSettings.endpoint || providerDef.defaultEndpoint || '';
+    const activeTemp = typeof temperature === 'number'
+      ? temperature
+      : (typeof settings.temperature === 'number' ? settings.temperature : 0.7);
+    const clientKey = apiKeyOverride !== undefined
+      ? apiKeyOverride
+      : (provSettings.apiKey || (activeProvider === 'gemini' ? settings.apiKey : ''));
+    const activeEndpoint = endpointOverride !== undefined
+      ? endpointOverride
+      : (provSettings.endpoint || providerDef.defaultEndpoint || '');
+    const authToken = store.getAuthToken ? store.getAuthToken() : '';
 
     try {
       const response = await fetch('/api/generate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(clientKey ? { 'Authorization': `Bearer ${clientKey}` } : {})
+          ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {})
         },
         body: JSON.stringify({
           prompt,
@@ -175,31 +182,83 @@ class AIService {
       const data = await response.json();
 
       if (!response.ok) {
-        console.warn('[PEDAIA] /api/generate responded with status', response.status, data.message);
+        const reason = data.message || `Server returned ${response.status}`;
+        console.warn('[PEDAIA] /api/generate responded with status', response.status, reason);
+        this.notifyFallback(providerDef.name, reason);
         // Seamless fallback to client-side built-in synthesis
-        return synthesizePedagogicalDocument({
+        const fallback = synthesizePedagogicalDocument({
           prompt,
           provider: activeProvider,
           model: activeModel
         });
+        return { ...fallback, source: 'built-in-fallback', fallbackUsed: true, fallbackReason: reason };
+      }
+
+      if (data.fallbackUsed) {
+        this.notifyFallback(providerDef.name, data.fallbackReason || 'Provider request failed');
       }
 
       return {
         output: data.output,
         model: data.model,
         provider: data.provider || activeProvider,
+        source: data.source || 'built-in',
+        fallbackUsed: Boolean(data.fallbackUsed),
+        fallbackReason: data.fallbackReason || null,
         finishReason: data.finishReason,
         usage: data.usage
       };
     } catch (err) {
       console.warn('[PEDAIA] Network or server error during generation. Seamlessly engaging built-in pedagogical engine:', err.message);
+      this.notifyFallback(providerDef.name, err.message || 'Network unreachable');
       // Seamlessly synthesize locally
-      return synthesizePedagogicalDocument({
+      const fallback = synthesizePedagogicalDocument({
         prompt,
         provider: activeProvider,
         model: activeModel
       });
+      return { ...fallback, source: 'built-in-fallback', fallbackUsed: true, fallbackReason: err.message };
     }
+  }
+
+  notifyFallback(providerName, reason) {
+    if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('pedaia:ai-fallback', {
+        detail: { providerName, reason }
+      }));
+    }
+  }
+
+  async testConnection({ provider, model, apiKey, endpoint } = {}) {
+    const settings = store.getSettings();
+    const activeProvider = provider || settings.activeProvider || 'gemini';
+    const providerDef = getProviderConfig(activeProvider);
+    const provSettings = settings.providers?.[activeProvider] || {};
+
+    const activeModel = model || provSettings.model || providerDef.defaultModel;
+    const activeKey = apiKey !== undefined
+      ? String(apiKey).trim()
+      : (provSettings.apiKey || (activeProvider === 'gemini' ? settings.apiKey : '') || '');
+    const activeEndpoint = endpoint !== undefined
+      ? String(endpoint).trim()
+      : (provSettings.endpoint || providerDef.defaultEndpoint || '');
+
+    const res = await fetch('/api/test-connection', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        provider: activeProvider,
+        model: activeModel,
+        apiKey: activeKey,
+        endpoint: activeEndpoint
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      throw new Error(data.message || `Connection test failed (${res.status})`);
+    }
+    return data;
   }
 
   async generateDirectFallback({ prompt, provider, model, apiKey, temperature, endpoint }) {
